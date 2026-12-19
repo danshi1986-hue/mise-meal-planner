@@ -1020,6 +1020,217 @@
       "stichwoerter": [
         "schnittlauch"
       ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "nah & gut",
+      "menge": 400,
+      "nicht": [],
+      "normalpreis": 1.99,
+      "preis": 1.59,
+      "produkt": "GUT&GÜNSTIG Champignons (400 g)",
+      "stichwoerter": [
+        "champignon"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "nah & gut",
+      "menge": 500,
+      "nicht": [
+        "pulver"
+      ],
+      "normalpreis": 1.99,
+      "preis": 1.49,
+      "produkt": "Spitzpaprika rot (500 g)",
+      "stichwoerter": [
+        "paprika"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "nah & gut",
+      "menge": 1000,
+      "nicht": [],
+      "normalpreis": 1.29,
+      "preis": 0.99,
+      "produkt": "EDEKA Regional Zucchini grün (1 kg)",
+      "stichwoerter": [
+        "zucchini"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "nah & gut",
+      "menge": 250,
+      "nicht": [
+        "erdnuss"
+      ],
+      "normalpreis": 2.79,
+      "preis": 1.29,
+      "produkt": "Weihenstephan Butter (250 g)",
+      "stichwoerter": [
+        "butter"
+      ]
+    },
+    {
+      "einheit": "ml",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "nah & gut",
+      "menge": 1000,
+      "nicht": [
+        "kokos",
+        "milchreis"
+      ],
+      "normalpreis": 1.49,
+      "preis": 0.88,
+      "produkt": "Bärenmarke Die haltbare Milch (1 l)",
+      "stichwoerter": [
+        "milch"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "NP Discount",
+      "menge": 400,
+      "nicht": [],
+      "normalpreis": 1.99,
+      "preis": 1.59,
+      "produkt": "GUT&GÜNSTIG Champignons (400 g)",
+      "stichwoerter": [
+        "champignon"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "NP Discount",
+      "menge": 500,
+      "nicht": [
+        "pulver"
+      ],
+      "normalpreis": 1.99,
+      "preis": 1.49,
+      "produkt": "Spitzpaprika rot (500 g)",
+      "stichwoerter": [
+        "paprika"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "NP Discount",
+      "menge": 1000,
+      "nicht": [],
+      "normalpreis": 1.29,
+      "preis": 0.99,
+      "produkt": "EDEKA Regional Zucchini grün (1 kg)",
+      "stichwoerter": [
+        "zucchini"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "NP Discount",
+      "menge": 250,
+      "nicht": [
+        "erdnuss"
+      ],
+      "normalpreis": 2.79,
+      "preis": 1.29,
+      "produkt": "Weihenstephan Butter (250 g)",
+      "stichwoerter": [
+        "butter"
+      ]
+    },
+    {
+      "einheit": "ml",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "NP Discount",
+      "menge": 1000,
+      "nicht": [
+        "kokos",
+        "milchreis"
+      ],
+      "normalpreis": 1.49,
+      "preis": 0.88,
+      "produkt": "Bärenmarke Die haltbare Milch (1 l)",
+      "stichwoerter": [
+        "milch"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "nahkauf",
+      "menge": 130,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.59,
+      "produkt": "Kerrygold Cheddar Käse Scheiben (130 g)",
+      "stichwoerter": [
+        "cheddar"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "nahkauf",
+      "menge": 150,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.59,
+      "produkt": "Kerrygold Cheddar gerieben (150 g)",
+      "stichwoerter": [
+        "cheddar",
+        "geriebener käse"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "nahkauf",
+      "menge": 500,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.0,
+      "produkt": "Zitronen (500-g-Netz)",
+      "stichwoerter": [
+        "zitrone"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-19",
+      "gueltigVon": "2026-12-14",
+      "laden": "nahkauf",
+      "menge": 200,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.59,
+      "produkt": "Barilla Pesto Rosso (200-g-Glas)",
+      "stichwoerter": [
+        "pesto"
+      ]
     }
   ],
   "hinweis": "Angebote aus den öffentlichen Prospekten der Händler (KW 51: 14.–19.12.2026, KW 52: 21.–27.12.2026). Ketten: Aldi Nord, Lidl, Edeka, Netto Marken-Discount, Netto (Scottie), Kaufland, Penny, Norma, REWE. Regionale Abweichungen möglich.",

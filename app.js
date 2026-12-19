@@ -698,7 +698,21 @@ const ANGEBOTE_FALLBACK = { stand:'2026-12-19', angebote:[
   { laden:"Netto (Scottie)", produkt:"Lavazza Qualità Rossa Kaffee gemahlen (250 g)", preis:4.99, menge:250, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["kaffee"], nicht:[] },
   { laden:"Netto (Scottie)", produkt:"Lavazza Qualità Rossa Kaffeebohnen (1 kg)", preis:14.99, menge:1000, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["kaffee"], nicht:[] },
   { laden:"Netto (Scottie)", produkt:"Meine Fleischerei Frische Hähncheninnenfilets (400 g)", preis:3.99, menge:400, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:4.99, stichwoerter:["hähnchen"], nicht:[] },
-  { laden:"REWE", produkt:"Frische Kräuter Schnittlauch (25 g)", preis:0.69, menge:25, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-26", normalpreis:null, stichwoerter:["schnittlauch"], nicht:[] }
+  { laden:"REWE", produkt:"Frische Kräuter Schnittlauch (25 g)", preis:0.69, menge:25, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-26", normalpreis:null, stichwoerter:["schnittlauch"], nicht:[] },
+  { laden:"nah & gut", produkt:"GUT&GÜNSTIG Champignons (400 g)", preis:1.59, menge:400, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.99, stichwoerter:["champignon"], nicht:[] },
+  { laden:"nah & gut", produkt:"Spitzpaprika rot (500 g)", preis:1.49, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.99, stichwoerter:["paprika"], nicht:["pulver"] },
+  { laden:"nah & gut", produkt:"EDEKA Regional Zucchini grün (1 kg)", preis:0.99, menge:1000, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.29, stichwoerter:["zucchini"], nicht:[] },
+  { laden:"nah & gut", produkt:"Weihenstephan Butter (250 g)", preis:1.29, menge:250, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:2.79, stichwoerter:["butter"], nicht:["erdnuss"] },
+  { laden:"nah & gut", produkt:"Bärenmarke Die haltbare Milch (1 l)", preis:0.88, menge:1000, einheit:"ml", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.49, stichwoerter:["milch"], nicht:["kokos","milchreis"] },
+  { laden:"NP Discount", produkt:"GUT&GÜNSTIG Champignons (400 g)", preis:1.59, menge:400, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.99, stichwoerter:["champignon"], nicht:[] },
+  { laden:"NP Discount", produkt:"Spitzpaprika rot (500 g)", preis:1.49, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.99, stichwoerter:["paprika"], nicht:["pulver"] },
+  { laden:"NP Discount", produkt:"EDEKA Regional Zucchini grün (1 kg)", preis:0.99, menge:1000, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.29, stichwoerter:["zucchini"], nicht:[] },
+  { laden:"NP Discount", produkt:"Weihenstephan Butter (250 g)", preis:1.29, menge:250, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:2.79, stichwoerter:["butter"], nicht:["erdnuss"] },
+  { laden:"NP Discount", produkt:"Bärenmarke Die haltbare Milch (1 l)", preis:0.88, menge:1000, einheit:"ml", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.49, stichwoerter:["milch"], nicht:["kokos","milchreis"] },
+  { laden:"nahkauf", produkt:"Kerrygold Cheddar Käse Scheiben (130 g)", preis:1.59, menge:130, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["cheddar"], nicht:[] },
+  { laden:"nahkauf", produkt:"Kerrygold Cheddar gerieben (150 g)", preis:1.59, menge:150, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["cheddar","geriebener käse"], nicht:[] },
+  { laden:"nahkauf", produkt:"Zitronen (500-g-Netz)", preis:1.00, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["zitrone"], nicht:[] },
+  { laden:"nahkauf", produkt:"Barilla Pesto Rosso (200-g-Glas)", preis:1.59, menge:200, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["pesto"], nicht:[] }
 ] };
 let ANGEBOTE = JSON.parse(JSON.stringify(ANGEBOTE_FALLBACK));
 function normText(s){ return (s || '').toLowerCase().trim(); }
@@ -832,31 +846,37 @@ function listeGruppieren(artikel, tage, manuell){
 /* ---------- Auto-Planer (Teil 2) ---------- */
 /* Erstellt einen Wochenplan aus den vorhandenen Rezepten: Frühstück,
    Mittag- und Abendessen für jeden Tag, Portionen = Personenanzahl.
-   Das Budget ist eine Obergrenze, kein Ausgabeziel: Geplant wird eine
-   abwechslungsreiche, aber günstige Woche. Erlaubt sind höchstens
-   min(Budget, max(günstigste Woche × 1,35, günstigste Woche + 10 €));
-   als Zielrahmen gilt höchstens günstigste Woche × 1,35, damit die
-   Rezeptauswahl bei 1, 2 oder 4 Personen gleich bleibt (alle Scores
-   rechnen pro Person und hängen nicht von der Personenzahl ab).
-   Abwechslung: Ein deterministischer Zufalls-Faktor pro Rezept wird aus
-   dem Startdatum der angezeigten Woche geseedet – gleiche Woche ergibt
-   bei erneutem Klicken denselben Plan, die Folgewoche einen sichtbar
-   anderen. Abendessen sind nur Hauptgerichte, Mittag ist Hauptgericht,
-   Suppe oder Salat (Muster 2× Hauptgericht, 3× Suppe, 2× Salat, je
-   Woche neu gemischt – Suppe/Salat also leicht bevorzugt). Kein Gericht
-   kommt öfter als 2× pro Woche vor (Frühstück ebenfalls max. 2×),
-   Mittag und Abend am selben Tag sind nie identisch.
-   Angebote: Rezepte, deren Zutaten in der angezeigten Woche im Angebot
-   sind, bekommen einen Auswahl-Bonus in Höhe ihrer Ersparnis-Quote
-   (plus kleinem Zusatz-Bonus), damit sich der Plan an den Angeboten
-   orientiert.
+   Auswahl-Prioritäten (seit mise-v9):
+   1. ANGEBOTS-GERICHTE ZUERST: Jedes Rezept wird nach seinen
+      Angebots-Treffern bewertet (Anzahl der Zutaten mit gültigem,
+      günstigerem Angebot in der angezeigten Woche, gewichtet mit der
+      Ersparnis pro Portion: angebotWert = Treffer + Ersparnis).
+      Plätze werden vorrangig mit den Gerichten mit den besten
+      Angebots-Werten gefüllt.
+   2. AUFFÜLLEN NACH ABWECHSLUNG: Die restlichen Plätze werden NICHT
+      nach dem günstigsten Preis gefüllt, sondern nach maximaler
+      Abwechslung – es gewinnt jeweils das Gericht, das in dieser
+      Woche bisher am seltensten vorkam (möglichst viele verschiedene
+      Rezepte). Der Preis spielt bei der Auswahl keine Rolle mehr.
+   3. BUDGET BLEIBT OBERGRENZE: Sprengt die so gewählte Woche das
+      Budget, werden schrittweise die teuersten Einträge durch
+      günstigere ersetzt (Angebots-Gerichte werden dabei möglichst
+      geschont), bis das Budget eingehalten ist – nie still über
+      Budget, wenn die günstigste Woche ins Budget passt.
+   Regeln wie bisher: Ein deterministischer Zufalls-Faktor pro Rezept
+   wird aus dem Startdatum der angezeigten Woche geseedet – gleiche
+   Woche ergibt bei erneutem Klicken denselben Plan, die Folgewoche
+   einen sichtbar anderen (Rotation über die Zufalls-Gleichstände).
+   Abendessen sind nur Hauptgerichte, Mittag ist Hauptgericht, Suppe
+   oder Salat (Muster 2× Hauptgericht, 3× Suppe, 2× Salat, je Woche
+   neu gemischt – Suppe/Salat also leicht bevorzugt). Kein Gericht
+   kommt öfter als 2× pro Woche vor (Frühstück ebenfalls max. 2×;
+   nur bei sehr kleiner Rezept-Auswahl wird der Deckel gelockert),
+   Mittag und Abend am selben Tag sind nie identisch. Alle Bewertungen
+   rechnen pro Portion und hängen nicht von der Personenzahl ab.
    Ehrlichkeit: Reicht das Budget selbst für die günstigste sinnvolle
    Woche nicht, wird exakt diese günstigste Variante geplant und das
-   Ergebnis mit ueberBudget=true und mindestKosten markiert. Passt die
-   abwechslungsreiche Variante nicht in den Rahmen, werden schrittweise
-   die teuersten Einträge durch günstigere ersetzt (Angebots-Gerichte
-   werden dabei möglichst geschont) – nie still über Budget, wenn die
-   günstigste Woche ins Budget passt. */
+   Ergebnis mit ueberBudget=true und mindestKosten markiert. */
 function autoPlanGenerieren(tage, budget, personen){
   /* Deterministischer Zufall aus dem Wochenstart (kein Math.random) */
   const start = tage && tage.length ? tage[0].datum : new Date();
@@ -875,7 +895,7 @@ function autoPlanGenerieren(tage, budget, personen){
   daten.rezepte.forEach(r => {
     const kosten = rezeptKosten(r, personen);
     if (kosten == null) return;
-    const eintrag = { r, kosten, kostenPP: kosten / personen, zufall: zufall(r.id), quote: 0 };
+    const eintrag = { r, kosten, kostenPP: kosten / personen, zufall: zufall(r.id), quote: 0, treffer: 0, ersparnisPP: 0, angebotWert: 0 };
     if (r.kategorie === 'Frühstück') frueh.push(eintrag);
     else if (['Hauptgericht','Suppe','Salat'].includes(r.kategorie)){
       mittagAlle.push(eintrag);
@@ -922,32 +942,36 @@ function autoPlanGenerieren(tage, budget, personen){
     return { eintraege: guenstigste.eintraege, kosten: guenstigste.kosten,
       ueberBudget: guenstigste.kosten > budget, mindestKosten: guenstigste.kosten, unvollstaendig: false };
   }
-  const erlaubterRahmen = Math.min(budget, Math.max(guenstigste.kosten * 1.35, guenstigste.kosten + 10));
-  const zielRahmen = Math.min(erlaubterRahmen, guenstigste.kosten * 1.35);
-
-  /* Angebots-Ersparnis je Rezept (Quote pro Portion, personenunabhängig):
-     Richtwert gegen bestes aktives Angebot je Zutat. */
+  /* Angebots-Bewertung je Rezept (pro Portion, personenunabhängig):
+     Richtwert gegen bestes aktives Angebot je Zutat.
+     treffer     = Anzahl der Zutaten mit gültigem, günstigerem Angebot
+     ersparnisPP = absolute Ersparnis pro Portion in €
+     angebotWert = treffer + ersparnisPP (Trefferzahl, gewichtet mit
+                   der Ersparnis) – danach wird ausgewählt.
+     quote       = relative Ersparnis (nur noch Anzeige-/Schutzgröße). */
   const aktiveAngebote = angeboteAktiv(tage);
-  if (aktiveAngebote.length){
-    frueh.concat(mittagAlle).forEach(x => {
-      let richtwert = 0, effektiv = 0;
-      x.r.zutaten.forEach(zz => {
-        if (zz.menge == null) return;
-        const posten = { menge: zz.menge / x.r.portionen, einheit: zz.einheit, name: zz.name };
-        const rk = kostenZutat(posten);
-        if (rk == null) return;
-        richtwert += rk;
-        let best = null;
-        aktiveAngebote.forEach(a => {
-          if (!angebotPasst(zz.name, a)) return;
-          const k = angebotKosten(posten, a);
-          if (k != null && (best === null || k < best)) best = k;
-        });
-        effektiv += (best != null && best < rk) ? best : rk;
+  frueh.concat(mittagAlle).forEach(x => {
+    let richtwert = 0, effektiv = 0, treffer = 0;
+    x.r.zutaten.forEach(zz => {
+      if (zz.menge == null) return;
+      const posten = { menge: zz.menge / x.r.portionen, einheit: zz.einheit, name: zz.name };
+      const rk = kostenZutat(posten);
+      if (rk == null) return;
+      richtwert += rk;
+      let best = null;
+      aktiveAngebote.forEach(a => {
+        if (!angebotPasst(zz.name, a)) return;
+        const k = angebotKosten(posten, a);
+        if (k != null && (best === null || k < best)) best = k;
       });
-      x.quote = richtwert > 0 ? Math.max(0, (richtwert - effektiv) / richtwert) : 0;
+      if (best != null && best < rk){ treffer++; effektiv += best; }
+      else effektiv += rk;
     });
-  }
+    x.treffer = treffer;
+    x.ersparnisPP = Math.max(0, richtwert - effektiv);
+    x.angebotWert = treffer + x.ersparnisPP;
+    x.quote = richtwert > 0 ? Math.max(0, (richtwert - effektiv) / richtwert) : 0;
+  });
 
   /* Mittag-Muster der Woche: Suppe/Salat leicht bevorzugt, Reihenfolge
      deterministisch aus dem Wochenstart gemischt. */
@@ -956,28 +980,32 @@ function autoPlanGenerieren(tage, budget, personen){
     .sort((a, b) => a.z - b.z)
     .map(x => x.kategorie);
 
-  function score(x, nutzung){
-    let s = x.kostenPP * Math.exp((x.zufall - 0.5) * 0.9) * (1 + 0.9 * nutzung);
-    /* Angebots-Bonus: effektive Kosten plus kleiner Zusatz-Bonus */
-    if (x.quote > 0) s *= (1 - x.quote) * (1 - Math.min(0.12, x.quote * 0.5));
-    return s;
-  }
+  /* Auswahl pro Platz in zwei Prioritäten:
+     1) Angebots-Gerichte zuerst: Unter den wählbaren Kandidaten mit
+        mindestens einem Angebots-Treffer gewinnt der höchste
+        angebotWert; Gleichstand entscheidet der Wochen-Zufall
+        (Rotation von Woche zu Woche).
+     2) Auffüllen nach Abwechslung: Sonst gewinnt der Kandidat mit der
+        bisher geringsten Nutzung in dieser Woche (möglichst viele
+        verschiedene Rezepte); Gleichstand wieder über den Zufall.
+     Der Preis spielt bei der Auswahl KEINE Rolle – durchgesetzt wird
+     er nur über die Budget-Obergrenze (Verbilligen weiter unten).
+     Deckel wie bisher: kein Gericht öfter als 2× pro Woche; nur bei
+     sehr kleiner Rezept-Auswahl wird der Deckel gelockert, das
+     Tages-Verbot (Mittag ≠ Abend) bleibt immer bestehen. */
   function waehleVariante(liste, nutzung, verbotenId){
-    let bester = null, besterScore = Infinity;
-    liste.forEach(x => {
-      const n = nutzung.get(x.r.id) || 0;
-      if (n >= 2 || x.r.id === verbotenId) return;
-      const s = score(x, n);
-      if (s < besterScore){ besterScore = s; bester = x; }
-    });
-    if (!bester){ /* Sehr kleine Rezept-Auswahl: Deckel lockern, Verbot bleibt */
-      liste.forEach(x => {
-        if (x.r.id === verbotenId) return;
-        const s = score(x, nutzung.get(x.r.id) || 0);
-        if (s < besterScore){ besterScore = s; bester = x; }
-      });
+    let pool = liste.filter(x => (nutzung.get(x.r.id) || 0) < 2 && x.r.id !== verbotenId);
+    if (!pool.length) pool = liste.filter(x => x.r.id !== verbotenId);
+    if (!pool.length) pool = liste;
+    const mitAngebot = pool.filter(x => x.treffer > 0);
+    let bester;
+    if (mitAngebot.length){
+      bester = mitAngebot.slice().sort((a, b) =>
+        (b.angebotWert - a.angebotWert) || (b.zufall - a.zufall))[0];
+    } else {
+      bester = pool.slice().sort((a, b) =>
+        ((nutzung.get(a.r.id) || 0) - (nutzung.get(b.r.id) || 0)) || (b.zufall - a.zufall))[0];
     }
-    if (!bester) bester = liste[0];
     nutzung.set(bester.r.id, (nutzung.get(bester.r.id) || 0) + 1);
     return bester;
   }
@@ -995,9 +1023,10 @@ function autoPlanGenerieren(tage, budget, personen){
   });
   let kosten = auswahl.reduce((summe, p) => summe + p.x.kosten, 0);
 
-  /* Schrittweise verbilligen, bis der Zielrahmen passt: jeweils den
-     Tausch mit der größten Ersparnis wählen; Angebots-Gerichte werden
-     geschont, Wiederholungen leicht bestraft. Zuerst bleibt die
+  /* Schrittweise verbilligen, bis das Budget (die einzige
+     Kosten-Obergrenze) passt: jeweils den Tausch mit der größten
+     Ersparnis wählen; Angebots-Gerichte werden geschont,
+     Wiederholungen leicht bestraft. Zuerst bleibt die
      Mittag-Kategorie erhalten, danach darf Mittag frei wechseln. */
   function verbillige(ziel, mittagFrei){
     for (let schritt = 0; schritt < 80 && kosten > ziel + 1e-9; schritt++){
@@ -1022,8 +1051,8 @@ function autoPlanGenerieren(tage, budget, personen){
           const ersparnisPP = p.x.kostenPP - y.kostenPP;
           if (ersparnisPP <= 0) return;
           let wert = ersparnisPP / (1 + n * 0.5);
-          if (p.x.quote >= 0.1) wert *= 0.45; /* Angebots-Gericht möglichst behalten */
-          if (y.quote >= 0.1) wert *= 1.3;
+          if (p.x.treffer > 0) wert *= 0.45; /* Angebots-Gericht möglichst behalten */
+          if (y.treffer > 0) wert *= 1.3;   /* Ersatz mit Angebots-Treffer bevorzugen */
           if (!besterTausch || wert > besterTausch.wert + 1e-12){
             besterTausch = { p, y, ersparnis: ersparnisPP * personen, wert };
           }
@@ -1034,11 +1063,12 @@ function autoPlanGenerieren(tage, budget, personen){
       besterTausch.p.x = besterTausch.y;
     }
   }
-  verbillige(zielRahmen, false);
-  if (kosten > zielRahmen + 1e-9) verbillige(zielRahmen, true);
-  if (kosten > erlaubterRahmen + 1e-9){
-    /* Selbst die verbilligte Variante sprengt den Rahmen (nur bei sehr
-       kleiner Rezept-Auswahl denkbar): ehrlich zur günstigsten Woche. */
+  verbillige(budget, false);
+  if (kosten > budget + 1e-9) verbillige(budget, true);
+  if (kosten > budget + 1e-9){
+    /* Selbst die verbilligte Variante sprengt das Budget (nur bei sehr
+       kleiner Rezept-Auswahl denkbar): ehrlich zur günstigsten Woche,
+       die an dieser Stelle garantiert ins Budget passt. */
     return { eintraege: guenstigste.eintraege, kosten: guenstigste.kosten,
       ueberBudget: false, mindestKosten: guenstigste.kosten, unvollstaendig: false };
   }
