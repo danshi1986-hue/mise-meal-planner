@@ -771,23 +771,222 @@ function anzeigeAngebot(posten, tage){
   const mitKosten = bestesAngebot(posten, tage);
   return mitKosten ? mitKosten.angebot : treffer[0];
 }
+/* ---------- Lager (Vorrat) & Packungsgrößen ----------
+   PACKUNGEN: übliche deutsche Verkaufs-Packungsgröße je Zutat, recherchiert
+   auf Händler-/Hersteller-Seiten und in den eigenen Angebotsdaten
+   (Stand Dezember 2026). Format: [Menge in der Basis-Einheit der Zutat
+   (siehe PREISE), Bezeichnung, lose?]. „lose = 1“ heißt: Die Ware wird
+   typischerweise lose/nach Gewicht verkauft; die Menge ist dann eine
+   sinnvolle Referenzmenge (z. B. 1 Netz Zwiebeln = 1 kg).
+   Beispiele: Nudeln 500 g, Mehl 1 kg, Butter 250 g, Milch 1 l,
+   Eier 10 Stück, Dosentomaten 400 g, Hackfleisch 500 g, TK-Erbsen 1 kg. */
+const PACKUNGEN = {
+  'apfelmus': [720, 'Glas'], 'backpulver': [160, 'Packung'], 'basmatireis': [500, 'Packung'],
+  'beeren': [300, 'Schale'], 'blattspinat': [200, 'Beutel'], 'blaubeeren': [300, 'Schale'],
+  'braune linsen': [500, 'Packung'], 'brokkoli': [500, 'Kopf', 1], 'butter': [250, 'Packung'],
+  'champignons': [400, 'Schale'], 'cheddar': [150, 'Packung'], 'chiasamen': [250, 'Packung'],
+  'chiliflocken': [50, 'Packung'], 'couscous': [500, 'Packung'], 'currypulver': [50, 'Packung'],
+  'datteln': [200, 'Packung'], 'eisbergsalat': [300, 'Kopf', 1], 'erbsen': [1000, 'Beutel'],
+  'erdnüsse': [200, 'Packung'], 'feta': [200, 'Packung'], 'frischkäse': [200, 'Becher'],
+  'fusilli': [500, 'Packung'], 'gehackte tomaten': [400, 'Dose'], 'geriebener käse': [200, 'Beutel'],
+  'gnocchi': [500, 'Packung'], 'griechischer joghurt': [500, 'Becher'], 'grieß': [500, 'Packung'],
+  'haferflocken': [500, 'Packung'], 'hähnchenbrust': [600, 'Schale'], 'haselnüsse': [200, 'Packung'],
+  'hummus': [200, 'Becher'], 'ingwer': [100, 'Stück', 1], 'kakao': [125, 'Packung'],
+  'kapern': [100, 'Glas'], 'karotten': [20, 'Beutel'], 'kartoffeln': [2000, 'Netz'],
+  'kichererbsen': [400, 'Dose'], 'kidneybohnen': [400, 'Dose'], 'kirschen': [500, 'Schale'],
+  'kirschtomaten': [500, 'Schale'], 'knuspermüsli': [750, 'Packung'], 'kochschinken': [200, 'Packung'],
+  'kokosraspel': [200, 'Beutel'], 'kreuzkümmel': [50, 'Packung'], 'kürbis': [1000, 'Stück', 1],
+  'kürbiskerne': [200, 'Beutel'], 'lachsfilet': [250, 'Schale'], 'lasagneplatten': [500, 'Packung'],
+  'löffelbiskuits': [200, 'Packung'], 'magerquark': [500, 'Becher'], 'mais': [300, 'Dose'],
+  'makkaroni': [500, 'Packung'], 'mascarpone': [250, 'Becher'], 'maultaschen': [300, 'Packung'],
+  'mehl': [1000, 'Packung'], 'mie-nudeln': [250, 'Packung'], 'milchreis': [500, 'Packung'],
+  'mozzarella': [125, 'Beutel'], 'muskat': [50, 'Packung'], 'naturjoghurt': [500, 'Becher'],
+  'oliven': [200, 'Glas'], 'oregano': [25, 'Packung'], 'paniermehl': [400, 'Beutel'],
+  'paprikapulver': [50, 'Packung'], 'parmesan': [200, 'Stück'], 'passierte tomaten': [500, 'Packung'],
+  'penne': [500, 'Packung'], 'pesto': [190, 'Glas'], 'puderzucker': [250, 'Packung'],
+  'quinoa': [500, 'Packung'], 'ramen-nudeln': [100, 'Packung'], 'reis': [1000, 'Packung'],
+  'reisnudeln': [250, 'Packung'], 'ricotta': [250, 'Becher'], 'rinderhack': [500, 'Packung'],
+  'rindfleisch': [500, 'Packung'], 'risottoreis': [500, 'Packung'], 'rote bete': [500, 'Packung'],
+  'rote linsen': [500, 'Packung'], 'rucola': [125, 'Schale'], 'salz': [500, 'Packung'],
+  'sauerkraut': [500, 'Beutel'], 'schmand': [200, 'Becher'], 'schnittlauch': [25, 'Bund'],
+  'schweinefilet': [500, 'Packung'], 'seelachsfilet': [400, 'Packung'], 'spaghetti': [500, 'Packung'],
+  'spätzle': [500, 'Packung'], 'speck': [200, 'Packung'], 'suppennudeln': [250, 'Packung'],
+  'süßkartoffeln': [500, 'Stück', 1], 'tagliatelle': [500, 'Packung'], 'tortellini': [400, 'Packung'],
+  'vanilleeis': [550, 'Becher'], 'walnüsse': [200, 'Beutel'], 'weiße bohnen': [400, 'Dose'],
+  'zimt': [50, 'Packung'], 'zucker': [1000, 'Packung'], 'zwiebeln': [1000, 'Netz'],
+  'ananas': [1200, 'Stück', 1], 'bergkäse': [300, 'Stück', 1], 'blumenkohl': [800, 'Kopf', 1],
+  'feldsalat': [150, 'Schale'], 'fleischwurst': [500, 'Stück', 1], 'garnelen': [250, 'Beutel'],
+  'gewürzgurken': [370, 'Glas'], 'grüne bohnen': [500, 'Beutel'], 'hähnchenkeulen': [1000, 'Schale'],
+  'kabeljau': [400, 'Packung'], 'kassler': [400, 'Packung'], 'kümmel': [50, 'Packung'],
+  'mandeln': [200, 'Beutel'], 'matjes': [250, 'Schale'], 'pfeffer': [50, 'Packung'],
+  'pommes frites': [1000, 'Beutel'], 'räucherlachs': [200, 'Packung'], 'rosinen': [250, 'Packung'],
+  'rotkohl': [1000, 'Kopf', 1], 'salami': [200, 'Packung'], 'schmelzkäse': [200, 'Packung'],
+  'schweinebraten': [1000, 'Stück', 1], 'semmelknödel': [360, 'Packung'], 'spargel': [500, 'Bund'],
+  'speisestärke': [400, 'Packung'], 'tortilla-chips': [200, 'Tüte'], 'weißkohl': [1000, 'Kopf', 1],
+  'wirsing': [800, 'Kopf', 1], 'gemischtes hackfleisch': [500, 'Packung'], 'zartbitterschokolade': [100, 'Tafel'],
+  'balsamico-essig': [500, 'Flasche'], 'bier': [500, 'Flasche'], 'erdnussbutter': [350, 'Glas'],
+  'essig': [750, 'Flasche'], 'gemüsebrühe': [1000, 'Packung'], 'honig': [350, 'Glas'],
+  'kaffee': [500, 'Packung'], 'kokosmilch': [400, 'Dose'], 'mayonnaise': [500, 'Glas'],
+  'milch': [1000, 'Packung'], 'olivenöl': [500, 'Flasche'], 'pflanzenöl': [1000, 'Flasche'],
+  'rotwein': [750, 'Flasche'], 'sahne': [200, 'Becher'], 'senf': [250, 'Glas'],
+  'sojasoße': [250, 'Flasche'], 'tahini': [300, 'Glas'], 'tomatenmark': [200, 'Tube'],
+  'weißwein': [750, 'Flasche'], 'ketchup': [500, 'Flasche'],
+  'apfel': [1, 'Stück', 1], 'äpfel': [1, 'Stück', 1], 'avocado': [1, 'Stück', 1],
+  'banane': [1, 'Stück', 1], 'birne': [1, 'Stück', 1], 'bratwurst': [5, 'Packung'],
+  'chili': [5, 'Schale'], 'ei': [10, 'Karton'], 'eier': [10, 'Karton'],
+  'frühlingszwiebeln': [6, 'Bund'], 'gurke': [1, 'Stück', 1], 'karotte': [1, 'Stück', 1],
+  'lauch': [1, 'Stück', 1], 'limette': [1, 'Stück', 1], 'orange': [1, 'Stück', 1],
+  'paprika': [1, 'Stück', 1], 'römersalat': [2, 'Packung'], 'rote zwiebel': [1, 'Stück', 1],
+  'schweineschnitzel': [4, 'Schale'], 'sellerie': [1, 'Stück', 1], 'tomaten': [1, 'Stück', 1],
+  'tortilla-wraps': [6, 'Packung'], 'wiener würstchen': [8, 'Glas'], 'zitrone': [1, 'Stück', 1],
+  'zitronen': [1, 'Stück', 1], 'zucchini': [1, 'Stück', 1], 'zwiebel': [1, 'Stück', 1],
+  'aubergine': [1, 'Stück', 1], 'ciabatta': [1, 'Stück', 1], 'brötchen': [1, 'Stück', 1],
+  'fladenbrot': [1, 'Stück', 1], 'mango': [1, 'Stück', 1], 'rinderrouladen': [4, 'Packung'],
+  'basilikum': [1, 'Bund'], 'petersilie': [1, 'Bund'], 'dill': [1, 'Bund'], 'koriander': [1, 'Bund'],
+  'blätterteig': [1, 'Packung'], 'gelatine': [1, 'Packung'], 'trockenhefe': [1, 'Packung'],
+  'vanillezucker': [1, 'Packung'], 'vollkornbrot': [20, 'Packung'], 'weißbrot': [20, 'Packung'],
+  'thunfisch': [1, 'Dose'], 'knoblauch': [12, 'Knolle']
+};
+function packungFuer(name){
+  const p = PACKUNGEN[String(name || '').toLowerCase()];
+  if (!p) return { m: 1, b: 'Packung', lose: false };
+  return { m: p[0], b: p[1], lose: !!p[2] };
+}
+function rund3(x){ return Math.round(x * 1000) / 1000; }
+/* Kanonische Basis-Familie einer Zutat (aus der Preis-Tabelle, z. B. 'g') */
+function basisFamilie(name){
+  const preis = PREISE[String(name || '').toLowerCase()];
+  return preis ? preis.f : null;
+}
+/* Wandelt eine Mengenangabe in die kanonische Basis-Einheit der Zutat um
+   (inkl. EL/TL-Umrechnung über basisBetrag und Stück↔Gewicht über
+   STUECK_GEWICHT). Gibt { menge, familie } zurück oder null. */
+function basisMenge(name, menge, einheit){
+  if (menge == null || !(menge > 0)) return null;
+  const b = basisBetrag({ menge, einheit, name });
+  if (!b) return null;
+  const ziel = basisFamilie(name);
+  if (!ziel || b.familie === ziel) return { menge: rund3(b.menge), familie: b.familie };
+  const gewicht = STUECK_GEWICHT[String(name || '').toLowerCase()];
+  if (b.familie === 'g' && ziel === 'Stück' && gewicht) return { menge: rund3(b.menge / gewicht), familie: 'Stück' };
+  if (b.familie === 'Stück' && ziel === 'g' && gewicht) return { menge: rund3(b.menge * gewicht), familie: 'g' };
+  return null;
+}
+/* Lager-Bestand: eigener localStorage-Schlüssel, Mengen in der
+   Basis-Einheit der jeweiligen Zutat. Bestehende Daten (mise-daten-v1)
+   bleiben unberührt. */
+const LAGER_KEY = 'mise-lager-v1';
+function lagerLaden(){
+  try {
+    const roh = JSON.parse(localStorage.getItem(LAGER_KEY) || 'null');
+    if (!roh || typeof roh !== 'object') return {};
+    const sauber = {};
+    Object.entries(roh).forEach(([k, v]) => {
+      const n = Number(v);
+      if (k && isFinite(n) && n > 0) sauber[k.toLowerCase()] = rund3(n);
+    });
+    return sauber;
+  } catch (e) { return {}; }
+}
+function lagerSpeichern(){
+  try { localStorage.setItem(LAGER_KEY, JSON.stringify(lager)); } catch (e) {}
+}
+let lager = lagerLaden();
+function lagerBestand(name){
+  const v = lager[String(name || '').toLowerCase()];
+  return (typeof v === 'number' && v > 0) ? v : 0;
+}
+function lagerSetzen(name, menge){
+  const k = String(name || '').toLowerCase();
+  const n = rund3(Math.max(0, Number(menge) || 0));
+  if (n > 0) lager[k] = n; else delete lager[k];
+  lagerSpeichern();
+}
+/* Netto-Rechnung für einen Einkaufslisten-Posten:
+   Bedarf (Basis-Einheit) − Lagerbestand = Fehlmenge; die Fehlmenge wird
+   auf ganze Packungen aufgerundet (Kaufmenge). Reicht der Bestand, ist
+   der Posten „vorhanden“ und zählt in keiner Kaufsumme mit.
+   bedarfBasis = null → keine Umrechnung möglich (z. B. ohne Mengenangabe),
+   dann wird wie bisher mit der Originalmenge gerechnet. */
+function nettoPosten(artikel){
+  const ergebnis = { bedarfBasis: null, bestand: 0, fehlmenge: null, packungen: 0, kaufmenge: null, vorhanden: false, packung: packungFuer(artikel ? artikel.name : '') };
+  if (!artikel || artikel.menge == null) return ergebnis;
+  const bedarf = basisMenge(artikel.name, artikel.menge, artikel.einheit);
+  if (!bedarf) return ergebnis;
+  ergebnis.bedarfBasis = bedarf;
+  ergebnis.bestand = lagerBestand(artikel.name);
+  const fehl = Math.max(0, rund3(bedarf.menge - ergebnis.bestand));
+  ergebnis.fehlmenge = fehl;
+  if (fehl <= 0){ ergebnis.vorhanden = true; ergebnis.kaufmenge = 0; return ergebnis; }
+  ergebnis.packungen = Math.max(1, Math.ceil(fehl / ergebnis.packung.m - 1e-9));
+  ergebnis.kaufmenge = rund3(ergebnis.packungen * ergebnis.packung.m);
+  return ergebnis;
+}
+/* Kauf-Posten: Netto-Rechnung plus Richtwert und bestes Angebot auf Basis
+   der KAUFMENGE (ganze Packungen). Ein Angebot zählt nur, wenn es
+   günstiger ist als der Richtwert der Kaufmenge. */
+function kaufPosten(artikel, tage){
+  const netto = nettoPosten(artikel);
+  const kp = { artikel, netto, kaufArtikel: null, richtwert: null, angebot: null, kosten: null };
+  if (netto.vorhanden) return kp;
+  kp.kaufArtikel = (netto.kaufmenge != null && netto.bedarfBasis)
+    ? { name: artikel.name, menge: netto.kaufmenge, einheit: netto.bedarfBasis.familie, gang: artikel.gang }
+    : { name: artikel.name, menge: artikel.menge, einheit: artikel.einheit, gang: artikel.gang };
+  kp.richtwert = kostenZutat(kp.kaufArtikel);
+  const best = bestesAngebot(kp.kaufArtikel, tage);
+  if (best && (kp.richtwert == null || best.kosten < kp.richtwert - 1e-9)){ kp.angebot = best.angebot; kp.kosten = best.kosten; }
+  else kp.kosten = kp.richtwert;
+  return kp;
+}
+/* Aktion (a): Kaufmengen der übergebenen (abgehakten) Posten auf den
+   Lagerbestand addieren. Gibt die Zahl der übernommenen Artikel zurück. */
+function lagerUebernehmen(postenListe){
+  let n = 0;
+  (postenListe || []).forEach(p => {
+    if (!p || !p.artikel || !p.netto || p.netto.kaufmenge == null || p.netto.kaufmenge <= 0) return;
+    lagerSetzen(p.artikel.name, lagerBestand(p.artikel.name) + p.netto.kaufmenge);
+    n++;
+  });
+  return n;
+}
+/* Aktion (b): Bedarf einer Woche (Posten aus sammleEinkauf) vom
+   Lagerbestand abziehen, nie unter 0. Gibt die Zahl der angepassten
+   Zutaten zurück. */
+function wochenverbrauchAbziehen(artikelListe){
+  const bedarfMap = new Map();
+  (artikelListe || []).forEach(a => {
+    if (!a || a.menge == null) return;
+    const b = basisMenge(a.name, a.menge, a.einheit);
+    if (!b) return;
+    const k = String(a.name).toLowerCase();
+    bedarfMap.set(k, (bedarfMap.get(k) || 0) + b.menge);
+  });
+  let n = 0;
+  bedarfMap.forEach((menge, name) => {
+    const vorher = lagerBestand(name);
+    if (vorher > 0){ lagerSetzen(name, Math.max(0, vorher - menge)); n++; }
+  });
+  return n;
+}
+
 /* Geschätzte Kosten der angezeigten Woche aus der Einkaufsliste:
    Richtwerte vs. effektive Kosten (Angebotspreis, wo günstiger). */
 function wochenKosten(){
   const tage = angezeigteTage();
   const artikel = sammleEinkauf();
-  let richtwert = 0, effektiv = 0, treffer = 0, unbekannt = 0;
+  let richtwert = 0, effektiv = 0, treffer = 0, unbekannt = 0, imLager = 0;
   artikel.forEach(a => {
-    if (a.menge == null){ unbekannt++; return; }
-    const rk = kostenZutat({ menge: a.menge, einheit: a.einheit, name: a.name });
-    if (rk == null){ unbekannt++; return; }
-    richtwert += rk;
-    let ek = rk;
-    const best = bestesAngebot(a, tage);
-    if (best && best.kosten < ek){ ek = best.kosten; treffer++; }
-    effektiv += ek;
+    /* Netto-Rechnung: Was schon im Lager ist, zählt nicht mit; gekauft
+       werden ganze Packungen der Fehlmenge – die Summen laufen über die
+       Kaufmengen. */
+    const kp = kaufPosten(a, tage);
+    if (kp.netto.vorhanden){ imLager++; return; }
+    if (kp.richtwert == null){ unbekannt++; return; }
+    richtwert += kp.richtwert;
+    effektiv += (kp.kosten != null ? kp.kosten : kp.richtwert);
+    if (kp.angebot) treffer++;
   });
-  return { richtwert, effektiv, ersparnis: richtwert - effektiv, treffer, unbekannt, artikel: artikel.length };
+  return { richtwert, effektiv, ersparnis: Math.max(0, richtwert - effektiv), treffer, unbekannt, artikel: artikel.length, imLager };
 }
 
 /* Budget-Übersicht für die aktuell angezeigte Woche: eingestelltes Budget
@@ -806,13 +1005,17 @@ function budgetUebersicht(){
     ueberschritten: rest < -0.005, treffer: wk.treffer, unbekannt: wk.unbekannt, artikel: wk.artikel };
 }
 
-/* Einkaufsliste nach Supermarkt gruppieren: Jeder Posten, für den ein
-   Angebot rechnerisch günstiger ist als der Richtwert, wird dem Laden des
-   besten (günstigsten) Angebots zugeordnet. Alle übrigen Posten und die
+/* Einkaufsliste nach Supermarkt gruppieren: Zuerst wird jeder Posten mit
+   dem Lagerbestand verrechnet (Netto-Rechnung, siehe nettoPosten).
+   Posten, die vollständig im Lager vorhanden sind, landen in der Gruppe
+   „imLager“ und zählen in KEINER Kaufsumme mit. Für die Fehlmenge gilt:
+   Jeder Posten, für den ein Angebot rechnerisch günstiger ist als der
+   Richtwert der Kaufmenge (ganze Packungen), wird dem Laden des besten
+   (günstigsten) Angebots zugeordnet. Alle übrigen Posten und die
    manuellen Einträge landen in „Ohne Angebot“. Innerhalb jeder Gruppe wird
    in der bisherigen Gang-Reihenfolge (GAENGE) sortiert, dann nach Name.
    Zwischensummen: Laden-Gruppen = Summe der Angebotspreise (für die
-   benötigte Menge), „Ohne Angebot“ = Summe der Richtwerte. */
+   Kaufmenge), „Ohne Angebot“ = Summe der Richtwerte (Kaufmenge). */
 function listeGruppieren(artikel, tage, manuell){
   const gangIdx = g => { const i = GAENGE.indexOf(g); return i < 0 ? GAENGE.length : i; };
   const postenGang = p => p.artikel ? p.artikel.gang : (p.manuell ? p.manuell.gang : 'Sonstiges');
@@ -821,25 +1024,31 @@ function listeGruppieren(artikel, tage, manuell){
     (gangIdx(postenGang(x)) - gangIdx(postenGang(y))) || postenName(x).localeCompare(postenName(y), 'de'));
   const ladenMap = new Map();
   const ohne = [];
+  const imLager = [];
   (artikel || []).forEach(a => {
-    const rk = a.menge == null ? null : kostenZutat({ menge: a.menge, einheit: a.einheit, name: a.name });
-    const best = a.menge == null ? null : bestesAngebot(a, tage);
-    if (best && (rk == null || best.kosten < rk - 1e-9)){
-      if (!ladenMap.has(best.angebot.laden)) ladenMap.set(best.angebot.laden, []);
-      ladenMap.get(best.angebot.laden).push({ artikel: a, manuell: null, angebot: best.angebot, kosten: best.kosten, richtwert: rk });
+    const kp = kaufPosten(a, tage);
+    if (kp.netto.vorhanden){
+      imLager.push({ artikel: a, manuell: null, angebot: null, kosten: null, richtwert: null, netto: kp.netto, kaufArtikel: null });
+      return;
+    }
+    if (kp.angebot){
+      if (!ladenMap.has(kp.angebot.laden)) ladenMap.set(kp.angebot.laden, []);
+      ladenMap.get(kp.angebot.laden).push({ artikel: a, manuell: null, angebot: kp.angebot, kosten: kp.kosten, richtwert: kp.richtwert, netto: kp.netto, kaufArtikel: kp.kaufArtikel });
     } else {
-      ohne.push({ artikel: a, manuell: null, angebot: null, kosten: null, richtwert: rk });
+      ohne.push({ artikel: a, manuell: null, angebot: null, kosten: null, richtwert: kp.richtwert, netto: kp.netto, kaufArtikel: kp.kaufArtikel });
     }
   });
-  (manuell || []).forEach(m => ohne.push({ artikel: null, manuell: m, angebot: null, kosten: null, richtwert: null }));
+  (manuell || []).forEach(m => ohne.push({ artikel: null, manuell: m, angebot: null, kosten: null, richtwert: null, netto: null, kaufArtikel: null }));
   const ladenGruppen = [...ladenMap.entries()]
     .map(([laden, posten]) => ({ laden, posten: sortieren(posten), summe: posten.reduce((s, p) => s + (p.kosten || 0), 0) }))
     .sort((x, y) => x.laden.localeCompare(y.laden, 'de'));
   const ohneSortiert = sortieren(ohne);
+  const kaufPostenZahl = ladenGruppen.reduce((s, g) => s + g.posten.length, 0) + ohneSortiert.length;
   return {
     ladenGruppen,
     ohneAngebot: { posten: ohneSortiert, summe: ohneSortiert.reduce((s, p) => s + (p.richtwert || 0), 0) },
-    gesamtPosten: (artikel || []).length + (manuell || []).length
+    imLager: { posten: sortieren(imLager) },
+    gesamtPosten: kaufPostenZahl
   };
 }
 
@@ -1226,6 +1435,7 @@ function wechsleView(view){
   if (view === 'planer'){ kopfUntertitel.textContent = 'Deine Woche auf einen Blick'; kopfAktion.hidden = false; kopfAktion.textContent = 'Woche leeren'; }
   if (view === 'rezepte'){ kopfUntertitel.textContent = 'Deine Rezept-Sammlung'; kopfAktion.hidden = true; }
   if (view === 'liste'){ kopfUntertitel.textContent = 'Alles für deinen Einkauf'; kopfAktion.hidden = false; kopfAktion.textContent = 'Häkchen zurücksetzen'; }
+  if (view === 'lager'){ kopfUntertitel.textContent = 'Dein Vorrat zu Hause'; kopfAktion.hidden = true; zeigeLager(); }
   if (view === 'einstellungen'){ kopfUntertitel.textContent = 'Einstellungen & deine Daten'; kopfAktion.hidden = true; zeigeEinstellungen(); }
   window.scrollTo({ top: 0 });
 }
@@ -1626,22 +1836,40 @@ function zeigeListe(){
       infoBox.innerHTML = '<p class="angebote-summary">' + zeile + '<br><span class="angebote-stand">' + standText + ' · Alle Preise sind Richtwerte/Schätzungen – regionale Abweichungen möglich.</span></p>';
     }
   }
-  const gesamt = artikel.length + woche.manuell.length;
-  const offen = artikel.filter(a => !woche.erledigt[autoKey(a)]).length + woche.manuell.filter(m => !m.erledigt).length;
-  if (!gesamt){
+  /* Fortschritt zählt nur echte Kauf-Posten: Was vollständig im Lager
+     liegt, muss nicht abgehakt werden. */
+  const kaufAlle = [...gruppen.ladenGruppen.flatMap(g => g.posten), ...gruppen.ohneAngebot.posten];
+  const gesamt = kaufAlle.length;
+  const offen = kaufAlle.filter(p => p.artikel ? !woche.erledigt[autoKey(p.artikel)] : !p.manuell.erledigt).length;
+  if (!artikel.length && !woche.manuell.length){
     inhalt.innerHTML = '<p class="leer-text">Deine Liste ist leer.<br>Plane Gerichte im Wochenplaner oder füge unten selbst etwas hinzu.</p>';
     zeigeBadge(); return;
   }
   let html = `<p class="liste-fortschritt">${gesamt - offen} von ${gesamt} Artikeln abgehakt</p>`;
+  const abgehakteKauf = kaufAlle.filter(p => p.artikel && woche.erledigt[autoKey(p.artikel)]);
+  if (abgehakteKauf.length){
+    html += `<button type="button" class="knopf sekundaer lager-uebernehmen-knopf" id="lager-uebernehmen">🗄️ Abgehakte ins Lager übernehmen (${abgehakteKauf.length})</button>`;
+  }
+  /* Netto-Zeile unter einem Posten: Bedarf · Lagerbestand · Fehlmenge,
+     Fehlmenge zusätzlich in ganze Packungen übersetzt. */
+  const nettoHtml = n => {
+    if (!n || !n.bedarfBasis) return '';
+    const fam = n.bedarfBasis.familie;
+    const fmt = m => { const z = anzeigeMenge(m, fam); return zahl(z.menge) + (z.einheit ? ' ' + z.einheit : ''); };
+    let text = 'Bedarf ' + fmt(n.bedarfBasis.menge) + ' · im Lager ' + fmt(n.bestand) + ' · zu kaufen ' + fmt(n.kaufmenge);
+    if (n.packungen > 0 && n.packung.m > 1) text += ' (= ' + n.packungen + '× ' + n.packung.b + ' à ' + fmt(n.packung.m) + ')';
+    return `<span class="netto-zeile">🗄️ ${esc(text)}</span>`;
+  };
   /* Eintrag-Zeilen: Auto-Posten (optional mit Angebots-Badge ihres Ladens)
      und manuelle Einträge – Häkchen-Logik wie bisher über data-auto/data-manuell. */
-  const autoZeile = (a, ang) => {
+  const autoZeile = p => {
+    const a = p.artikel, ang = p.angebot;
     const key = autoKey(a);
     const anzeige = a.menge == null ? null : anzeigeMenge(a.menge, a.einheit);
     const angHtml = ang ? `<span class="angebot-badge">🏷️ Im Angebot bei ${esc(ang.laden)}: ${esc(ang.produkt)} – ${euro(ang.preis)} (gültig bis ${bisKurz(ang.gueltigBis)})</span>` : '';
     return `<label class="eintrag${woche.erledigt[key] ? ' fertig' : ''}">
       <input type="checkbox" data-auto="${esc(key)}"${woche.erledigt[key] ? ' checked' : ''}>
-      <span class="e-text">${anzeige ? '<span class="e-menge">' + zahl(anzeige.menge) + (anzeige.einheit ? ' ' + esc(anzeige.einheit) : '') + '</span> ' : ''}${esc(a.name)}</span>${angHtml}
+      <span class="e-text">${anzeige ? '<span class="e-menge">' + zahl(anzeige.menge) + (anzeige.einheit ? ' ' + esc(anzeige.einheit) : '') + '</span> ' : ''}${esc(a.name)}</span>${angHtml}${nettoHtml(p.netto)}
     </label>`;
   };
   const manuellZeile = m => `<div class="eintrag${m.erledigt ? ' fertig' : ''}">
@@ -1652,7 +1880,7 @@ function zeigeListe(){
   /* 1) Laden-Gruppen (alphabetisch nach Laden), Posten in Gang-Reihenfolge */
   gruppen.ladenGruppen.forEach(g => {
     html += `<div class="laden-gruppe"><h3>🛒 Bei ${esc(g.laden)} kaufen</h3><p class="gruppen-summe">Zwischensumme: ca. ${euro(g.summe)} (Angebotspreise)</p>`;
-    g.posten.forEach(p => { html += autoZeile(p.artikel, p.angebot); });
+    g.posten.forEach(p => { html += autoZeile(p); });
     html += '</div>';
   });
   /* 2) Zuletzt: alles ohne Angebot, weiterhin nach den 11 Gängen gruppiert */
@@ -1662,12 +1890,42 @@ function zeigeListe(){
       const gp = gruppen.ohneAngebot.posten.filter(p => (p.artikel ? p.artikel.gang : p.manuell.gang) === gang);
       if (!gp.length) return;
       html += `<div class="gang-gruppe"><h4>${gangIcon(gang)} ${gang}</h4>`;
-      gp.forEach(p => { html += p.artikel ? autoZeile(p.artikel, null) : manuellZeile(p.manuell); });
+      gp.forEach(p => { html += p.artikel ? autoZeile(p) : manuellZeile(p.manuell); });
       html += '</div>';
     });
     html += '</div>';
   }
+  /* 3) Ganz unten: Was vollständig im Lager vorhanden ist – ohne Häkchen,
+     ohne Kaufsumme, nur zur Information. */
+  if (gruppen.imLager.posten.length){
+    html += `<div class="laden-gruppe lager-gruppe"><h3>🗄️ Im Lager vorhanden</h3><p class="gruppen-summe">Diese Artikel musst du nicht kaufen – der Bestand reicht für diese Woche.</p>`;
+    gruppen.imLager.posten.forEach(p => {
+      const a = p.artikel;
+      const anzeige = a.menge == null ? null : anzeigeMenge(a.menge, a.einheit);
+      const fam = p.netto.bedarfBasis.familie;
+      const best = anzeigeMenge(p.netto.bestand, fam);
+      html += `<div class="eintrag im-lager">
+        <span class="e-text">${anzeige ? '<span class="e-menge">' + zahl(anzeige.menge) + (anzeige.einheit ? ' ' + esc(anzeige.einheit) : '') + '</span> ' : ''}${esc(a.name)}</span>
+        <span class="lager-badge">✓ Im Lager vorhanden (Bestand: ${zahl(best.menge)}${best.einheit ? ' ' + esc(best.einheit) : ''})</span>
+      </div>`;
+    });
+    html += '</div>';
+  }
   inhalt.innerHTML = html;
+  const uebKnopf = document.getElementById('lager-uebernehmen');
+  if (uebKnopf) uebKnopf.addEventListener('click', () => {
+    /* Aktion (a): Kaufmengen aller abgehakten Artikel ins Lager addieren,
+       Häkchen danach zurücksetzen. */
+    const w = aktiveWoche();
+    const grp = listeGruppieren(sammleEinkauf(), angezeigteTage(), w.manuell);
+    const alle = [...grp.ladenGruppen.flatMap(g => g.posten), ...grp.ohneAngebot.posten];
+    const fertig = alle.filter(p => p.artikel && w.erledigt[autoKey(p.artikel)]);
+    const n = lagerUebernehmen(fertig);
+    fertig.forEach(p => { delete w.erledigt[autoKey(p.artikel)]; });
+    speichern(); zeigeListe(); zeigeBadge();
+    const status = document.getElementById('lager-liste-status');
+    if (status) status.textContent = '✓ ' + n + (n === 1 ? ' Artikel wurde' : ' Artikel wurden') + ' ins Lager übernommen.';
+  });
   inhalt.querySelectorAll('input[data-auto]').forEach(cb => cb.addEventListener('change', () => {
     const w = aktiveWoche();
     if (cb.checked) w.erledigt[cb.dataset.auto] = true; else delete w.erledigt[cb.dataset.auto];
@@ -1704,10 +1962,90 @@ document.getElementById('abgehakte-loeschen').addEventListener('click', () => {
 function zeigeBadge(){
   const woche = aktiveWoche();
   const artikel = sammleEinkauf();
-  const offen = artikel.filter(a => !woche.erledigt[autoKey(a)]).length + woche.manuell.filter(m => !m.erledigt).length;
+  const offen = artikel.filter(a => !nettoPosten(a).vorhanden && !woche.erledigt[autoKey(a)]).length + woche.manuell.filter(m => !m.erledigt).length;
   const badge = document.getElementById('listen-badge');
   badge.hidden = offen === 0; badge.textContent = offen;
 }
+
+/* ---------- Lager-Ansicht ---------- */
+let lagerSuche = '';
+function lagerAnzeigeName(n){ return n.charAt(0).toUpperCase() + n.slice(1); }
+function lagerSchritt(name){
+  const fam = basisFamilie(name);
+  return (fam === 'g' || fam === 'ml') ? 100 : 1;
+}
+function lagerZeileHtml(n){
+  const fam = basisFamilie(n);
+  const pack = packungFuer(n);
+  const bestand = lagerBestand(n);
+  const fmt = z => zahl(z.menge) + (z.einheit ? ' ' + esc(z.einheit) : '');
+  return `<div class="lager-zeile${bestand > 0 ? '' : ' leer'}">
+    <div class="lager-info">
+      <span class="lager-name">${esc(lagerAnzeigeName(n))}</span>
+      <span class="lager-pack">1 ${esc(pack.b)} = ${fmt(anzeigeMenge(pack.m, fam))}${pack.lose ? ' · lose Ware (Referenzmenge)' : ''}</span>
+      <span class="lager-bestand">Bestand: <strong>${bestand > 0 ? fmt(anzeigeMenge(bestand, fam)) : '0 ' + esc(fam)}</strong></span>
+    </div>
+    <div class="lager-steuerung">
+      <button type="button" data-lager-minus="${esc(n)}" aria-label="Bestand verringern">−</button>
+      <input type="number" data-lager-input="${esc(n)}" value="${bestand}" min="0" step="${lagerSchritt(n)}" aria-label="Bestand von ${esc(lagerAnzeigeName(n))} in ${esc(fam)}">
+      <span class="lager-einheit">${esc(fam)}</span>
+      <button type="button" data-lager-plus="${esc(n)}" aria-label="Bestand erhöhen">+</button>
+      <button type="button" class="knopf sekundaer klein" data-lager-pack="${esc(n)}">+1 ${esc(pack.b)}</button>
+    </div>
+  </div>`;
+}
+function zeigeLager(){
+  const box = document.getElementById('lager-inhalt');
+  if (!box) return;
+  const suche = lagerSuche.trim().toLowerCase();
+  const namen = Object.keys(PREISE);
+  const vorraetig = namen.filter(n => lagerBestand(n) > 0).length;
+  const kopf = document.getElementById('lager-zusammenfassung');
+  if (kopf) kopf.textContent = vorraetig + ' von ' + namen.length + ' Zutaten sind vorrätig.';
+  let html = '';
+  let treffer = 0;
+  GAENGE.forEach(gang => {
+    const gruppe = namen.filter(n => gangFuer(n) === gang && (!suche || n.includes(suche)));
+    if (!gruppe.length) return;
+    /* Vorrätige zuerst, leere Bestände ausgegraut ans Gruppenende */
+    gruppe.sort((a, b) => ((lagerBestand(b) > 0) - (lagerBestand(a) > 0)) || a.localeCompare(b, 'de'));
+    html += `<div class="gang-gruppe"><h4>${gangIcon(gang)} ${gang}</h4>`;
+    gruppe.forEach(n => { treffer++; html += lagerZeileHtml(n); });
+    html += '</div>';
+  });
+  box.innerHTML = treffer ? html : '<p class="leer-text">Keine Zutat gefunden.</p>';
+  box.querySelectorAll('[data-lager-minus]').forEach(b => b.addEventListener('click', () => {
+    const n = b.dataset.lagerMinus;
+    lagerSetzen(n, lagerBestand(n) - lagerSchritt(n));
+    zeigeLager();
+  }));
+  box.querySelectorAll('[data-lager-plus]').forEach(b => b.addEventListener('click', () => {
+    const n = b.dataset.lagerPlus;
+    lagerSetzen(n, lagerBestand(n) + lagerSchritt(n));
+    zeigeLager();
+  }));
+  box.querySelectorAll('[data-lager-pack]').forEach(b => b.addEventListener('click', () => {
+    const n = b.dataset.lagerPack;
+    lagerSetzen(n, lagerBestand(n) + packungFuer(n).m);
+    zeigeLager();
+  }));
+  box.querySelectorAll('[data-lager-input]').forEach(inp => inp.addEventListener('change', () => {
+    const n = inp.dataset.lagerInput;
+    const wert = parseFloat(String(inp.value).replace(',', '.'));
+    lagerSetzen(n, isNaN(wert) ? 0 : wert);
+    zeigeLager();
+  }));
+}
+document.getElementById('lager-suche').addEventListener('input', e => { lagerSuche = e.target.value; zeigeLager(); });
+document.getElementById('lager-verbrauch').addEventListener('click', () => {
+  /* Aktion (b): Bedarf der aktuell angezeigten Woche vom Bestand abziehen */
+  const n = wochenverbrauchAbziehen(sammleEinkauf());
+  zeigeLager(); zeigeListe(); zeigeBadge();
+  const status = document.getElementById('lager-status');
+  if (status) status.textContent = n
+    ? '✓ Wochenverbrauch der angezeigten Woche abgezogen (' + n + ' Zutaten angepasst).'
+    : 'Kein Bestand vorhanden, von dem etwas abgezogen werden könnte.';
+});
 
 /* ---------- Kochmodus ---------- */
 const kochRahmen = document.getElementById('koch-rahmen');
@@ -1804,7 +2142,7 @@ function setzeWochenstart(wert){
 document.getElementById('ws-montag').addEventListener('click', () => setzeWochenstart('montag'));
 document.getElementById('ws-sonntag').addEventListener('click', () => setzeWochenstart('sonntag'));
 document.getElementById('backup-export').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ ...daten, lager }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -1826,6 +2164,10 @@ document.getElementById('backup-datei').addEventListener('change', e => {
     if (!gueltig){ alert('Das ist kein gültiges Mise-Backup (Rezeptliste fehlt oder ist beschädigt).'); return; }
     if (!confirm('Backup importieren? Deine aktuellen Daten (Rezepte, Pläne, Listen) werden durch das Backup ersetzt.')) return;
     daten = normalisieren(geparst);
+    if (geparst.lager && typeof geparst.lager === 'object'){
+      try { localStorage.setItem(LAGER_KEY, JSON.stringify(geparst.lager)); } catch (e) {}
+      lager = lagerLaden();
+    }
     wochenVersatz = 0;
     speichern();
     zeigePlaner(); zeigeFilter(); zeigeRezepte(); zeigeListe(); zeigeBadge(); zeigeEinstellungen();
@@ -1837,6 +2179,8 @@ document.getElementById('daten-loeschen').addEventListener('click', () => {
   if (!confirm('Wirklich ALLE Daten löschen? Alle eigenen Rezepte, Pläne und Listen gehen verloren.')) return;
   if (!confirm('Bist du ganz sicher? Das lässt sich nicht rückgängig machen (außer über ein vorher exportiertes Backup).')) return;
   localStorage.removeItem(SPEICHER_KEY);
+  localStorage.removeItem(LAGER_KEY);
+  lager = {};
   daten = laden();
   wochenVersatz = 0;
   speichern();

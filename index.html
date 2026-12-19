@@ -68,7 +68,8 @@
 
   <!-- EINKAUFSLISTE -->
   <section id="view-liste" class="view">
-    <p class="intro">Alles aus deinem Wochenplan – sortiert nach Supermarkt: oben steht, was du wo im Angebot kaufst, darunter alles ohne Angebot nach Gängen. Hake ab, was schon im Wagen liegt.</p>
+    <p class="intro">Alles aus deinem Wochenplan – sortiert nach Supermarkt: oben steht, was du wo im Angebot kaufst, darunter alles ohne Angebot nach Gängen. Was schon in deinem Lager ist, wird automatisch abgezogen; gekauft werden ganze Packungen der Fehlmenge. Hake ab, was schon im Wagen liegt.</p>
+    <p class="lager-status" id="lager-liste-status" aria-live="polite"></p>
     <div id="angebote-info"></div>
     <div id="einkaufs-inhalt"></div>
     <div class="manuell-box">
@@ -80,6 +81,19 @@
       </form>
     </div>
     <button class="knopf gefahr dezent" id="abgehakte-loeschen" type="button">Abgehakte Einträge löschen</button>
+  </section>
+
+  <!-- LAGER -->
+  <section id="view-lager" class="view">
+    <p class="intro">Dein Vorrat zu Hause: Trage ein, was du hast – die Einkaufsliste zieht den Bestand automatisch vom Bedarf ab und zeigt dir nur die echte Fehlmenge, übersetzt in ganze Packungen.</p>
+    <p class="liste-fortschritt" id="lager-zusammenfassung"></p>
+    <div class="such-zeile">
+      <input type="search" id="lager-suche" placeholder="Zutat suchen …" aria-label="Im Lager suchen">
+    </div>
+    <button type="button" class="knopf sekundaer" id="lager-verbrauch">📉 Wochenverbrauch abziehen</button>
+    <p class="auto-info">Zieht den Bedarf der im Planer angezeigten Woche von deinen Beständen ab (nie unter 0) – z. B. nach dem Kochen der Woche.</p>
+    <p class="lager-status" id="lager-status" aria-live="polite"></p>
+    <div id="lager-inhalt"></div>
   </section>
 
   <!-- EINSTELLUNGEN -->
@@ -115,6 +129,7 @@
   <button type="button" class="nav-knopf aktiv" data-view="planer"><span class="nav-icon">🗓️</span><span>Planer</span></button>
   <button type="button" class="nav-knopf" data-view="rezepte"><span class="nav-icon">📖</span><span>Rezepte</span></button>
   <button type="button" class="nav-knopf" data-view="liste"><span class="nav-icon">🛒</span><span>Einkaufsliste</span><span class="nav-badge" id="listen-badge" hidden>0</span></button>
+  <button type="button" class="nav-knopf" data-view="lager"><span class="nav-icon">🗄️</span><span>Lager</span></button>
   <button type="button" class="nav-knopf" data-view="einstellungen"><span class="nav-icon">⚙️</span><span>Einstellungen</span></button>
 </nav>
 
