@@ -36,6 +36,21 @@
       <button type="button" class="knopf sekundaer klein" id="woche-heute" hidden>Heute</button>
       <button type="button" class="knopf sekundaer klein" id="woche-vor">Nächste ›</button>
     </div>
+    <p class="wochen-kosten" id="wochen-kosten"></p>
+    <div class="auto-planer-box">
+      <h3>✨ Automatisch planen</h3>
+      <p>Die App stellt die Woche für dich zusammen – Frühstück, Mittag- und Abendessen jeden Tag, passend zu Budget und Personenanzahl. Alle Kosten sind Richtwerte/Schätzungen.</p>
+      <div class="auto-felder">
+        <label>Budget pro Woche (€)
+          <input type="number" id="ap-budget" min="10" max="1000" step="5" value="100">
+        </label>
+        <label>Personen
+          <input type="number" id="ap-personen" min="1" max="8" step="1" value="2">
+        </label>
+      </div>
+      <button type="button" class="knopf primaer gross-knopf" id="auto-plan">Plan automatisch erstellen</button>
+      <p class="auto-info" id="auto-plan-info" aria-live="polite"></p>
+    </div>
     <div id="plan-raster"></div>
   </section>
 
@@ -53,6 +68,7 @@
   <!-- EINKAUFSLISTE -->
   <section id="view-liste" class="view">
     <p class="intro">Alles aus deinem Wochenplan – Mengen sind zusammengeführt und nach Gängen sortiert. Hake ab, was schon im Wagen liegt.</p>
+    <div id="angebote-info"></div>
     <div id="einkaufs-inhalt"></div>
     <div class="manuell-box">
       <h3>Selbst hinzufügen</h3>

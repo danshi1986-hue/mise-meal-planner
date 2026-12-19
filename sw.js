@@ -1,11 +1,12 @@
 /* mise – Service Worker: App-Shell offline verfügbar machen */
-const CACHE = 'mise-v4';
+const CACHE = 'mise-v5';
 const DATEIEN = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './manifest.json',
+  './angebote.json',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];

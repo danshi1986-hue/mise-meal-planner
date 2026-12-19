@@ -284,3 +284,36 @@ main{max-width:640px;margin:0 auto;padding:14px 14px 8px}
 .koch-inhalt ul,.koch-inhalt ol{margin:0;padding-left:24px;line-height:1.75;font-size:18.5px}
 .koch-inhalt li{margin-bottom:7px}
 .koch-inhalt strong{color:#ffd98a}
+/* Auto-Planer, Wochenkosten, Angebote */
+.wochen-kosten{margin:0 2px 12px;color:var(--akzent-dunkel);font-size:13.5px;font-weight:600}
+.wochen-kosten:empty{margin:0}
+.auto-planer-box{
+  background:var(--flaeche);border:1px solid var(--rand);border-radius:var(--radius);
+  box-shadow:var(--schatten);padding:14px 15px;margin-bottom:14px;
+}
+.auto-planer-box h3{margin:0 0 5px;font-size:15.5px}
+.auto-planer-box p{margin:0 0 11px;color:var(--gedaempft);font-size:13.5px;line-height:1.5}
+.auto-felder{display:flex;gap:9px}
+.auto-felder label{flex:1;font-size:13px;color:var(--gedaempft)}
+.auto-felder input{
+  width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--rand);border-radius:10px;
+  font-size:15px;background:var(--flaeche);color:var(--text);
+}
+.auto-planer-box .gross-knopf{margin-top:12px}
+.auto-planer-box .auto-info{margin:10px 0 0;color:var(--text);font-size:13.5px}
+.auto-planer-box .auto-info:empty{display:none}
+.kosten-zeile{
+  background:var(--flaeche-2);border:1px solid var(--rand);border-radius:12px;
+  padding:9px 12px;font-size:14px;margin:10px 0 4px;
+}
+.kosten-hinweis{color:var(--gedaempft);font-size:12px}
+.angebote-summary{
+  background:#eef7ee;border:1px solid #cfe6cf;border-radius:12px;
+  padding:10px 13px;font-size:14px;margin:0 0 14px;line-height:1.5;
+}
+.angebote-stand{color:var(--gedaempft);font-size:12px}
+.angebot-badge{
+  display:block;flex-basis:100%;margin-top:6px;background:#eef7ee;border:1px solid #cfe6cf;
+  border-radius:8px;padding:5px 9px;font-size:12.5px;color:#2e6b34;line-height:1.45;
+}
+.eintrag{flex-wrap:wrap}

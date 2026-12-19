@@ -304,6 +304,299 @@ const BEISPIEL_REZEPTE = [
 ];
 const KATEGORIE_ICONS = { 'Frühstück':'🍳', 'Hauptgericht':'🍽️', 'Suppe':'🍲', 'Salat':'🥗', 'Snack':'🥪', 'Dessert':'🍰' };
 
+/* ---------- Preis-Richtwerte (Teil 1: Kosten-Schätzung) ---------- */
+/* Durchschnittliche deutsche Supermarkt-Preise als RICHTWERTE (Schätzung,
+   keine echten Ladenpreise). p = Preis in € pro Basiseinheit, f = Familie:
+   'g' → pro Gramm, 'ml' → pro Milliliter, sonst pro Stück/Dose/Packung/Bund/
+   Zehen/Scheiben. Jede Zutat der mitgelieferten Rezepte hat einen Eintrag,
+   damit jedes Rezept berechenbar ist (Test prüft das). */
+const PREISE = {
+  'apfel':{p:0.45,f:'Stück'}, 'äpfel':{p:0.45,f:'Stück'}, 'apfelmus':{p:0.0035,f:'g'},
+  'avocado':{p:1.19,f:'Stück'}, 'backpulver':{p:0.008,f:'g'}, 'balsamico-essig':{p:0.012,f:'ml'},
+  'banane':{p:0.35,f:'Stück'}, 'basilikum':{p:0.79,f:'Bund'}, 'basmatireis':{p:0.0028,f:'g'},
+  'beeren':{p:0.012,f:'g'}, 'birne':{p:0.50,f:'Stück'}, 'blattspinat':{p:0.008,f:'g'},
+  'blaubeeren':{p:0.016,f:'g'}, 'bratwurst':{p:0.85,f:'Stück'}, 'braune linsen':{p:0.0025,f:'g'},
+  'brokkoli':{p:0.0035,f:'g'}, 'butter':{p:0.011,f:'g'}, 'champignons':{p:0.009,f:'g'},
+  'cheddar':{p:0.016,f:'g'}, 'chiasamen':{p:0.012,f:'g'}, 'chili':{p:0.20,f:'Stück'},
+  'chiliflocken':{p:0.02,f:'g'}, 'ciabatta':{p:1.29,f:'Stück'}, 'couscous':{p:0.0022,f:'g'},
+  'currypulver':{p:0.012,f:'g'}, 'datteln':{p:0.012,f:'g'}, 'ei':{p:0.32,f:'Stück'},
+  'eier':{p:0.32,f:'Stück'}, 'eisbergsalat':{p:0.005,f:'g'}, 'erbsen':{p:0.0028,f:'g'},
+  'erdnussbutter':{p:0.008,f:'ml'}, 'erdnüsse':{p:0.009,f:'g'}, 'essig':{p:0.002,f:'ml'},
+  'feta':{p:0.013,f:'g'}, 'frischkäse':{p:0.006,f:'g'}, 'frühlingszwiebeln':{p:0.15,f:'Stück'},
+  'fusilli':{p:0.0022,f:'g'}, 'gehackte tomaten':{p:0.0022,f:'g'}, 'gelatine':{p:0.89,f:'Packung'},
+  'gemischtes hackfleisch':{p:0.009,f:'g'}, 'gemüsebrühe':{p:0.0015,f:'ml'},
+  'geriebener käse':{p:0.011,f:'g'}, 'gnocchi':{p:0.005,f:'g'}, 'griechischer joghurt':{p:0.0045,f:'g'},
+  'grieß':{p:0.0018,f:'g'}, 'gurke':{p:0.79,f:'Stück'}, 'haferflocken':{p:0.0016,f:'g'},
+  'hähnchenbrust':{p:0.011,f:'g'}, 'haselnüsse':{p:0.016,f:'g'}, 'honig':{p:0.011,f:'ml'},
+  'hummus':{p:0.008,f:'g'}, 'ingwer':{p:0.012,f:'g'}, 'kaffee':{p:0.001,f:'ml'},
+  'kakao':{p:0.012,f:'g'}, 'kapern':{p:0.015,f:'g'}, 'karotte':{p:0.15,f:'Stück'},
+  'karotten':{p:0.15,f:'Stück'}, 'kartoffeln':{p:0.0013,f:'g'}, 'kichererbsen':{p:0.003,f:'g'},
+  'kidneybohnen':{p:0.003,f:'g'}, 'kirschen':{p:0.009,f:'g'}, 'kirschtomaten':{p:0.008,f:'g'},
+  'knoblauch':{p:0.12,f:'Zehen'}, 'knuspermüsli':{p:0.006,f:'g'}, 'kochschinken':{p:0.014,f:'g'},
+  'kokosmilch':{p:0.0035,f:'ml'}, 'kokosraspel':{p:0.008,f:'g'}, 'kreuzkümmel':{p:0.02,f:'g'},
+  'kürbis':{p:0.0025,f:'g'}, 'kürbiskerne':{p:0.014,f:'g'}, 'lachsfilet':{p:0.025,f:'g'},
+  'lasagneplatten':{p:0.0035,f:'g'}, 'lauch':{p:0.79,f:'Stück'}, 'limette':{p:0.40,f:'Stück'},
+  'löffelbiskuits':{p:0.008,f:'g'}, 'magerquark':{p:0.0028,f:'g'}, 'mais':{p:0.003,f:'g'},
+  'makkaroni':{p:0.0022,f:'g'}, 'mascarpone':{p:0.011,f:'g'}, 'maultaschen':{p:0.007,f:'g'},
+  'mayonnaise':{p:0.005,f:'ml'}, 'mehl':{p:0.0012,f:'g'}, 'mie-nudeln':{p:0.004,f:'g'},
+  'milch':{p:0.0013,f:'ml'}, 'milchreis':{p:0.0022,f:'g'}, 'mozzarella':{p:0.011,f:'g'},
+  'muskat':{p:0.04,f:'g'}, 'naturjoghurt':{p:0.003,f:'g'}, 'oliven':{p:0.012,f:'g'},
+  'olivenöl':{p:0.011,f:'ml'}, 'oregano':{p:0.02,f:'g'}, 'paniermehl':{p:0.003,f:'g'},
+  'paprika':{p:0.89,f:'Stück'}, 'paprikapulver':{p:0.012,f:'g'}, 'parmesan':{p:0.024,f:'g'},
+  'passierte tomaten':{p:0.002,f:'g'}, 'penne':{p:0.0022,f:'g'}, 'pesto':{p:0.014,f:'g'},
+  'petersilie':{p:0.79,f:'Bund'}, 'pflanzenöl':{p:0.002,f:'ml'}, 'puderzucker':{p:0.002,f:'g'},
+  'quinoa':{p:0.005,f:'g'}, 'ramen-nudeln':{p:0.005,f:'g'}, 'reis':{p:0.002,f:'g'},
+  'reisnudeln':{p:0.004,f:'g'}, 'ricotta':{p:0.009,f:'g'}, 'rinderhack':{p:0.013,f:'g'},
+  'rindfleisch':{p:0.017,f:'g'}, 'risottoreis':{p:0.003,f:'g'}, 'römersalat':{p:1.19,f:'Stück'},
+  'rote bete':{p:0.004,f:'g'}, 'rote linsen':{p:0.0028,f:'g'}, 'rote zwiebel':{p:0.30,f:'Stück'},
+  'rotwein':{p:0.005,f:'ml'}, 'rucola':{p:0.014,f:'g'}, 'sahne':{p:0.003,f:'ml'},
+  'salz':{p:0.001,f:'g'}, 'sauerkraut':{p:0.0025,f:'g'}, 'schmand':{p:0.005,f:'g'},
+  'schnittlauch':{p:0.03,f:'g'}, 'schweinefilet':{p:0.013,f:'g'}, 'schweineschnitzel':{p:1.10,f:'Stück'},
+  'seelachsfilet':{p:0.016,f:'g'}, 'sellerie':{p:1.49,f:'Stück'}, 'senf':{p:0.004,f:'ml'},
+  'sojasoße':{p:0.006,f:'ml'}, 'spaghetti':{p:0.0022,f:'g'}, 'spätzle':{p:0.005,f:'g'},
+  'speck':{p:0.015,f:'g'}, 'suppennudeln':{p:0.003,f:'g'}, 'süßkartoffeln':{p:0.003,f:'g'},
+  'tagliatelle':{p:0.003,f:'g'}, 'tahini':{p:0.012,f:'ml'}, 'thunfisch':{p:1.79,f:'Dose'},
+  'tomaten':{p:0.45,f:'Stück'}, 'tomatenmark':{p:0.004,f:'ml'}, 'tortilla-wraps':{p:0.45,f:'Stück'},
+  'trockenhefe':{p:0.39,f:'Packung'}, 'vanillezucker':{p:0.15,f:'Packung'},
+  'vollkornbrot':{p:0.22,f:'Scheiben'}, 'walnüsse':{p:0.018,f:'g'}, 'weißbrot':{p:0.15,f:'Scheiben'},
+  'weiße bohnen':{p:0.003,f:'g'}, 'weißwein':{p:0.005,f:'ml'}, 'wiener würstchen':{p:0.55,f:'Stück'},
+  'zartbitterschokolade':{p:0.011,f:'g'}, 'zimt':{p:0.015,f:'g'}, 'zitrone':{p:0.39,f:'Stück'},
+  'zitronen':{p:0.39,f:'Stück'}, 'zucchini':{p:0.69,f:'Stück'}, 'zucker':{p:0.0012,f:'g'},
+  'zwiebel':{p:0.20,f:'Stück'}, 'zwiebeln':{p:0.0016,f:'g'}
+};
+/* Stückgewichte (Gramm pro Stück) – für Umrechnungen zwischen Stück- und
+   Gewichtsangaben, z. B. wenn ein Angebot pro 500 g gilt, die Liste aber
+   Stück zählt (Zitronen) oder umgekehrt (Wiener Würstchen). */
+const STUECK_GEWICHT = {
+  'zwiebel':110, 'zwiebeln':110, 'rote zwiebel':120, 'kartoffeln':120, 'zitrone':120,
+  'zitronen':120, 'apfel':180, 'äpfel':180, 'banane':130, 'birne':160, 'avocado':160,
+  'paprika':160, 'gurke':300, 'zucchini':200, 'karotte':100, 'karotten':100, 'tomaten':120,
+  'limette':60, 'chili':15, 'lauch':180, 'sellerie':300, 'frühlingszwiebeln':15, 'ei':60,
+  'eier':60, 'eisbergsalat':300, 'römersalat':250, 'wiener würstchen':50, 'bratwurst':100,
+  'schweineschnitzel':150, 'ciabatta':250, 'tortilla-wraps':60
+};
+/* Löffel-Maße in Gramm für trockene Zutaten (EL/TL) */
+const EL_GEWICHT = { 'mehl':10, 'zucker':15, 'paniermehl':8, 'kakao':6, 'currypulver':7, 'paprikapulver':8, 'chiasamen':10, 'kürbiskerne':10, 'kapern':12, 'schnittlauch':3, 'haferflocken':8 };
+const TL_GEWICHT = { 'backpulver':3, 'kreuzkümmel':2, 'oregano':1.5, 'zimt':2.5, 'salz':6, 'paprikapulver':3 };
+/* Flüssige/pastöse Zutaten: EL/TL werden in ml umgerechnet */
+const FLUESSIG = new Set(['olivenöl','pflanzenöl','sojasoße','essig','balsamico-essig','honig','tomatenmark','mayonnaise','senf','erdnussbutter','tahini','milch']);
+function euro(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', ',') + ' €'; }
+/* Menge einer Zutat in ihre Basisfamilie umrechnen (g, ml oder Zähleinheit) */
+function basisBetrag(zz){
+  if (!zz || zz.menge == null) return null;
+  const e = zz.einheit || '';
+  const norm = normEinheit(zz.menge, e);
+  if (norm.einheit === 'g' || norm.einheit === 'ml') return { menge: norm.menge, familie: norm.einheit };
+  if (e === 'Stück') return { menge: zz.menge, familie: 'Stück' };
+  if (['Dose','Packung','Bund','Zehen','Scheiben'].includes(e)) return { menge: zz.menge, familie: e };
+  if (e === 'EL' || e === 'TL'){
+    const name = (zz.name || '').toLowerCase();
+    if (FLUESSIG.has(name)) return { menge: zz.menge * (e === 'EL' ? 15 : 5), familie: 'ml' };
+    const pro = (e === 'EL' ? EL_GEWICHT[name] : TL_GEWICHT[name]) || (e === 'EL' ? 10 : 3);
+    return { menge: zz.menge * pro, familie: 'g' };
+  }
+  if (e === 'Prise') return { menge: zz.menge * 0.5, familie: 'g' };
+  return { menge: zz.menge, familie: 'Stück' };
+}
+/* Richtwert-Kosten einer einzelnen Zutat (mit konkreter Menge/Einheit).
+   null, wenn kein Richtwert hinterlegt oder nicht umrechenbar ist. */
+function kostenZutat(zz){
+  const b = basisBetrag(zz);
+  if (!b) return null;
+  const name = (zz.name || '').toLowerCase();
+  const eintrag = PREISE[name];
+  if (!eintrag) return null;
+  if (b.familie === eintrag.f) return b.menge * eintrag.p;
+  if (b.familie === 'g' && eintrag.f === 'Stück'){
+    const gewicht = STUECK_GEWICHT[name];
+    return gewicht ? (b.menge / gewicht) * eintrag.p : null;
+  }
+  if (b.familie === 'Stück' && eintrag.f === 'g'){
+    const gewicht = STUECK_GEWICHT[name];
+    return gewicht ? b.menge * gewicht * eintrag.p : null;
+  }
+  return null;
+}
+/* Richtwert-Kosten eines Rezepts für eine Ziel-Portionszahl.
+   null, wenn mindestens eine Zutat keinen Richtwert hat. */
+function rezeptKosten(r, zielPortionen){
+  if (!r || !Array.isArray(r.zutaten) || !r.portionen) return null;
+  const ziel = zielPortionen || r.portionen;
+  const faktor = ziel / r.portionen;
+  let summe = 0;
+  for (const zz of r.zutaten){
+    const k = kostenZutat({ menge: zz.menge == null ? null : zz.menge * faktor, einheit: zz.einheit, name: zz.name });
+    if (k == null) return null;
+    summe += k;
+  }
+  return summe;
+}
+
+/* ---------- Regionale Angebote (Teil 3) ---------- */
+/* Eingebaute Fallback-Kopie der angebote.json (Stand der Auslieferung).
+   Die App lädt zur Laufzeit die aktuelle angebote.json vom Server und
+   ersetzt diese Kopie; offline oder bei Ladefehlern gilt die Kopie. */
+const ANGEBOTE_FALLBACK = { stand:'2026-12-19', angebote:[
+  { laden:'Aldi Nord', produkt:'Frisches gemischtes Hackfleisch', preis:4.99, menge:1000, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['hackfleisch','hack'], nicht:['gehackte'] },
+  { laden:'Aldi Nord', produkt:'Barilla Pasta (1-kg-Packung)', preis:1.39, menge:1000, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:3.99, stichwoerter:['spaghetti','penne','fusilli','makkaroni','tagliatelle','nudel'], nicht:['mie','ramen','reisnudel','suppennudel'] },
+  { laden:'Aldi Nord', produkt:'Weihenstephan Frische Milch (1 l)', preis:0.95, menge:1000, einheit:'ml', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:1.49, stichwoerter:['milch'], nicht:['kokos','milchreis'] },
+  { laden:'Aldi Nord', produkt:'Meggle Feine Butter (250 g)', preis:1.39, menge:250, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:3.59, stichwoerter:['butter'], nicht:['erdnuss'] },
+  { laden:'Aldi Nord', produkt:'Milsani Reibekäse XXL (500 g)', preis:2.99, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['geriebener käse','reibekäse'], nicht:[] },
+  { laden:'Aldi Nord', produkt:'Raclette-Kartoffeln (1,5 kg)', preis:1.39, menge:1500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['kartoffel'], nicht:['süß'] },
+  { laden:'Aldi Nord', produkt:'Speisemöhren (2 kg)', preis:1.11, menge:2000, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['karotte','möhre'], nicht:[] },
+  { laden:'Aldi Nord', produkt:'Cucina Nobile Lasagneblätter (500 g)', preis:0.99, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:1.19, stichwoerter:['lasagne'], nicht:[] },
+  { laden:'Aldi Nord', produkt:'Lachsfiletportionen (300 g)', preis:4.79, menge:300, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:null, stichwoerter:['lachs'], nicht:[] },
+  { laden:'Aldi Nord', produkt:'Black-Angus-Rindergulasch (600 g)', preis:9.99, menge:600, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:null, stichwoerter:['rindfleisch','gulasch'], nicht:[] },
+  { laden:'Aldi Nord', produkt:'Zitronen (500-g-Netz)', preis:0.99, menge:500, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:1.49, stichwoerter:['zitrone'], nicht:[] },
+  { laden:'Aldi Nord', produkt:'Arla Buko Frischkäse (200 g)', preis:0.88, menge:200, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:1.99, stichwoerter:['frischkäse'], nicht:[] },
+  { laden:'Lidl', produkt:'Deluxe Wildlachsfilet (700 g)', preis:7.99, menge:700, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['lachs'], nicht:[] },
+  { laden:'Lidl', produkt:'Bärenmarke Haltbare Milch (1 l)', preis:0.79, menge:1000, einheit:'ml', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['milch'], nicht:['kokos','milchreis'] },
+  { laden:'Lidl', produkt:'Frisches gemischtes Hackfleisch (1,5 kg)', preis:7.49, menge:1500, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:null, stichwoerter:['hackfleisch','hack'], nicht:['gehackte'] },
+  { laden:'Lidl', produkt:'Frische Hähnchenbrustfilets (600 g)', preis:4.99, menge:600, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:null, stichwoerter:['hähnchen'], nicht:[] },
+  { laden:'Netto Marken-Discount', produkt:'Sachsenmilch Unsere Butter (250 g)', preis:0.88, menge:250, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['butter'], nicht:['erdnuss'] },
+  { laden:'Netto Marken-Discount', produkt:'GUT PONHOLZ Hackfleisch gemischt (800 g)', preis:5.29, menge:800, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:6.49, stichwoerter:['hackfleisch','hack'], nicht:['gehackte'] },
+  { laden:'Netto Marken-Discount', produkt:'GUT PONHOLZ Rinder-Hackfleisch (500 g)', preis:4.49, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:5.79, stichwoerter:['rinderhack'], nicht:[] },
+  { laden:'Netto Marken-Discount', produkt:'Möhren (2 kg)', preis:1.19, menge:2000, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['karotte','möhre'], nicht:[] },
+  { laden:'Netto Marken-Discount', produkt:'Eisbergsalat (Stück)', preis:0.88, menge:1, einheit:'Stück', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:1.19, stichwoerter:['eisbergsalat'], nicht:[] },
+  { laden:'Netto Marken-Discount', produkt:'Minipflaumentomaten (500 g)', preis:1.79, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:2.49, stichwoerter:['tomaten'], nicht:['passierte','gehackte'] },
+  { laden:'Kaufland', produkt:'Barilla Classic Pasta (500 g)', preis:0.79, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['spaghetti','penne','fusilli','makkaroni','tagliatelle','nudel'], nicht:['mie','ramen','reisnudel','suppennudel'] },
+  { laden:'Kaufland', produkt:'Meggle Butter oder Streichzart (250 g)', preis:0.99, menge:250, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['butter'], nicht:['erdnuss'] },
+  { laden:'Kaufland', produkt:'Landliebe Haltbare Landmilch (1 l)', preis:0.99, menge:1000, einheit:'ml', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['milch'], nicht:['kokos','milchreis'] },
+  { laden:'Kaufland', produkt:'K-PURLAND Rinderhackfleisch (500 g)', preis:4.49, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['rinderhack'], nicht:[] },
+  { laden:'Kaufland', produkt:'K-PURLAND Rindergulasch (500 g)', preis:6.49, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:7.69, stichwoerter:['rindfleisch','gulasch'], nicht:[] },
+  { laden:'Kaufland', produkt:'Deutsche Speisekartoffeln XXL (7,5 kg)', preis:5.99, menge:7500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['kartoffel'], nicht:['süß'] },
+  { laden:'Kaufland', produkt:'K-CLASSIC Wiener Würstchen (400 g)', preis:2.49, menge:400, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['wiener'], nicht:[] },
+  { laden:'Edeka', produkt:'Philadelphia Frischkäse (195 g)', preis:0.99, menge:195, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['frischkäse'], nicht:[] },
+  { laden:'Edeka', produkt:'Barilla Klassische Teigwaren (500 g)', preis:0.79, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['spaghetti','penne','fusilli','makkaroni','tagliatelle','nudel'], nicht:['mie','ramen','reisnudel','suppennudel'] }
+] };
+let ANGEBOTE = JSON.parse(JSON.stringify(ANGEBOTE_FALLBACK));
+function normText(s){ return (s || '').toLowerCase().trim(); }
+/* Passt ein Angebot (Stichwort-Regeln) zu einem Einkaufslisten-Posten? */
+function angebotPasst(name, angebot){
+  const n = normText(name);
+  if (!n || !angebot) return false;
+  if ((angebot.nicht || []).some(w => n.includes(normText(w)))) return false;
+  return (angebot.stichwoerter || []).some(w => n.includes(normText(w)));
+}
+/* Kosten eines Postens zum Angebotspreis (für die benötigte Menge).
+   null, wenn Preis und Menge nicht ineinander umrechenbar sind. */
+function angebotKosten(posten, angebot){
+  if (!posten || posten.menge == null || !angebot || !(angebot.menge > 0)) return null;
+  const b = basisBetrag({ menge: posten.menge, einheit: posten.einheit, name: posten.name });
+  if (!b) return null;
+  const bezug = normEinheit(angebot.menge, angebot.einheit || '');
+  const name = normText(posten.name);
+  if ((b.familie === 'g' || b.familie === 'ml') && bezug.einheit === b.familie){
+    return b.menge * (angebot.preis / bezug.menge);
+  }
+  if (b.familie === 'Stück' && bezug.einheit === 'g'){
+    const gewicht = STUECK_GEWICHT[name];
+    return gewicht ? b.menge * gewicht * (angebot.preis / bezug.menge) : null;
+  }
+  if (b.familie === 'g' && angebot.einheit === 'Stück'){
+    const gewicht = STUECK_GEWICHT[name];
+    return gewicht ? (b.menge / gewicht) * (angebot.preis / angebot.menge) : null;
+  }
+  if (b.familie === angebot.einheit) return b.menge * (angebot.preis / angebot.menge);
+  return null;
+}
+function datumVonText(t){ const teile = String(t).split('-').map(Number); return new Date(teile[0], (teile[1] || 1) - 1, teile[2] || 1); }
+/* Angebote, deren Gültigkeit die angezeigte Woche berührt */
+function angeboteAktiv(tage){
+  const alle = (ANGEBOTE && Array.isArray(ANGEBOTE.angebote)) ? ANGEBOTE.angebote : [];
+  if (!tage || !tage.length) return alle;
+  const erster = tage[0].datum, letzter = tage[tage.length - 1].datum;
+  return alle.filter(a => datumVonText(a.gueltigBis) >= erster && datumVonText(a.gueltigVon) <= letzter);
+}
+/* Bestes (günstigstes) passendes Angebot für einen Posten in der Woche.
+   Gibt { angebot, kosten } oder null zurück. */
+function bestesAngebot(posten, tage){
+  let best = null;
+  angeboteAktiv(tage).forEach(a => {
+    if (!angebotPasst(posten.name, a)) return;
+    const k = angebotKosten(posten, a);
+    if (k != null && (best === null || k < best.kosten)) best = { angebot: a, kosten: k };
+  });
+  return best;
+}
+/* Angebot zu einem Posten nur für die Anzeige (auch ohne Preis-Umrechnung) */
+function anzeigeAngebot(posten, tage){
+  const treffer = angeboteAktiv(tage).filter(a => angebotPasst(posten.name, a));
+  if (!treffer.length) return null;
+  const mitKosten = bestesAngebot(posten, tage);
+  return mitKosten ? mitKosten.angebot : treffer[0];
+}
+/* Geschätzte Kosten der angezeigten Woche aus der Einkaufsliste:
+   Richtwerte vs. effektive Kosten (Angebotspreis, wo günstiger). */
+function wochenKosten(){
+  const tage = angezeigteTage();
+  const artikel = sammleEinkauf();
+  let richtwert = 0, effektiv = 0, treffer = 0, unbekannt = 0;
+  artikel.forEach(a => {
+    if (a.menge == null){ unbekannt++; return; }
+    const rk = kostenZutat({ menge: a.menge, einheit: a.einheit, name: a.name });
+    if (rk == null){ unbekannt++; return; }
+    richtwert += rk;
+    let ek = rk;
+    const best = bestesAngebot(a, tage);
+    if (best && best.kosten < ek){ ek = best.kosten; treffer++; }
+    effektiv += ek;
+  });
+  return { richtwert, effektiv, ersparnis: richtwert - effektiv, treffer, unbekannt, artikel: artikel.length };
+}
+
+/* ---------- Auto-Planer (Teil 2) ---------- */
+/* Erstellt einen Wochenplan aus den vorhandenen Rezepten: Frühstück,
+   Mittag- und Abendessen für jeden Tag, Portionen = Personenanzahl.
+   Auswahl nach Richtwert-Kosten: günstige Rezepte werden bevorzugt,
+   Abwechslung wird erzwungen (Hauptgerichte/Suppen/Salate max. 2× pro
+   Woche über Mittag+Abend zusammen, Frühstücke max. 3×).
+   Ehrlichkeit: Reicht das Budget selbst für die günstigste sinnvolle
+   Woche nicht, wird die günstigste Variante geplant und das Ergebnis
+   mit ueberBudget=true und mindestKosten markiert – nicht still gesprengt. */
+function autoPlanGenerieren(tage, budget, personen){
+  const frueh = [], haupt = [];
+  daten.rezepte.forEach(r => {
+    const kosten = rezeptKosten(r, personen);
+    if (kosten == null) return;
+    if (r.kategorie === 'Frühstück') frueh.push({ r, kosten });
+    else if (['Hauptgericht','Suppe','Salat'].includes(r.kategorie)) haupt.push({ r, kosten });
+  });
+  frueh.sort((a, b) => a.kosten - b.kosten);
+  haupt.sort((a, b) => a.kosten - b.kosten);
+  if (!frueh.length || !haupt.length) return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true };
+  const nutzungFrueh = new Map(), nutzungHaupt = new Map();
+  function waehle(liste, nutzung, deckel, verbotenId){
+    let bester = null, besterScore = Infinity;
+    liste.forEach(k => {
+      const n = nutzung.get(k.r.id) || 0;
+      if (n >= deckel || k.r.id === verbotenId) return;
+      /* Score: Kosten × Aufschlag je bisheriger Nutzung → günstig UND abwechslungsreich */
+      const score = k.kosten * (1 + 0.6 * n);
+      if (score < besterScore){ besterScore = score; bester = k; }
+    });
+    if (!bester){ /* Deckel erreicht: von vorn rotieren (günstigste zuerst) */
+      bester = liste.find(k => k.r.id !== verbotenId) || liste[0];
+    }
+    nutzung.set(bester.r.id, (nutzung.get(bester.r.id) || 0) + 1);
+    return bester;
+  }
+  const eintraege = [];
+  let kosten = 0;
+  tage.forEach(tag => {
+    const f = waehle(frueh, nutzungFrueh, 3, null);
+    eintraege.push({ datum: tag.datum, slotId: 'fruehstueck', rezeptId: f.r.id, portionen: personen });
+    kosten += f.kosten;
+    const m = waehle(haupt, nutzungHaupt, 2, null);
+    eintraege.push({ datum: tag.datum, slotId: 'mittag', rezeptId: m.r.id, portionen: personen });
+    kosten += m.kosten;
+    const a = waehle(haupt, nutzungHaupt, 2, m.r.id);
+    eintraege.push({ datum: tag.datum, slotId: 'abend', rezeptId: a.r.id, portionen: personen });
+    kosten += a.kosten;
+  });
+  return { eintraege, kosten, ueberBudget: kosten > budget, mindestKosten: kosten, unvollstaendig: false };
+}
+
 /* ---------- Zustand ---------- */
 /* Der Plan wird pro Kalenderwoche gespeichert: daten.wochen['2026-W52'] =
    { plan:{}, erledigt:{}, manuell:[] }. So bleiben alte Wochen einsehbar und
@@ -336,6 +629,9 @@ function normalisieren(d){
   delete d.plan; delete d.erledigt; delete d.manuell;
   if (!d.einstellungen || typeof d.einstellungen !== 'object') d.einstellungen = { wochenstart:'montag' };
   if (d.einstellungen.wochenstart !== 'sonntag') d.einstellungen.wochenstart = 'montag';
+  /* Auto-Planer: Budget pro Woche (Standard 100 €) und Personen (Standard 2, 1–8) */
+  if (typeof d.einstellungen.budget !== 'number' || !(d.einstellungen.budget > 0)) d.einstellungen.budget = 100;
+  d.einstellungen.personen = Math.min(8, Math.max(1, Math.round(Number(d.einstellungen.personen) || 2)));
   if (d.seedVersion !== SEED_VERSION){
     const vorhanden = new Set(d.rezepte.map(r => r.id));
     if (!Array.isArray(d.entferntePresets)){
@@ -472,7 +768,7 @@ kopfAktion.addEventListener('click', () => {
 /* ---------- Planer ---------- */
 const planRaster = document.getElementById('plan-raster');
 function datumText(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-function datumVonText(t){ const teile = t.split('-').map(Number); return new Date(teile[0], teile[1] - 1, teile[2]); }
+/* datumVonText ist im Kopfteil definiert (wird auch vom Angebots-Abgleich genutzt) */
 function zeigePlaner(){
   const tage = angezeigteTage();
   const kw = aktiveWochenId().split('-W')[1];
@@ -483,6 +779,23 @@ function zeigePlaner(){
     wochenVersatz === 0 ? 'Diese Woche' : wochenVersatz === -1 ? 'Letzte Woche' : wochenVersatz === 1 ? 'Nächste Woche' : 'Kalenderwoche ' + Number(kw);
   document.getElementById('wochen-zeitraum').textContent = 'KW ' + Number(kw) + ' · ' + zeitraum;
   document.getElementById('woche-heute').hidden = wochenVersatz === 0;
+  /* Geschätzte Wochenkosten (Richtwerte, Angebotspreise eingerechnet) */
+  const wkEl = document.getElementById('wochen-kosten');
+  if (wkEl){
+    const wk = wochenKosten();
+    if (!wk.artikel){ wkEl.textContent = ''; }
+    else {
+      let text = 'Geschätzte Kosten dieser Woche: ca. ' + euro(wk.effektiv);
+      if (wk.ersparnis > 0.005) text += ' (mit Angeboten · Richtwert ' + euro(wk.richtwert) + ' · Ersparnis ca. ' + euro(wk.ersparnis) + ')';
+      text += ' – Richtwerte/Schätzung';
+      if (wk.unbekannt) text += ' · ' + wk.unbekannt + ' Posten ohne Richtwert';
+      wkEl.textContent = text;
+    }
+  }
+  /* Auto-Planer-Felder mit den gespeicherten Werten synchronisieren */
+  const bFeld = document.getElementById('ap-budget'), pFeld = document.getElementById('ap-personen');
+  if (bFeld && document.activeElement !== bFeld) bFeld.value = daten.einstellungen.budget;
+  if (pFeld && document.activeElement !== pFeld) pFeld.value = daten.einstellungen.personen;
   planRaster.innerHTML = tage.map(tag => {
     const slots = SLOTS.map(slot => {
       const eintrag = planEintrag(tag.datum, slot.id);
@@ -512,6 +825,44 @@ function zeigePlaner(){
 document.getElementById('woche-zurueck').addEventListener('click', () => { wochenVersatz--; zeigePlaner(); zeigeListe(); zeigeBadge(); });
 document.getElementById('woche-vor').addEventListener('click', () => { wochenVersatz++; zeigePlaner(); zeigeListe(); zeigeBadge(); });
 document.getElementById('woche-heute').addEventListener('click', () => { wochenVersatz = 0; zeigePlaner(); zeigeListe(); zeigeBadge(); });
+
+/* ---------- Auto-Planer: Steuerung ---------- */
+const apBudgetFeld = document.getElementById('ap-budget');
+const apPersonenFeld = document.getElementById('ap-personen');
+function apWerteSpeichern(){
+  const b = parseFloat(String(apBudgetFeld.value).replace(',', '.'));
+  if (!isNaN(b) && b > 0) daten.einstellungen.budget = Math.round(b * 100) / 100;
+  const p = parseInt(apPersonenFeld.value, 10);
+  if (!isNaN(p)) daten.einstellungen.personen = Math.min(8, Math.max(1, p));
+  speichern();
+}
+apBudgetFeld.addEventListener('change', apWerteSpeichern);
+apPersonenFeld.addEventListener('change', apWerteSpeichern);
+document.getElementById('auto-plan').addEventListener('click', () => {
+  apWerteSpeichern();
+  const budget = daten.einstellungen.budget, personen = daten.einstellungen.personen;
+  const tage = angezeigteTage();
+  const belegt = tage.some(t => ['fruehstueck', 'mittag', 'abend'].some(s => planEintrag(t.datum, s)));
+  if (belegt && !confirm('Diese Woche hat schon einen Plan (Frühstück/Mittag/Abend). Durch den automatisch erstellten Plan ersetzen? Snacks bleiben unverändert.')) return;
+  const erg = autoPlanGenerieren(tage, budget, personen);
+  const info = document.getElementById('auto-plan-info');
+  if (erg.unvollstaendig || !erg.eintraege.length){
+    info.textContent = 'Automatische Planung nicht möglich – zu wenige berechenbare Rezepte vorhanden.';
+    return;
+  }
+  erg.eintraege.forEach(e => setzePlanEintrag(e.datum, e.slotId, { rezeptId: e.rezeptId, portionen: e.portionen }));
+  speichern(); zeigePlaner(); zeigeListe(); zeigeBadge();
+  const wk = wochenKosten();
+  if (erg.ueberBudget){
+    info.textContent = '⚠️ Budget zu knapp: Selbst die günstigste sinnvolle Woche kostet ca. ' + euro(erg.mindestKosten) +
+      ' (Richtwerte). Eingeplant wurde diese günstigste Variante – für ' + personen + (personen === 1 ? ' Person' : ' Personen') +
+      ' wären also mindestens ca. ' + euro(erg.mindestKosten) + ' nötig statt der eingestellten ' + euro(budget) + '.';
+  } else {
+    info.textContent = '✅ Plan erstellt für ' + personen + (personen === 1 ? ' Person' : ' Personen') +
+      '. Geschätzte Kosten: ca. ' + euro(wk.effektiv) + ' von ' + euro(budget) + ' Budget (Richtwerte/Schätzung' +
+      (wk.ersparnis > 0.005 ? ', aktuelle Angebote eingerechnet' : '') + ').';
+  }
+});
 
 /* ---------- Picker (Gericht wählen) ---------- */
 let pickerDatum = new Date(), pickerSlot = 'mittag';
@@ -618,12 +969,17 @@ function zeigeDetail(){
   const schritte = (r.schritte || '').split('\n').map(s => s.trim()).filter(Boolean);
   const presets = [1, 2, 4, 6, 8].map(n =>
     `<button type="button" class="chip preset${n === detailPortionen ? ' aktiv' : ''}" data-preset="${n}">${n}</button>`).join('');
+  const kostenGesamt = rezeptKosten(r, detailPortionen);
+  const kostenZeile = kostenGesamt != null
+    ? `<p class="kosten-zeile">💶 ca. ${euro(kostenGesamt / detailPortionen)} pro Portion · ca. ${euro(kostenGesamt)} für ${detailPortionen} ${detailPortionen === 1 ? 'Portion' : 'Portionen'} <span class="kosten-hinweis">(Richtwerte/Schätzung – keine echten Ladenpreise)</span></p>`
+    : `<p class="kosten-zeile">💶 Kosten nicht berechenbar – für mindestens eine Zutat fehlt ein Richtwert. <span class="kosten-hinweis">(Richtwerte/Schätzung)</span></p>`;
   document.getElementById('detail-inhalt').innerHTML = `
     <div class="detail-meta">
       <span>${esc(r.kategorie)}</span><span>⏱ ${r.zeit} Minuten</span>
       <span>👥 <button type="button" class="mini-knopf" id="d-weniger" aria-label="Weniger Portionen">−</button> ${detailPortionen} Portionen <button type="button" class="mini-knopf" id="d-mehr" aria-label="Mehr Portionen">+</button></span>
     </div>
     <div class="preset-zeile"><span class="preset-label">Portionen:</span>${presets}</div>
+    ${kostenZeile}
     <h3>Zutaten</h3><ul>${zutaten}</ul>
     ${schritte.length ? '<h3>Zubereitung</h3><ol>' + schritte.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : ''}`;
   document.getElementById('d-mehr').addEventListener('click', () => { detailPortionen = Math.min(24, detailPortionen + 1); zeigeDetail(); });
@@ -714,6 +1070,7 @@ document.getElementById('rezept-form').addEventListener('submit', e => {
 });
 
 /* ---------- Einkaufsliste ---------- */
+function bisKurz(t){ return datumVonText(t).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }); }
 function sammleEinkauf(){
   const sammlung = new Map();
   const planEintraege = [];
@@ -744,6 +1101,22 @@ function zeigeListe(){
   const inhalt = document.getElementById('einkaufs-inhalt');
   const woche = aktiveWoche();
   const artikel = sammleEinkauf();
+  const tage = angezeigteTage();
+  /* Angebots-Abgleich: Zusammenfassung über der Liste (mit Stand-Anzeige) */
+  const infoBox = document.getElementById('angebote-info');
+  if (infoBox){
+    const aktive = angeboteAktiv(tage);
+    if (!aktive.length){
+      infoBox.innerHTML = '';
+    } else {
+      const trefferAnzahl = artikel.filter(a => anzeigeAngebot(a, tage)).length;
+      const wk = wochenKosten();
+      const standText = ANGEBOTE.stand ? 'Angebote Stand: ' + datumVonText(ANGEBOTE.stand).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+      let zeile = '🏷️ ' + trefferAnzahl + ' von ' + artikel.length + ' Artikeln sind in dieser Woche im Angebot.';
+      if (wk.ersparnis > 0.005) zeile += ' Geschätzte Ersparnis: ca. ' + euro(wk.ersparnis) + ' gegenüber den Richtwerten.';
+      infoBox.innerHTML = '<p class="angebote-summary">' + zeile + '<br><span class="angebote-stand">' + standText + ' · Alle Preise sind Richtwerte/Schätzungen – regionale Abweichungen möglich.</span></p>';
+    }
+  }
   const gesamt = artikel.length + woche.manuell.length;
   const offen = artikel.filter(a => !woche.erledigt[autoKey(a)]).length + woche.manuell.filter(m => !m.erledigt).length;
   if (!gesamt){
@@ -759,9 +1132,11 @@ function zeigeListe(){
     gruppe.sort((a, b) => a.name.localeCompare(b.name, 'de')).forEach(a => {
       const key = autoKey(a);
       const anzeige = a.menge == null ? null : anzeigeMenge(a.menge, a.einheit);
+      const ang = anzeigeAngebot(a, tage);
+      const angHtml = ang ? `<span class="angebot-badge">🏷️ Im Angebot bei ${esc(ang.laden)}: ${esc(ang.produkt)} – ${euro(ang.preis)} (gültig bis ${bisKurz(ang.gueltigBis)})</span>` : '';
       html += `<label class="eintrag${woche.erledigt[key] ? ' fertig' : ''}">
         <input type="checkbox" data-auto="${esc(key)}"${woche.erledigt[key] ? ' checked' : ''}>
-        <span class="e-text">${anzeige ? '<span class="e-menge">' + zahl(anzeige.menge) + (anzeige.einheit ? ' ' + esc(anzeige.einheit) : '') + '</span> ' : ''}${esc(a.name)}</span>
+        <span class="e-text">${anzeige ? '<span class="e-menge">' + zahl(anzeige.menge) + (anzeige.einheit ? ' ' + esc(anzeige.einheit) : '') + '</span> ' : ''}${esc(a.name)}</span>${angHtml}
       </label>`;
     });
     manuelle.forEach(m => {
@@ -960,6 +1335,19 @@ document.querySelectorAll('[data-schliessen]').forEach(b => b.addEventListener('
 
 /* ---------- Start ---------- */
 zeigePlaner(); zeigeFilter(); zeigeRezepte(); zeigeListe(); zeigeBadge(); wechsleView('planer');
+/* Aktuelle Angebote vom Server laden – bei Erfolg ersetzt die Datei die
+   eingebaute Fallback-Kopie, bei Fehlern (offline) bleibt die Kopie aktiv. */
+if (typeof fetch === 'function'){
+  fetch('angebote.json', { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => {
+      if (d && Array.isArray(d.angebote)){
+        ANGEBOTE = d;
+        zeigePlaner(); zeigeListe(); zeigeBadge();
+      }
+    })
+    .catch(() => { /* Fallback-Kopie bleibt aktiv */ });
+}
 if ('serviceWorker' in navigator){
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
