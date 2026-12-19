@@ -832,55 +832,221 @@ function listeGruppieren(artikel, tage, manuell){
 /* ---------- Auto-Planer (Teil 2) ---------- */
 /* Erstellt einen Wochenplan aus den vorhandenen Rezepten: Frühstück,
    Mittag- und Abendessen für jeden Tag, Portionen = Personenanzahl.
-   Auswahl nach Richtwert-Kosten: günstige Rezepte werden bevorzugt,
-   Abwechslung wird erzwungen (Hauptgerichte/Suppen/Salate max. 2× pro
-   Woche über Mittag+Abend zusammen, Frühstücke max. 3×).
+   Das Budget ist eine Obergrenze, kein Ausgabeziel: Geplant wird eine
+   abwechslungsreiche, aber günstige Woche. Erlaubt sind höchstens
+   min(Budget, max(günstigste Woche × 1,35, günstigste Woche + 10 €));
+   als Zielrahmen gilt höchstens günstigste Woche × 1,35, damit die
+   Rezeptauswahl bei 1, 2 oder 4 Personen gleich bleibt (alle Scores
+   rechnen pro Person und hängen nicht von der Personenzahl ab).
+   Abwechslung: Ein deterministischer Zufalls-Faktor pro Rezept wird aus
+   dem Startdatum der angezeigten Woche geseedet – gleiche Woche ergibt
+   bei erneutem Klicken denselben Plan, die Folgewoche einen sichtbar
+   anderen. Abendessen sind nur Hauptgerichte, Mittag ist Hauptgericht,
+   Suppe oder Salat (Muster 2× Hauptgericht, 3× Suppe, 2× Salat, je
+   Woche neu gemischt – Suppe/Salat also leicht bevorzugt). Kein Gericht
+   kommt öfter als 2× pro Woche vor (Frühstück ebenfalls max. 2×),
+   Mittag und Abend am selben Tag sind nie identisch.
+   Angebote: Rezepte, deren Zutaten in der angezeigten Woche im Angebot
+   sind, bekommen einen Auswahl-Bonus in Höhe ihrer Ersparnis-Quote
+   (plus kleinem Zusatz-Bonus), damit sich der Plan an den Angeboten
+   orientiert.
    Ehrlichkeit: Reicht das Budget selbst für die günstigste sinnvolle
-   Woche nicht, wird die günstigste Variante geplant und das Ergebnis
-   mit ueberBudget=true und mindestKosten markiert – nicht still gesprengt. */
+   Woche nicht, wird exakt diese günstigste Variante geplant und das
+   Ergebnis mit ueberBudget=true und mindestKosten markiert. Passt die
+   abwechslungsreiche Variante nicht in den Rahmen, werden schrittweise
+   die teuersten Einträge durch günstigere ersetzt (Angebots-Gerichte
+   werden dabei möglichst geschont) – nie still über Budget, wenn die
+   günstigste Woche ins Budget passt. */
 function autoPlanGenerieren(tage, budget, personen){
-  const frueh = [], haupt = [];
+  /* Deterministischer Zufall aus dem Wochenstart (kein Math.random) */
+  const start = tage && tage.length ? tage[0].datum : new Date();
+  const seed = start.getFullYear() + '-' + String(start.getMonth() + 1).padStart(2, '0') +
+    '-' + String(start.getDate()).padStart(2, '0');
+  function zufall(schluessel){
+    const text = seed + '|' + schluessel;
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++){ h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= h >>> 15; h = Math.imul(h, 2246822519);
+    h ^= h >>> 13; h = Math.imul(h, 3266489917);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  const frueh = [], mittagAlle = [], abend = [];
   daten.rezepte.forEach(r => {
     const kosten = rezeptKosten(r, personen);
     if (kosten == null) return;
-    if (r.kategorie === 'Frühstück') frueh.push({ r, kosten });
-    else if (['Hauptgericht','Suppe','Salat'].includes(r.kategorie)) haupt.push({ r, kosten });
-  });
-  frueh.sort((a, b) => a.kosten - b.kosten);
-  haupt.sort((a, b) => a.kosten - b.kosten);
-  if (!frueh.length || !haupt.length) return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true };
-  const nutzungFrueh = new Map(), nutzungHaupt = new Map();
-  function waehle(liste, nutzung, deckel, verbotenId){
-    let bester = null, besterScore = Infinity;
-    liste.forEach(k => {
-      const n = nutzung.get(k.r.id) || 0;
-      if (n >= deckel || k.r.id === verbotenId) return;
-      /* Score: Kosten × Aufschlag je bisheriger Nutzung → günstig UND abwechslungsreich */
-      const score = k.kosten * (1 + 0.6 * n);
-      if (score < besterScore){ besterScore = score; bester = k; }
-    });
-    if (!bester){ /* Deckel erreicht: von vorn rotieren (günstigste zuerst) */
-      bester = liste.find(k => k.r.id !== verbotenId) || liste[0];
+    const eintrag = { r, kosten, kostenPP: kosten / personen, zufall: zufall(r.id), quote: 0 };
+    if (r.kategorie === 'Frühstück') frueh.push(eintrag);
+    else if (['Hauptgericht','Suppe','Salat'].includes(r.kategorie)){
+      mittagAlle.push(eintrag);
+      if (r.kategorie === 'Hauptgericht') abend.push(eintrag);
     }
+  });
+  if (!frueh.length || !mittagAlle.length) return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true };
+
+  /* Günstigste sinnvolle Woche (bisheriges Verfahren, unverändert):
+     Grundlage für mindestKosten und Rückfall bei zu knappem Budget. */
+  function guenstigsteVariante(){
+    const fruehSort = frueh.slice().sort((a, b) => a.kosten - b.kosten);
+    const hauptSort = mittagAlle.slice().sort((a, b) => a.kosten - b.kosten);
+    const nutzungFrueh = new Map(), nutzungHaupt = new Map();
+    function waehle(liste, nutzung, deckel, verbotenId){
+      let bester = null, besterScore = Infinity;
+      liste.forEach(k => {
+        const n = nutzung.get(k.r.id) || 0;
+        if (n >= deckel || k.r.id === verbotenId) return;
+        const score = k.kosten * (1 + 0.6 * n);
+        if (score < besterScore){ besterScore = score; bester = k; }
+      });
+      if (!bester) bester = liste.find(k => k.r.id !== verbotenId) || liste[0];
+      nutzung.set(bester.r.id, (nutzung.get(bester.r.id) || 0) + 1);
+      return bester;
+    }
+    const eintraege = [];
+    let kosten = 0;
+    tage.forEach(tag => {
+      const f = waehle(fruehSort, nutzungFrueh, 3, null);
+      eintraege.push({ datum: tag.datum, slotId: 'fruehstueck', rezeptId: f.r.id, portionen: personen });
+      kosten += f.kosten;
+      const m = waehle(hauptSort, nutzungHaupt, 2, null);
+      eintraege.push({ datum: tag.datum, slotId: 'mittag', rezeptId: m.r.id, portionen: personen });
+      kosten += m.kosten;
+      const a = waehle(hauptSort, nutzungHaupt, 2, m.r.id);
+      eintraege.push({ datum: tag.datum, slotId: 'abend', rezeptId: a.r.id, portionen: personen });
+      kosten += a.kosten;
+    });
+    return { eintraege, kosten };
+  }
+  const guenstigste = guenstigsteVariante();
+  if (!abend.length || budget < guenstigste.kosten - 1e-9){
+    return { eintraege: guenstigste.eintraege, kosten: guenstigste.kosten,
+      ueberBudget: guenstigste.kosten > budget, mindestKosten: guenstigste.kosten, unvollstaendig: false };
+  }
+  const erlaubterRahmen = Math.min(budget, Math.max(guenstigste.kosten * 1.35, guenstigste.kosten + 10));
+  const zielRahmen = Math.min(erlaubterRahmen, guenstigste.kosten * 1.35);
+
+  /* Angebots-Ersparnis je Rezept (Quote pro Portion, personenunabhängig):
+     Richtwert gegen bestes aktives Angebot je Zutat. */
+  const aktiveAngebote = angeboteAktiv(tage);
+  if (aktiveAngebote.length){
+    frueh.concat(mittagAlle).forEach(x => {
+      let richtwert = 0, effektiv = 0;
+      x.r.zutaten.forEach(zz => {
+        if (zz.menge == null) return;
+        const posten = { menge: zz.menge / x.r.portionen, einheit: zz.einheit, name: zz.name };
+        const rk = kostenZutat(posten);
+        if (rk == null) return;
+        richtwert += rk;
+        let best = null;
+        aktiveAngebote.forEach(a => {
+          if (!angebotPasst(zz.name, a)) return;
+          const k = angebotKosten(posten, a);
+          if (k != null && (best === null || k < best)) best = k;
+        });
+        effektiv += (best != null && best < rk) ? best : rk;
+      });
+      x.quote = richtwert > 0 ? Math.max(0, (richtwert - effektiv) / richtwert) : 0;
+    });
+  }
+
+  /* Mittag-Muster der Woche: Suppe/Salat leicht bevorzugt, Reihenfolge
+     deterministisch aus dem Wochenstart gemischt. */
+  const mittagMuster = ['Hauptgericht','Hauptgericht','Suppe','Suppe','Suppe','Salat','Salat']
+    .map((kategorie, i) => ({ kategorie, z: zufall('mittag-muster-' + i) }))
+    .sort((a, b) => a.z - b.z)
+    .map(x => x.kategorie);
+
+  function score(x, nutzung){
+    let s = x.kostenPP * Math.exp((x.zufall - 0.5) * 0.9) * (1 + 0.9 * nutzung);
+    /* Angebots-Bonus: effektive Kosten plus kleiner Zusatz-Bonus */
+    if (x.quote > 0) s *= (1 - x.quote) * (1 - Math.min(0.12, x.quote * 0.5));
+    return s;
+  }
+  function waehleVariante(liste, nutzung, verbotenId){
+    let bester = null, besterScore = Infinity;
+    liste.forEach(x => {
+      const n = nutzung.get(x.r.id) || 0;
+      if (n >= 2 || x.r.id === verbotenId) return;
+      const s = score(x, n);
+      if (s < besterScore){ besterScore = s; bester = x; }
+    });
+    if (!bester){ /* Sehr kleine Rezept-Auswahl: Deckel lockern, Verbot bleibt */
+      liste.forEach(x => {
+        if (x.r.id === verbotenId) return;
+        const s = score(x, nutzung.get(x.r.id) || 0);
+        if (s < besterScore){ besterScore = s; bester = x; }
+      });
+    }
+    if (!bester) bester = liste[0];
     nutzung.set(bester.r.id, (nutzung.get(bester.r.id) || 0) + 1);
     return bester;
   }
-  const eintraege = [];
-  let kosten = 0;
-  tage.forEach(tag => {
-    const f = waehle(frueh, nutzungFrueh, 3, null);
-    eintraege.push({ datum: tag.datum, slotId: 'fruehstueck', rezeptId: f.r.id, portionen: personen });
-    kosten += f.kosten;
-    const m = waehle(haupt, nutzungHaupt, 2, null);
-    eintraege.push({ datum: tag.datum, slotId: 'mittag', rezeptId: m.r.id, portionen: personen });
-    kosten += m.kosten;
-    const a = waehle(haupt, nutzungHaupt, 2, m.r.id);
-    eintraege.push({ datum: tag.datum, slotId: 'abend', rezeptId: a.r.id, portionen: personen });
-    kosten += a.kosten;
+  const nutzungFrueh = new Map(), nutzungHaupt = new Map();
+  const auswahl = [];
+  tage.forEach((tag, i) => {
+    const f = waehleVariante(frueh, nutzungFrueh, null);
+    auswahl.push({ datum: tag.datum, slotId: 'fruehstueck', x: f });
+    let mittagListe = mittagAlle.filter(x => x.r.kategorie === mittagMuster[i % mittagMuster.length]);
+    if (!mittagListe.length) mittagListe = mittagAlle;
+    const m = waehleVariante(mittagListe, nutzungHaupt, null);
+    auswahl.push({ datum: tag.datum, slotId: 'mittag', x: m });
+    const a = waehleVariante(abend, nutzungHaupt, m.r.id);
+    auswahl.push({ datum: tag.datum, slotId: 'abend', x: a });
   });
-  return { eintraege, kosten, ueberBudget: kosten > budget, mindestKosten: kosten, unvollstaendig: false };
-}
+  let kosten = auswahl.reduce((summe, p) => summe + p.x.kosten, 0);
 
+  /* Schrittweise verbilligen, bis der Zielrahmen passt: jeweils den
+     Tausch mit der größten Ersparnis wählen; Angebots-Gerichte werden
+     geschont, Wiederholungen leicht bestraft. Zuerst bleibt die
+     Mittag-Kategorie erhalten, danach darf Mittag frei wechseln. */
+  function verbillige(ziel, mittagFrei){
+    for (let schritt = 0; schritt < 80 && kosten > ziel + 1e-9; schritt++){
+      const nutzungF = new Map(), nutzungH = new Map();
+      auswahl.forEach(p => {
+        const map = p.slotId === 'fruehstueck' ? nutzungF : nutzungH;
+        map.set(p.x.r.id, (map.get(p.x.r.id) || 0) + 1);
+      });
+      let besterTausch = null;
+      auswahl.forEach(p => {
+        let kandidaten;
+        if (p.slotId === 'fruehstueck') kandidaten = frueh;
+        else if (p.slotId === 'abend') kandidaten = abend;
+        else kandidaten = mittagFrei ? mittagAlle : mittagAlle.filter(x => x.r.kategorie === p.x.r.kategorie);
+        const anderes = p.slotId === 'fruehstueck' ? null : auswahl.find(q =>
+          q !== p && q.slotId !== 'fruehstueck' && q.datum.getTime() === p.datum.getTime());
+        kandidaten.forEach(y => {
+          if (y.r.id === p.x.r.id) return;
+          if (anderes && y.r.id === anderes.x.r.id) return;
+          const n = (p.slotId === 'fruehstueck' ? nutzungF : nutzungH).get(y.r.id) || 0;
+          if (n >= 2) return;
+          const ersparnisPP = p.x.kostenPP - y.kostenPP;
+          if (ersparnisPP <= 0) return;
+          let wert = ersparnisPP / (1 + n * 0.5);
+          if (p.x.quote >= 0.1) wert *= 0.45; /* Angebots-Gericht möglichst behalten */
+          if (y.quote >= 0.1) wert *= 1.3;
+          if (!besterTausch || wert > besterTausch.wert + 1e-12){
+            besterTausch = { p, y, ersparnis: ersparnisPP * personen, wert };
+          }
+        });
+      });
+      if (!besterTausch) break;
+      kosten -= besterTausch.ersparnis;
+      besterTausch.p.x = besterTausch.y;
+    }
+  }
+  verbillige(zielRahmen, false);
+  if (kosten > zielRahmen + 1e-9) verbillige(zielRahmen, true);
+  if (kosten > erlaubterRahmen + 1e-9){
+    /* Selbst die verbilligte Variante sprengt den Rahmen (nur bei sehr
+       kleiner Rezept-Auswahl denkbar): ehrlich zur günstigsten Woche. */
+    return { eintraege: guenstigste.eintraege, kosten: guenstigste.kosten,
+      ueberBudget: false, mindestKosten: guenstigste.kosten, unvollstaendig: false };
+  }
+  return {
+    eintraege: auswahl.map(p => ({ datum: p.datum, slotId: p.slotId, rezeptId: p.x.r.id, portionen: personen })),
+    kosten, ueberBudget: false, mindestKosten: guenstigste.kosten, unvollstaendig: false
+  };
+}
 /* ---------- Zustand ---------- */
 /* Der Plan wird pro Kalenderwoche gespeichert: daten.wochen['2026-W52'] =
    { plan:{}, erledigt:{}, manuell:[] }. So bleiben alte Wochen einsehbar und
@@ -1169,7 +1335,8 @@ document.getElementById('auto-plan').addEventListener('click', () => {
   } else {
     info.textContent = '✅ Plan erstellt für ' + personen + (personen === 1 ? ' Person' : ' Personen') +
       '. Geschätzte Kosten: ca. ' + euro(wk.effektiv) + ' von ' + euro(budget) + ' Budget (Richtwerte/Schätzung' +
-      (wk.ersparnis > 0.005 ? ', aktuelle Angebote eingerechnet' : '') + ').';
+      (wk.ersparnis > 0.005 ? ', aktuelle Angebote eingerechnet' : '') +
+      '). Abwechslung und Angebote der Woche sind berücksichtigt – nächste Woche rotiert der Plan.';
   }
 });
 
