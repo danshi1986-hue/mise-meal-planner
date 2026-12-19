@@ -632,37 +632,73 @@ function rezeptKosten(r, zielPortionen){
    Die App lädt zur Laufzeit die aktuelle angebote.json vom Server und
    ersetzt diese Kopie; offline oder bei Ladefehlern gilt die Kopie. */
 const ANGEBOTE_FALLBACK = { stand:'2026-12-19', angebote:[
-  { laden:'Aldi Nord', produkt:'Frisches gemischtes Hackfleisch', preis:4.99, menge:1000, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['hackfleisch','hack'], nicht:['gehackte'] },
-  { laden:'Aldi Nord', produkt:'Barilla Pasta (1-kg-Packung)', preis:1.39, menge:1000, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:3.99, stichwoerter:['spaghetti','penne','fusilli','makkaroni','tagliatelle','nudel'], nicht:['mie','ramen','reisnudel','suppennudel'] },
-  { laden:'Aldi Nord', produkt:'Weihenstephan Frische Milch (1 l)', preis:0.95, menge:1000, einheit:'ml', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:1.49, stichwoerter:['milch'], nicht:['kokos','milchreis'] },
-  { laden:'Aldi Nord', produkt:'Meggle Feine Butter (250 g)', preis:1.39, menge:250, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:3.59, stichwoerter:['butter'], nicht:['erdnuss'] },
-  { laden:'Aldi Nord', produkt:'Milsani Reibekäse XXL (500 g)', preis:2.99, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['geriebener käse','reibekäse'], nicht:[] },
-  { laden:'Aldi Nord', produkt:'Raclette-Kartoffeln (1,5 kg)', preis:1.39, menge:1500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['kartoffel'], nicht:['süß'] },
-  { laden:'Aldi Nord', produkt:'Speisemöhren (2 kg)', preis:1.11, menge:2000, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['karotte','möhre'], nicht:[] },
-  { laden:'Aldi Nord', produkt:'Cucina Nobile Lasagneblätter (500 g)', preis:0.99, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:1.19, stichwoerter:['lasagne'], nicht:[] },
-  { laden:'Aldi Nord', produkt:'Lachsfiletportionen (300 g)', preis:4.79, menge:300, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:null, stichwoerter:['lachs'], nicht:[] },
-  { laden:'Aldi Nord', produkt:'Black-Angus-Rindergulasch (600 g)', preis:9.99, menge:600, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:null, stichwoerter:['rindfleisch','gulasch'], nicht:[] },
-  { laden:'Aldi Nord', produkt:'Zitronen (500-g-Netz)', preis:0.99, menge:500, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:1.49, stichwoerter:['zitrone'], nicht:[] },
-  { laden:'Aldi Nord', produkt:'Arla Buko Frischkäse (200 g)', preis:0.88, menge:200, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:1.99, stichwoerter:['frischkäse'], nicht:[] },
-  { laden:'Lidl', produkt:'Deluxe Wildlachsfilet (700 g)', preis:7.99, menge:700, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['lachs'], nicht:[] },
-  { laden:'Lidl', produkt:'Bärenmarke Haltbare Milch (1 l)', preis:0.79, menge:1000, einheit:'ml', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['milch'], nicht:['kokos','milchreis'] },
-  { laden:'Lidl', produkt:'Frisches gemischtes Hackfleisch (1,5 kg)', preis:7.49, menge:1500, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:null, stichwoerter:['hackfleisch','hack'], nicht:['gehackte'] },
-  { laden:'Lidl', produkt:'Frische Hähnchenbrustfilets (600 g)', preis:4.99, menge:600, einheit:'g', gueltigVon:'2026-12-21', gueltigBis:'2026-12-24', normalpreis:null, stichwoerter:['hähnchen'], nicht:[] },
-  { laden:'Netto Marken-Discount', produkt:'Sachsenmilch Unsere Butter (250 g)', preis:0.88, menge:250, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['butter'], nicht:['erdnuss'] },
-  { laden:'Netto Marken-Discount', produkt:'GUT PONHOLZ Hackfleisch gemischt (800 g)', preis:5.29, menge:800, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:6.49, stichwoerter:['hackfleisch','hack'], nicht:['gehackte'] },
-  { laden:'Netto Marken-Discount', produkt:'GUT PONHOLZ Rinder-Hackfleisch (500 g)', preis:4.49, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:5.79, stichwoerter:['rinderhack'], nicht:[] },
-  { laden:'Netto Marken-Discount', produkt:'Möhren (2 kg)', preis:1.19, menge:2000, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['karotte','möhre'], nicht:[] },
-  { laden:'Netto Marken-Discount', produkt:'Eisbergsalat (Stück)', preis:0.88, menge:1, einheit:'Stück', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:1.19, stichwoerter:['eisbergsalat'], nicht:[] },
-  { laden:'Netto Marken-Discount', produkt:'Minipflaumentomaten (500 g)', preis:1.79, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:2.49, stichwoerter:['tomaten'], nicht:['passierte','gehackte'] },
-  { laden:'Kaufland', produkt:'Barilla Classic Pasta (500 g)', preis:0.79, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['spaghetti','penne','fusilli','makkaroni','tagliatelle','nudel'], nicht:['mie','ramen','reisnudel','suppennudel'] },
-  { laden:'Kaufland', produkt:'Meggle Butter oder Streichzart (250 g)', preis:0.99, menge:250, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['butter'], nicht:['erdnuss'] },
-  { laden:'Kaufland', produkt:'Landliebe Haltbare Landmilch (1 l)', preis:0.99, menge:1000, einheit:'ml', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['milch'], nicht:['kokos','milchreis'] },
-  { laden:'Kaufland', produkt:'K-PURLAND Rinderhackfleisch (500 g)', preis:4.49, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['rinderhack'], nicht:[] },
-  { laden:'Kaufland', produkt:'K-PURLAND Rindergulasch (500 g)', preis:6.49, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:7.69, stichwoerter:['rindfleisch','gulasch'], nicht:[] },
-  { laden:'Kaufland', produkt:'Deutsche Speisekartoffeln XXL (7,5 kg)', preis:5.99, menge:7500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['kartoffel'], nicht:['süß'] },
-  { laden:'Kaufland', produkt:'K-CLASSIC Wiener Würstchen (400 g)', preis:2.49, menge:400, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['wiener'], nicht:[] },
-  { laden:'Edeka', produkt:'Philadelphia Frischkäse (195 g)', preis:0.99, menge:195, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['frischkäse'], nicht:[] },
-  { laden:'Edeka', produkt:'Barilla Klassische Teigwaren (500 g)', preis:0.79, menge:500, einheit:'g', gueltigVon:'2026-12-14', gueltigBis:'2026-12-19', normalpreis:null, stichwoerter:['spaghetti','penne','fusilli','makkaroni','tagliatelle','nudel'], nicht:['mie','ramen','reisnudel','suppennudel'] }
+  { laden:"Aldi Nord", produkt:"Frisches gemischtes Hackfleisch", preis:4.99, menge:1000, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["hackfleisch","hack"], nicht:["gehackte"] },
+  { laden:"Aldi Nord", produkt:"Barilla Pasta (1-kg-Packung)", preis:1.39, menge:1000, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:3.99, stichwoerter:["spaghetti","penne","fusilli","makkaroni","tagliatelle","nudel"], nicht:["mie","ramen","reisnudel","suppennudel"] },
+  { laden:"Aldi Nord", produkt:"Weihenstephan Frische Milch (1 l)", preis:0.95, menge:1000, einheit:"ml", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.49, stichwoerter:["milch"], nicht:["kokos","milchreis"] },
+  { laden:"Aldi Nord", produkt:"Meggle Feine Butter (250 g)", preis:1.39, menge:250, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:3.59, stichwoerter:["butter"], nicht:["erdnuss"] },
+  { laden:"Aldi Nord", produkt:"Milsani Reibekäse XXL (500 g)", preis:2.99, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["geriebener käse","reibekäse"], nicht:[] },
+  { laden:"Aldi Nord", produkt:"Raclette-Kartoffeln (1,5 kg)", preis:1.39, menge:1500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["kartoffel"], nicht:["süß"] },
+  { laden:"Aldi Nord", produkt:"Speisemöhren (2 kg)", preis:1.11, menge:2000, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["karotte","möhre"], nicht:[] },
+  { laden:"Aldi Nord", produkt:"Cucina Nobile Lasagneblätter (500 g)", preis:0.99, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.19, stichwoerter:["lasagne"], nicht:[] },
+  { laden:"Aldi Nord", produkt:"Lachsfiletportionen (300 g)", preis:4.79, menge:300, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["lachs"], nicht:[] },
+  { laden:"Aldi Nord", produkt:"Black-Angus-Rindergulasch (600 g)", preis:9.99, menge:600, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["rindfleisch","gulasch"], nicht:[] },
+  { laden:"Aldi Nord", produkt:"Zitronen (500-g-Netz)", preis:0.99, menge:500, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:1.49, stichwoerter:["zitrone"], nicht:[] },
+  { laden:"Aldi Nord", produkt:"Arla Buko Frischkäse (200 g)", preis:0.88, menge:200, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:1.99, stichwoerter:["frischkäse"], nicht:[] },
+  { laden:"Lidl", produkt:"Deluxe Wildlachsfilet (700 g)", preis:7.99, menge:700, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["lachs"], nicht:[] },
+  { laden:"Lidl", produkt:"Bärenmarke Haltbare Milch (1 l)", preis:0.79, menge:1000, einheit:"ml", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["milch"], nicht:["kokos","milchreis"] },
+  { laden:"Lidl", produkt:"Frisches gemischtes Hackfleisch (1,5 kg)", preis:7.49, menge:1500, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["hackfleisch","hack"], nicht:["gehackte"] },
+  { laden:"Lidl", produkt:"Frische Hähnchenbrustfilets (600 g)", preis:4.99, menge:600, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["hähnchen"], nicht:[] },
+  { laden:"Netto Marken-Discount", produkt:"Sachsenmilch Unsere Butter (250 g)", preis:0.88, menge:250, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["butter"], nicht:["erdnuss"] },
+  { laden:"Netto Marken-Discount", produkt:"GUT PONHOLZ Hackfleisch gemischt (800 g)", preis:5.29, menge:800, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:6.49, stichwoerter:["hackfleisch","hack"], nicht:["gehackte"] },
+  { laden:"Netto Marken-Discount", produkt:"GUT PONHOLZ Rinder-Hackfleisch (500 g)", preis:4.49, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:5.79, stichwoerter:["rinderhack"], nicht:[] },
+  { laden:"Netto Marken-Discount", produkt:"Möhren (2 kg)", preis:1.19, menge:2000, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["karotte","möhre"], nicht:[] },
+  { laden:"Netto Marken-Discount", produkt:"Eisbergsalat (Stück)", preis:0.88, menge:1, einheit:"Stück", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.19, stichwoerter:["eisbergsalat"], nicht:[] },
+  { laden:"Netto Marken-Discount", produkt:"Minipflaumentomaten (500 g)", preis:1.79, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:2.49, stichwoerter:["tomaten"], nicht:["passierte","gehackte"] },
+  { laden:"Kaufland", produkt:"Barilla Classic Pasta (500 g)", preis:0.79, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["spaghetti","penne","fusilli","makkaroni","tagliatelle","nudel"], nicht:["mie","ramen","reisnudel","suppennudel"] },
+  { laden:"Kaufland", produkt:"Meggle Butter oder Streichzart (250 g)", preis:0.99, menge:250, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["butter"], nicht:["erdnuss"] },
+  { laden:"Kaufland", produkt:"Landliebe Haltbare Landmilch (1 l)", preis:0.99, menge:1000, einheit:"ml", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["milch"], nicht:["kokos","milchreis"] },
+  { laden:"Kaufland", produkt:"K-PURLAND Rinderhackfleisch (500 g)", preis:4.49, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["rinderhack"], nicht:[] },
+  { laden:"Kaufland", produkt:"K-PURLAND Rindergulasch (500 g)", preis:6.49, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:7.69, stichwoerter:["rindfleisch","gulasch"], nicht:[] },
+  { laden:"Kaufland", produkt:"Deutsche Speisekartoffeln XXL (7,5 kg)", preis:5.99, menge:7500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["kartoffel"], nicht:["süß"] },
+  { laden:"Kaufland", produkt:"K-CLASSIC Wiener Würstchen (400 g)", preis:2.49, menge:400, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["wiener"], nicht:[] },
+  { laden:"Edeka", produkt:"Philadelphia Frischkäse (195 g)", preis:0.99, menge:195, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["frischkäse"], nicht:[] },
+  { laden:"Edeka", produkt:"Barilla Klassische Teigwaren (500 g)", preis:0.79, menge:500, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["spaghetti","penne","fusilli","makkaroni","tagliatelle","nudel"], nicht:["mie","ramen","reisnudel","suppennudel"] },
+  { laden:"Penny", produkt:"Avocado (Stück)", preis:0.79, menge:1, einheit:"Stück", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["avocado"], nicht:[] },
+  { laden:"Penny", produkt:"Deutsche Möhren (2-kg-Beutel)", preis:1.11, menge:2000, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["karotte","möhre"], nicht:[] },
+  { laden:"Penny", produkt:"Romana Salatherzen (2-Stück-Packung)", preis:0.79, menge:2, einheit:"Stück", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["römersalat","romana"], nicht:[] },
+  { laden:"Penny", produkt:"Rotschalige Kartoffeln (1-kg-Beutel)", preis:1.29, menge:1000, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["kartoffel"], nicht:["süß"] },
+  { laden:"Penny", produkt:"Rosé-Orangen (1-kg-Netz)", preis:2.22, menge:1000, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:2.99, stichwoerter:["orange"], nicht:[] },
+  { laden:"Penny", produkt:"Deutsche rote Äpfel (2-kg-Netz)", preis:2.22, menge:2000, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["apfel","äpfel"], nicht:["mus"] },
+  { laden:"Penny", produkt:"MÜHLENHOF Kasseler-Minutensteaks (400 g)", preis:3.29, menge:400, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:3.99, stichwoerter:["kassler"], nicht:[] },
+  { laden:"Penny", produkt:"MÜHLENHOF Hähnchen-Innenbrustfilets (800 g)", preis:6.99, menge:800, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:8.99, stichwoerter:["hähnchen"], nicht:[] },
+  { laden:"Penny", produkt:"MÜHLENHOF Hähnchen-Schenkel (2-kg-Packung)", preis:6.99, menge:2000, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["hähnchenschenkel","hähnchenkeulen"], nicht:[] },
+  { laden:"Penny", produkt:"WOLF Thüringer Bratwurst (700 g)", preis:3.99, menge:700, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["bratwurst"], nicht:[] },
+  { laden:"Penny", produkt:"TILLMAN'S Schweinefilet (500 g)", preis:3.99, menge:500, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["schweinefilet"], nicht:[] },
+  { laden:"Penny", produkt:"Frische Hähnchen-Minutenschnitzel (400 g)", preis:3.99, menge:400, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:4.99, stichwoerter:["hähnchen"], nicht:[] },
+  { laden:"Penny", produkt:"SALAKIS Schafskäse (180 g)", preis:1.99, menge:180, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:3.99, stichwoerter:["feta","schafskäse"], nicht:[] },
+  { laden:"Penny", produkt:"MILKANA Schmelzkäse (190 g)", preis:1.99, menge:190, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:2.69, stichwoerter:["schmelzkäse"], nicht:[] },
+  { laden:"Penny", produkt:"BÄRENMARKE Frischmilch (1 l)", preis:0.99, menge:1000, einheit:"ml", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:1.59, stichwoerter:["milch"], nicht:["kokos","milchreis"] },
+  { laden:"Penny", produkt:"BÄRENMARKE Frische Schlagsahne (500 g)", preis:1.99, menge:500, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:3.29, stichwoerter:["sahne"], nicht:[] },
+  { laden:"Penny", produkt:"BERIDA XXL Räucherlachs (220 g)", preis:4.29, menge:220, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["räucherlachs"], nicht:[] },
+  { laden:"Penny", produkt:"Dallmayr Classic Kaffee (500 g)", preis:4.88, menge:500, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["kaffee"], nicht:[] },
+  { laden:"Penny", produkt:"Langnese Cremissimo Bourbon Vanille (1300 ml)", preis:1.49, menge:1300, einheit:"ml", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["vanilleeis"], nicht:[] },
+  { laden:"Norma", produkt:"Fjordkrone Norwegische Lachsfilets (2×125 g)", preis:4.99, menge:250, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-27", normalpreis:null, stichwoerter:["lachsfilet"], nicht:[] },
+  { laden:"Norma", produkt:"Leckerrom Gratinkäse (250 g)", preis:1.79, menge:250, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-27", normalpreis:null, stichwoerter:["geriebener käse","reibekäse","gratinkäse"], nicht:[] },
+  { laden:"Norma", produkt:"Erntekrone Champignons, Dose (280 g)", preis:0.99, menge:280, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-27", normalpreis:null, stichwoerter:["champignon"], nicht:[] },
+  { laden:"Norma", produkt:"Muses Griechischer Honig (450 g)", preis:4.49, menge:450, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-27", normalpreis:5.49, stichwoerter:["honig"], nicht:[] },
+  { laden:"Norma", produkt:"Gut Bartenhof Koch-Hinterschinken (300 g)", preis:1.79, menge:300, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-27", normalpreis:1.99, stichwoerter:["kochschinken"], nicht:[] },
+  { laden:"Norma", produkt:"Stockmeyer Genießer-Salami XXL (165 g)", preis:2.59, menge:165, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-27", normalpreis:2.99, stichwoerter:["salami"], nicht:[] },
+  { laden:"Norma", produkt:"Sprehe Chicken Haxen (750 g)", preis:4.99, menge:750, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-27", normalpreis:5.99, stichwoerter:["hähnchenkeulen","hähnchenschenkel"], nicht:[] },
+  { laden:"Netto (Scottie)", produkt:"Bio Möhren (1-kg-Beutel)", preis:1.49, menge:1000, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["karotte","möhre"], nicht:[] },
+  { laden:"Netto (Scottie)", produkt:"Rote Paprika (500-g-Packung)", preis:2.22, menge:500, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["paprika"], nicht:[] },
+  { laden:"Netto (Scottie)", produkt:"Minigurken (750-g-Netz)", preis:2.22, menge:750, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["gurke"], nicht:[] },
+  { laden:"Netto (Scottie)", produkt:"Mini-Romana-Salat (2 Stück)", preis:0.99, menge:2, einheit:"Stück", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["römersalat","romana"], nicht:[] },
+  { laden:"Netto (Scottie)", produkt:"Blumenkohl (Stück)", preis:2.29, menge:1, einheit:"Stück", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["blumenkohl"], nicht:[] },
+  { laden:"Netto (Scottie)", produkt:"Brokkoli (500 g)", preis:1.29, menge:500, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["brokkoli"], nicht:[] },
+  { laden:"Netto (Scottie)", produkt:"Lavazza Qualità Rossa Kaffee gemahlen (250 g)", preis:4.99, menge:250, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["kaffee"], nicht:[] },
+  { laden:"Netto (Scottie)", produkt:"Lavazza Qualità Rossa Kaffeebohnen (1 kg)", preis:14.99, menge:1000, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:null, stichwoerter:["kaffee"], nicht:[] },
+  { laden:"Netto (Scottie)", produkt:"Meine Fleischerei Frische Hähncheninnenfilets (400 g)", preis:3.99, menge:400, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-24", normalpreis:4.99, stichwoerter:["hähnchen"], nicht:[] },
+  { laden:"REWE", produkt:"Frische Kräuter Schnittlauch (25 g)", preis:0.69, menge:25, einheit:"g", gueltigVon:"2026-12-21", gueltigBis:"2026-12-26", normalpreis:null, stichwoerter:["schnittlauch"], nicht:[] }
 ] };
 let ANGEBOTE = JSON.parse(JSON.stringify(ANGEBOTE_FALLBACK));
 function normText(s){ return (s || '').toLowerCase().trim(); }
@@ -738,6 +774,59 @@ function wochenKosten(){
     effektiv += ek;
   });
   return { richtwert, effektiv, ersparnis: richtwert - effektiv, treffer, unbekannt, artikel: artikel.length };
+}
+
+/* Budget-Übersicht für die aktuell angezeigte Woche: eingestelltes Budget
+   gegen den echten Wochenplan (Portionen wie geplant). Gesamtpreis ist der
+   effektive Preis MIT Angeboten, Ersparnis = Richtwert-Gesamtpreis ohne
+   Angebote minus Gesamtpreis mit Angeboten (0 €, wenn kein Angebot greift),
+   Rest = Budget − Gesamtpreis (negativ = Budget überschritten).
+   Alle Werte sind Richtwerte/Schätzungen. */
+function budgetUebersicht(){
+  const budget = (typeof daten !== 'undefined' && daten && daten.einstellungen && typeof daten.einstellungen.budget === 'number' && daten.einstellungen.budget > 0)
+    ? daten.einstellungen.budget : 100;
+  const wk = wochenKosten();
+  const gesamt = wk.effektiv;
+  const rest = budget - gesamt;
+  return { budget, gesamt, richtwertGesamt: wk.richtwert, ersparnis: wk.ersparnis, rest,
+    ueberschritten: rest < -0.005, treffer: wk.treffer, unbekannt: wk.unbekannt, artikel: wk.artikel };
+}
+
+/* Einkaufsliste nach Supermarkt gruppieren: Jeder Posten, für den ein
+   Angebot rechnerisch günstiger ist als der Richtwert, wird dem Laden des
+   besten (günstigsten) Angebots zugeordnet. Alle übrigen Posten und die
+   manuellen Einträge landen in „Ohne Angebot“. Innerhalb jeder Gruppe wird
+   in der bisherigen Gang-Reihenfolge (GAENGE) sortiert, dann nach Name.
+   Zwischensummen: Laden-Gruppen = Summe der Angebotspreise (für die
+   benötigte Menge), „Ohne Angebot“ = Summe der Richtwerte. */
+function listeGruppieren(artikel, tage, manuell){
+  const gangIdx = g => { const i = GAENGE.indexOf(g); return i < 0 ? GAENGE.length : i; };
+  const postenGang = p => p.artikel ? p.artikel.gang : (p.manuell ? p.manuell.gang : 'Sonstiges');
+  const postenName = p => p.artikel ? p.artikel.name : (p.manuell ? p.manuell.name : '');
+  const sortieren = liste => liste.sort((x, y) =>
+    (gangIdx(postenGang(x)) - gangIdx(postenGang(y))) || postenName(x).localeCompare(postenName(y), 'de'));
+  const ladenMap = new Map();
+  const ohne = [];
+  (artikel || []).forEach(a => {
+    const rk = a.menge == null ? null : kostenZutat({ menge: a.menge, einheit: a.einheit, name: a.name });
+    const best = a.menge == null ? null : bestesAngebot(a, tage);
+    if (best && (rk == null || best.kosten < rk - 1e-9)){
+      if (!ladenMap.has(best.angebot.laden)) ladenMap.set(best.angebot.laden, []);
+      ladenMap.get(best.angebot.laden).push({ artikel: a, manuell: null, angebot: best.angebot, kosten: best.kosten, richtwert: rk });
+    } else {
+      ohne.push({ artikel: a, manuell: null, angebot: null, kosten: null, richtwert: rk });
+    }
+  });
+  (manuell || []).forEach(m => ohne.push({ artikel: null, manuell: m, angebot: null, kosten: null, richtwert: null }));
+  const ladenGruppen = [...ladenMap.entries()]
+    .map(([laden, posten]) => ({ laden, posten: sortieren(posten), summe: posten.reduce((s, p) => s + (p.kosten || 0), 0) }))
+    .sort((x, y) => x.laden.localeCompare(y.laden, 'de'));
+  const ohneSortiert = sortieren(ohne);
+  return {
+    ladenGruppen,
+    ohneAngebot: { posten: ohneSortiert, summe: ohneSortiert.reduce((s, p) => s + (p.richtwert || 0), 0) },
+    gesamtPosten: (artikel || []).length + (manuell || []).length
+  };
 }
 
 /* ---------- Auto-Planer (Teil 2) ---------- */
@@ -964,6 +1053,29 @@ kopfAktion.addEventListener('click', () => {
 const planRaster = document.getElementById('plan-raster');
 function datumText(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 /* datumVonText ist im Kopfteil definiert (wird auch vom Angebots-Abgleich genutzt) */
+/* Budget-Übersicht in der Auto-Planer-Box: zeigt immer den Stand der
+   aktuell angezeigten Woche und wird bei jeder Plan-Änderung über
+   zeigePlaner() neu gerendert. */
+function zeigeBudgetUebersicht(){
+  const box = document.getElementById('budget-uebersicht');
+  if (!box) return;
+  const b = budgetUebersicht();
+  if (!b.artikel){
+    box.innerHTML = '<p class="budget-leer">Noch nichts geplant – sobald Gerichte in dieser Woche stehen, siehst du hier Gesamtpreis und Ersparnis.</p>';
+    return;
+  }
+  const restZeile = b.ueberschritten
+    ? '<div class="budget-zeile rest ueberschritten"><span>Rest vom Budget</span><strong>' + euro(b.rest) + ' – Budget überschritten!</strong></div>'
+    : '<div class="budget-zeile rest"><span>Rest vom Budget</span><strong>' + euro(b.rest) + '</strong></div>';
+  box.innerHTML =
+    '<h4>💰 Budget-Übersicht dieser Woche</h4>' +
+    '<div class="budget-zeile"><span>Budget</span><strong>' + euro(b.budget) + '</strong></div>' +
+    '<div class="budget-zeile"><span>Gesamtpreis der Woche (mit Angeboten)</span><strong>ca. ' + euro(b.gesamt) + '</strong></div>' +
+    '<div class="budget-zeile"><span>Ersparnis durch Angebote</span><strong>ca. ' + euro(b.ersparnis) + '</strong></div>' +
+    restZeile +
+    '<p class="budget-hinweis">Richtwerte/Schätzung – keine echten Ladenpreise.' +
+    (b.unbekannt ? ' ' + b.unbekannt + ' Posten ohne Richtwert sind nicht eingerechnet.' : '') + '</p>';
+}
 function zeigePlaner(){
   const tage = angezeigteTage();
   const kw = aktiveWochenId().split('-W')[1];
@@ -987,6 +1099,7 @@ function zeigePlaner(){
       wkEl.textContent = text;
     }
   }
+  zeigeBudgetUebersicht();
   /* Auto-Planer-Felder mit den gespeicherten Werten synchronisieren */
   const bFeld = document.getElementById('ap-budget'), pFeld = document.getElementById('ap-personen');
   if (bFeld && document.activeElement !== bFeld) bFeld.value = daten.einstellungen.budget;
@@ -1030,6 +1143,7 @@ function apWerteSpeichern(){
   const p = parseInt(apPersonenFeld.value, 10);
   if (!isNaN(p)) daten.einstellungen.personen = Math.min(8, Math.max(1, p));
   speichern();
+  zeigeBudgetUebersicht();
 }
 apBudgetFeld.addEventListener('change', apWerteSpeichern);
 apPersonenFeld.addEventListener('change', apWerteSpeichern);
@@ -1297,6 +1411,9 @@ function zeigeListe(){
   const woche = aktiveWoche();
   const artikel = sammleEinkauf();
   const tage = angezeigteTage();
+  /* Gruppierung nach Supermarkt: Posten mit günstigerem Angebot landen bei
+     ihrem Laden, der Rest (inkl. manueller Einträge) unter „Ohne Angebot“. */
+  const gruppen = listeGruppieren(artikel, tage, woche.manuell);
   /* Angebots-Abgleich: Zusammenfassung über der Liste (mit Stand-Anzeige) */
   const infoBox = document.getElementById('angebote-info');
   if (infoBox){
@@ -1304,7 +1421,7 @@ function zeigeListe(){
     if (!aktive.length){
       infoBox.innerHTML = '';
     } else {
-      const trefferAnzahl = artikel.filter(a => anzeigeAngebot(a, tage)).length;
+      const trefferAnzahl = gruppen.ladenGruppen.reduce((s, g) => s + g.posten.length, 0);
       const wk = wochenKosten();
       const standText = ANGEBOTE.stand ? 'Angebote Stand: ' + datumVonText(ANGEBOTE.stand).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
       let zeile = '🏷️ ' + trefferAnzahl + ' von ' + artikel.length + ' Artikeln sind in dieser Woche im Angebot.';
@@ -1319,30 +1436,40 @@ function zeigeListe(){
     zeigeBadge(); return;
   }
   let html = `<p class="liste-fortschritt">${gesamt - offen} von ${gesamt} Artikeln abgehakt</p>`;
-  GAENGE.forEach(gang => {
-    const gruppe = artikel.filter(a => a.gang === gang);
-    const manuelle = woche.manuell.filter(m => m.gang === gang);
-    if (!gruppe.length && !manuelle.length) return;
-    html += `<div class="gang-gruppe"><h3>${gangIcon(gang)} ${gang}</h3>`;
-    gruppe.sort((a, b) => a.name.localeCompare(b.name, 'de')).forEach(a => {
-      const key = autoKey(a);
-      const anzeige = a.menge == null ? null : anzeigeMenge(a.menge, a.einheit);
-      const ang = anzeigeAngebot(a, tage);
-      const angHtml = ang ? `<span class="angebot-badge">🏷️ Im Angebot bei ${esc(ang.laden)}: ${esc(ang.produkt)} – ${euro(ang.preis)} (gültig bis ${bisKurz(ang.gueltigBis)})</span>` : '';
-      html += `<label class="eintrag${woche.erledigt[key] ? ' fertig' : ''}">
-        <input type="checkbox" data-auto="${esc(key)}"${woche.erledigt[key] ? ' checked' : ''}>
-        <span class="e-text">${anzeige ? '<span class="e-menge">' + zahl(anzeige.menge) + (anzeige.einheit ? ' ' + esc(anzeige.einheit) : '') + '</span> ' : ''}${esc(a.name)}</span>${angHtml}
-      </label>`;
-    });
-    manuelle.forEach(m => {
-      html += `<div class="eintrag${m.erledigt ? ' fertig' : ''}">
-        <input type="checkbox" data-manuell="${m.id}"${m.erledigt ? ' checked' : ''}>
-        <span class="e-text">${m.menge ? '<span class="e-menge">' + esc(m.menge) + '</span> ' : ''}${esc(m.name)}</span>
-        <button type="button" class="e-loeschen" data-loeschen="${m.id}" aria-label="Eintrag löschen">✕</button>
-      </div>`;
-    });
+  /* Eintrag-Zeilen: Auto-Posten (optional mit Angebots-Badge ihres Ladens)
+     und manuelle Einträge – Häkchen-Logik wie bisher über data-auto/data-manuell. */
+  const autoZeile = (a, ang) => {
+    const key = autoKey(a);
+    const anzeige = a.menge == null ? null : anzeigeMenge(a.menge, a.einheit);
+    const angHtml = ang ? `<span class="angebot-badge">🏷️ Im Angebot bei ${esc(ang.laden)}: ${esc(ang.produkt)} – ${euro(ang.preis)} (gültig bis ${bisKurz(ang.gueltigBis)})</span>` : '';
+    return `<label class="eintrag${woche.erledigt[key] ? ' fertig' : ''}">
+      <input type="checkbox" data-auto="${esc(key)}"${woche.erledigt[key] ? ' checked' : ''}>
+      <span class="e-text">${anzeige ? '<span class="e-menge">' + zahl(anzeige.menge) + (anzeige.einheit ? ' ' + esc(anzeige.einheit) : '') + '</span> ' : ''}${esc(a.name)}</span>${angHtml}
+    </label>`;
+  };
+  const manuellZeile = m => `<div class="eintrag${m.erledigt ? ' fertig' : ''}">
+      <input type="checkbox" data-manuell="${m.id}"${m.erledigt ? ' checked' : ''}>
+      <span class="e-text">${m.menge ? '<span class="e-menge">' + esc(m.menge) + '</span> ' : ''}${esc(m.name)}</span>
+      <button type="button" class="e-loeschen" data-loeschen="${m.id}" aria-label="Eintrag löschen">✕</button>
+    </div>`;
+  /* 1) Laden-Gruppen (alphabetisch nach Laden), Posten in Gang-Reihenfolge */
+  gruppen.ladenGruppen.forEach(g => {
+    html += `<div class="laden-gruppe"><h3>🛒 Bei ${esc(g.laden)} kaufen</h3><p class="gruppen-summe">Zwischensumme: ca. ${euro(g.summe)} (Angebotspreise)</p>`;
+    g.posten.forEach(p => { html += autoZeile(p.artikel, p.angebot); });
     html += '</div>';
   });
+  /* 2) Zuletzt: alles ohne Angebot, weiterhin nach den 11 Gängen gruppiert */
+  if (gruppen.ohneAngebot.posten.length){
+    html += `<div class="laden-gruppe ohne-gruppe"><h3>🧺 Ohne Angebot</h3><p class="gruppen-summe">Zwischensumme: ca. ${euro(gruppen.ohneAngebot.summe)} (Richtwerte)</p>`;
+    GAENGE.forEach(gang => {
+      const gp = gruppen.ohneAngebot.posten.filter(p => (p.artikel ? p.artikel.gang : p.manuell.gang) === gang);
+      if (!gp.length) return;
+      html += `<div class="gang-gruppe"><h4>${gangIcon(gang)} ${gang}</h4>`;
+      gp.forEach(p => { html += p.artikel ? autoZeile(p.artikel, null) : manuellZeile(p.manuell); });
+      html += '</div>';
+    });
+    html += '</div>';
+  }
   inhalt.innerHTML = html;
   inhalt.querySelectorAll('input[data-auto]').forEach(cb => cb.addEventListener('change', () => {
     const w = aktiveWoche();

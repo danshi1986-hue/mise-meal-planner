@@ -317,3 +317,34 @@ main{max-width:640px;margin:0 auto;padding:14px 14px 8px}
   border-radius:8px;padding:5px 9px;font-size:12.5px;color:#2e6b34;line-height:1.45;
 }
 .eintrag{flex-wrap:wrap}
+/* Budget-Übersicht in der Auto-Planer-Box */
+.budget-uebersicht{
+  margin-top:14px;background:var(--flaeche-2);border:1px solid var(--rand);
+  border-radius:12px;padding:11px 13px;
+}
+.budget-uebersicht:empty{display:none}
+.budget-uebersicht h4{margin:0 0 8px;font-size:14.5px}
+.budget-zeile{
+  display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px;
+  border-top:1px dashed var(--rand);
+}
+.budget-zeile:first-of-type{border-top:none}
+.budget-zeile span{color:var(--gedaempft)}
+.budget-zeile strong{white-space:nowrap}
+.budget-zeile.rest strong{color:var(--gruen)}
+.budget-zeile.rest.ueberschritten strong{color:var(--rot)}
+.budget-hinweis{margin:8px 0 0;color:var(--gedaempft);font-size:12px;line-height:1.45}
+.budget-leer{margin:0;color:var(--gedaempft);font-size:13px;line-height:1.45}
+/* Einkaufsliste: Gruppierung nach Supermarkt */
+.laden-gruppe{margin-bottom:18px}
+.laden-gruppe>h3{
+  margin:0 0 4px;font-size:16px;color:var(--text);
+  display:flex;align-items:center;gap:7px;
+}
+.laden-gruppe.ohne-gruppe>h3{color:var(--gedaempft)}
+.gruppen-summe{margin:0 2px 9px;color:var(--akzent-dunkel);font-size:13px;font-weight:600}
+.ohne-gruppe .gruppen-summe{color:var(--gedaempft)}
+.gang-gruppe h4{
+  margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--akzent-dunkel);
+  display:flex;align-items:center;gap:7px;
+}
