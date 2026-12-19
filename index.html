@@ -39,7 +39,7 @@
     <p class="wochen-kosten" id="wochen-kosten"></p>
     <div class="auto-planer-box">
       <h3>✨ Automatisch planen</h3>
-      <p>Die App stellt die Woche für dich zusammen – Frühstück, Mittag- und Abendessen jeden Tag, passend zu Budget und Personenanzahl. Alle Kosten sind Richtwerte/Schätzungen.</p>
+      <p>Die App stellt die Woche für dich zusammen – Frühstück, Mittag- und Abendessen jeden Tag, passend zu Budget und Personenanzahl. Das Budget wird gegen den <strong>Verbrauchswert</strong> geprüft (das, was die Gerichte verbrauchen); der <strong>Kassenpreis</strong> an der Kasse ist wegen ganzer Packungen meist höher – der Rest bleibt als Vorrat. Gerichte mit Angeboten, bald ablaufendem Lagerbestand, Saison-Zutaten und deine Favoriten werden bevorzugt. Alle Kosten sind Richtwerte/Schätzungen.</p>
       <div class="auto-felder">
         <label>Budget pro Woche (€)
           <input type="number" id="ap-budget" min="10" max="1000" step="5" value="100">
@@ -48,6 +48,15 @@
           <input type="number" id="ap-personen" min="1" max="8" step="1" value="2">
         </label>
       </div>
+      <div class="auto-felder">
+        <label>Kalorien-Ziel min (kcal/Tag, 0 = aus)
+          <input type="number" id="ap-kal-min" min="0" max="6000" step="50" value="0">
+        </label>
+        <label>Kalorien-Ziel max (kcal/Tag)
+          <input type="number" id="ap-kal-max" min="0" max="8000" step="50" value="0">
+        </label>
+      </div>
+      <p class="auto-info">Kalorien-Ziel ist eine weiche Wertung: Gerichte nahe am Ziel werden leicht bevorzugt, das Budget bleibt die harte Grenze. In der Budget-Übersicht siehst du, ob die Woche im Zielbereich liegt.</p>
       <button type="button" class="knopf primaer gross-knopf" id="auto-plan">Plan automatisch erstellen</button>
       <p class="auto-info" id="auto-plan-info" aria-live="polite"></p>
       <div class="budget-uebersicht" id="budget-uebersicht" aria-live="polite"></div>
@@ -74,7 +83,18 @@
     <div class="filter-zeile" id="rezept-filter"></div>
     <div class="filter-zeile" id="rezept-sonderfilter"></div>
     <button type="button" class="knopf sekundaer import-knopf" id="import-oeffnen">📥 Rezept importieren (Text oder Link)</button>
+    <div class="auto-planer-box reste-box">
+      <h3>🥘 Resteküche: Nur diese Zutaten</h3>
+      <p>Bis zu 3 Zutaten eingeben (mit Komma trennen) – gezeigt werden Rezepte, die du nur daraus kochen kannst. Grundvorräte wie Salz, Pfeffer und Öl dürfen zusätzlich da sein.</p>
+      <div class="vorlage-zeile">
+        <input type="text" id="reste-eingabe" placeholder="z. B. Eier, Spinat, Feta" maxlength="120" aria-label="Zutaten für die Resteküche">
+        <button type="button" class="knopf sekundaer" id="reste-suchen">Rezepte anzeigen</button>
+        <button type="button" class="knopf sekundaer" id="reste-aus" hidden>Auswahl aufheben</button>
+      </div>
+      <p class="auto-info" id="reste-status" aria-live="polite"></p>
+    </div>
     <div id="rezept-liste"></div>
+    <div id="rezept-archiv"></div>
     <p class="leer-text" id="rezept-leer" hidden>Keine Rezepte gefunden. Lege mit dem Plus-Knopf dein erstes Rezept an.</p>
   </section>
 
@@ -110,6 +130,8 @@
     <div class="such-zeile">
       <input type="search" id="lager-suche" placeholder="Zutat suchen …" aria-label="Im Lager suchen">
     </div>
+    <button type="button" class="knopf sekundaer" id="lager-ics">📅 MHD-Erinnerungen als Kalender-Datei (.ics)</button>
+    <p class="auto-info">Umweg statt Push (die App hat keinen Server): Die Datei erzeugt in deiner Kalender-App je einen Termin am Tag vor dem MHD (9 Uhr) für alle Posten mit Bestand und gesetztem MHD.</p>
     <button type="button" class="knopf sekundaer" id="lager-verbrauch">📉 Wochenverbrauch abziehen</button>
     <p class="auto-info">Zieht den Bedarf der im Planer angezeigten Woche von deinen Beständen ab (nie unter 0) – z. B. nach dem Kochen der Woche.</p>
     <div class="lager-knoepfe">
@@ -145,11 +167,39 @@
     <div class="einstellung-karte">
       <h3>Ernährung im Auto-Planer</h3>
       <p>Soll der automatische Wochenplan nur vegetarische oder nur vegane Gerichte einplanen? Die Kennzeichen werden aus den Zutaten der Rezepte abgeleitet – das ist eine Orientierung, keine Garantie (z. B. bei Fertigprodukten).</p>
-      <div class="segment">
+      <div class="segment segment-wrap">
         <button type="button" id="ern-alle">Alles</button>
         <button type="button" id="ern-vegetarisch">Vegetarisch</button>
         <button type="button" id="ern-vegan">Vegan</button>
+        <button type="button" id="ern-glutenfrei">Glutenfrei</button>
+        <button type="button" id="ern-laktosefrei">Laktosefrei</button>
+        <button type="button" id="ern-nussfrei">Nussfrei</button>
+        <button type="button" id="ern-lowcarb">Low Carb</button>
       </div>
+    </div>
+    <div class="einstellung-karte">
+      <h3>Design</h3>
+      <p>Hell, dunkel oder wie dein Gerät eingestellt ist.</p>
+      <div class="segment">
+        <button type="button" id="design-hell">Hell</button>
+        <button type="button" id="design-dunkel">Dunkel</button>
+        <button type="button" id="design-system">System</button>
+      </div>
+    </div>
+    <div class="einstellung-karte">
+      <h3>Mahlzeiten-Slots</h3>
+      <p>Name und Uhrzeit deiner Mahlzeiten im Planer. Du kannst eigene Slots hinzufügen (z. B. „Nachmittagskaffee“) oder Slots entfernen. Der Auto-Planer füllt weiterhin Frühstück, Mittag- und Abendessen, solange es diese Slots gibt.</p>
+      <div id="slots-liste"></div>
+      <div class="vorlage-zeile">
+        <input type="text" id="slot-neu-name" placeholder="Neuer Slot, z. B. Nachmittagskaffee" maxlength="24" aria-label="Name des neuen Slots">
+        <input type="time" id="slot-neu-zeit" aria-label="Uhrzeit des neuen Slots">
+        <button type="button" class="knopf sekundaer" id="slot-hinzufuegen">Slot hinzufügen</button>
+      </div>
+    </div>
+    <div class="einstellung-karte">
+      <h3>Reihenfolge der Gänge</h3>
+      <p>Sortiere die Gänge so, wie du durch deinen Supermarkt läufst – die Einkaufsliste folgt dieser Reihenfolge.</p>
+      <div id="gang-liste"></div>
     </div>
     <div class="einstellung-karte">
       <h3>Daten teilen (Schnappschuss)</h3>
@@ -167,7 +217,7 @@
     </div>
     <div class="einstellung-karte">
       <h3>Backup</h3>
-      <p>Sichere alle Rezepte, Pläne und Listen als Datei – oder spiele ein früheres Backup wieder ein.</p>
+      <p>Sichere alle Rezepte, Pläne, Listen und dein Lager als Datei – oder spiele ein früheres Backup wieder ein. Enthält ein altes Backup kein Lager, sagt dir die App das beim Import ausdrücklich – der Bestand wird dann geleert statt still behalten.</p>
       <div class="einstellung-knoepfe">
         <button type="button" class="knopf primaer" id="backup-export">Backup exportieren</button>
         <button type="button" class="knopf sekundaer" id="backup-import-knopf">Backup importieren</button>
@@ -229,7 +279,9 @@
     <div class="detail-akten">
       <button type="button" class="knopf primaer" id="detail-kochen">🍳 Kochmodus</button>
       <button type="button" class="knopf sekundaer" id="detail-gekocht">✓ Heute gekocht</button>
+      <button type="button" class="knopf sekundaer" id="detail-auf-liste">🛒 Zutaten auf die Liste</button>
       <button type="button" class="knopf sekundaer" id="detail-bearbeiten">Bearbeiten</button>
+      <button type="button" class="knopf sekundaer" id="detail-archivieren">📦 Archivieren</button>
       <button type="button" class="knopf gefahr dezent" id="detail-loeschen">Rezept löschen</button>
     </div>
   </div>
@@ -272,6 +324,12 @@
       <label>Zubereitung (optional)
         <textarea id="f-schritte" rows="4" placeholder="Schritte einfach untereinander schreiben …"></textarea>
       </label>
+      <label>Foto (optional)
+        <input type="file" id="f-foto" accept="image/*">
+      </label>
+      <img id="f-foto-vorschau" alt="Vorschau des Rezept-Fotos" hidden>
+      <button type="button" class="knopf sekundaer klein" id="f-foto-weg" hidden>Foto entfernen</button>
+      <p class="auto-info">Das Foto wird stark verkleinert gespeichert (max. ca. 60 KB). Der App-Speicher ist begrenzt – bei vollem Speicher wird das Rezept ohne Foto gespeichert und du wirst gewarnt.</p>
       <button type="submit" class="knopf primaer gross-knopf">Speichern</button>
     </form>
   </div>
@@ -322,6 +380,7 @@
         <input type="date" id="barcode-mhd">
       </label>
     </div>
+    <p class="auto-info" id="barcode-mhd-hinweis" aria-live="polite"></p>
     <button type="button" class="knopf primaer gross-knopf" id="barcode-buchen">Ins Lager buchen</button>
   </div>
 </div>
@@ -338,6 +397,20 @@
     <p class="auto-info" id="bon-status" aria-live="polite"></p>
     <div id="bon-ergebnis"></div>
     <button type="button" class="knopf primaer gross-knopf" id="bon-buchen" hidden>Ausgewählte ins Lager buchen</button>
+  </div>
+</div>
+
+<!-- Blatt: Änderungs-Vorschau vor Lager-Buchungen -->
+<div class="sheet-rahmen" id="vorschau-rahmen" hidden>
+  <div class="sheet">
+    <div class="sheet-kopf">
+      <h2 id="vorschau-titel">Vorschau</h2>
+      <button type="button" class="schliessen" id="vorschau-abbrechen" aria-label="Abbrechen">✕</button>
+    </div>
+    <p class="intro">Das wird gleich in dein Lager gebucht – bitte kurz prüfen:</p>
+    <div id="vorschau-liste"></div>
+    <button type="button" class="knopf primaer gross-knopf" id="vorschau-bestaetigen">Ja, so buchen</button>
+    <button type="button" class="knopf sekundaer gross-knopf" id="vorschau-abbrechen2">Abbrechen</button>
   </div>
 </div>
 

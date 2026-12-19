@@ -140,7 +140,9 @@
       "gueltigVon": "2026-12-21",
       "laden": "Aldi Nord",
       "menge": 300,
-      "nicht": [],
+      "nicht": [
+        "seelachs"
+      ],
       "normalpreis": null,
       "preis": 4.79,
       "produkt": "Lachsfiletportionen (300 g)",
@@ -197,7 +199,9 @@
       "gueltigVon": "2026-12-14",
       "laden": "Lidl",
       "menge": 700,
-      "nicht": [],
+      "nicht": [
+        "seelachs"
+      ],
       "normalpreis": null,
       "preis": 7.99,
       "produkt": "Deluxe Wildlachsfilet (700 g)",
@@ -245,7 +249,10 @@
       "gueltigVon": "2026-12-21",
       "laden": "Lidl",
       "menge": 600,
-      "nicht": [],
+      "nicht": [
+        "keulen",
+        "schenkel"
+      ],
       "normalpreis": null,
       "preis": 4.99,
       "produkt": "Frische Hähnchenbrustfilets (600 g)",
@@ -611,7 +618,10 @@
       "gueltigVon": "2026-12-21",
       "laden": "Penny",
       "menge": 800,
-      "nicht": [],
+      "nicht": [
+        "keulen",
+        "schenkel"
+      ],
       "normalpreis": 8.99,
       "preis": 6.99,
       "produkt": "MÜHLENHOF Hähnchen-Innenbrustfilets (800 g)",
@@ -668,7 +678,10 @@
       "gueltigVon": "2026-12-21",
       "laden": "Penny",
       "menge": 400,
-      "nicht": [],
+      "nicht": [
+        "keulen",
+        "schenkel"
+      ],
       "normalpreis": 4.99,
       "preis": 3.99,
       "produkt": "Frische Hähnchen-Minutenschnitzel (400 g)",
@@ -784,7 +797,9 @@
       "gueltigVon": "2026-12-21",
       "laden": "Norma",
       "menge": 250,
-      "nicht": [],
+      "nicht": [
+        "seelachs"
+      ],
       "normalpreis": null,
       "preis": 4.99,
       "produkt": "Fjordkrone Norwegische Lachsfilets (2×125 g)",
@@ -900,7 +915,9 @@
       "gueltigVon": "2026-12-21",
       "laden": "Netto (Scottie)",
       "menge": 500,
-      "nicht": [],
+      "nicht": [
+        "pulver"
+      ],
       "normalpreis": null,
       "preis": 2.22,
       "produkt": "Rote Paprika (500-g-Packung)",
@@ -914,7 +931,9 @@
       "gueltigVon": "2026-12-21",
       "laden": "Netto (Scottie)",
       "menge": 750,
-      "nicht": [],
+      "nicht": [
+        "gewürz"
+      ],
       "normalpreis": null,
       "preis": 2.22,
       "produkt": "Minigurken (750-g-Netz)",
@@ -999,7 +1018,10 @@
       "gueltigVon": "2026-12-21",
       "laden": "Netto (Scottie)",
       "menge": 400,
-      "nicht": [],
+      "nicht": [
+        "keulen",
+        "schenkel"
+      ],
       "normalpreis": 4.99,
       "preis": 3.99,
       "produkt": "Meine Fleischerei Frische Hähncheninnenfilets (400 g)",

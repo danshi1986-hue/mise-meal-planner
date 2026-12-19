@@ -507,3 +507,76 @@ main{max-width:640px;margin:0 auto;padding:14px 14px 8px}
   background:var(--flaeche);color:var(--text);resize:vertical;word-break:break-all;
 }
 .einstellung-karte label{display:block;font-size:13.5px;color:var(--gedaempft);margin-top:10px}
+
+/* ---------- Runde 3: Dark Mode (Punkt 25) ---------- */
+html[data-theme="dunkel"]{
+  --bg:#17120d; --flaeche:#241b12; --flaeche-2:#2e2315; --rand:#45351e;
+  --text:#f3e9d8; --gedaempft:#bfae94; --akzent-hell:#3a2a12;
+  --schatten:0 2px 10px rgba(0,0,0,.45);
+}
+@media (prefers-color-scheme: dark){
+  html[data-theme="system"]{
+    --bg:#17120d; --flaeche:#241b12; --flaeche-2:#2e2315; --rand:#45351e;
+    --text:#f3e9d8; --gedaempft:#bfae94; --akzent-hell:#3a2a12;
+    --schatten:0 2px 10px rgba(0,0,0,.45);
+  }
+}
+html[data-theme="dunkel"] .angebote-summary, html[data-theme="dunkel"] .lager-badge, html[data-theme="dunkel"] .angebot-badge{ background:#1e2b1c; border-color:#38512f; color:#b7dfa9; }
+html[data-theme="dunkel"] .ablauf-box{ background:#2c2410; border-color:#8a6d1a; }
+html[data-theme="dunkel"] .ablauf-zeile{ border-top-color:#57481f; }
+html[data-theme="dunkel"] .lager-zeile.mhd-bald{ background:#2c2410; }
+html[data-theme="dunkel"] .lager-zeile.mhd-abgelaufen{ background:#331b1b; border-color:#8a3a3a; }
+html[data-theme="dunkel"] .mhd-warn.bald, html[data-theme="dunkel"] .neige-hinweis{ color:#e3c86a; }
+html[data-theme="dunkel"] .mhd-warn.abgelaufen{ color:#f0938d; }
+html[data-theme="dunkel"] .lager-status{ color:#b7dfa9; }
+html[data-theme="dunkel"] .slot .slot-gericht.leer{ color:#7d6c52; }
+html[data-theme="dunkel"] .stern{ color:#5a4c38; }
+html[data-theme="dunkel"] .knopf.gefahr{ border-color:#6e3532; }
+@media (prefers-color-scheme: dark){
+  html[data-theme="system"] .angebote-summary, html[data-theme="system"] .lager-badge, html[data-theme="system"] .angebot-badge{ background:#1e2b1c; border-color:#38512f; color:#b7dfa9; }
+  html[data-theme="system"] .ablauf-box{ background:#2c2410; border-color:#8a6d1a; }
+  html[data-theme="system"] .ablauf-zeile{ border-top-color:#57481f; }
+  html[data-theme="system"] .lager-zeile.mhd-bald{ background:#2c2410; }
+  html[data-theme="system"] .lager-zeile.mhd-abgelaufen{ background:#331b1b; border-color:#8a3a3a; }
+  html[data-theme="system"] .mhd-warn.bald, html[data-theme="system"] .neige-hinweis{ color:#e3c86a; }
+  html[data-theme="system"] .mhd-warn.abgelaufen{ color:#f0938d; }
+  html[data-theme="system"] .lager-status{ color:#b7dfa9; }
+  html[data-theme="system"] .slot .slot-gericht.leer{ color:#7d6c52; }
+  html[data-theme="system"] .stern{ color:#5a4c38; }
+  html[data-theme="system"] .knopf.gefahr{ border-color:#6e3532; }
+}
+/* ---------- Runde 3: Fotos, Archiv, Vorschau, Slot-/Gang-Editor ---------- */
+.rezept-foto{ flex:0 0 46px; width:46px; height:46px; border-radius:12px; object-fit:cover; }
+.rezept-foto-gross{ width:100%; max-height:230px; object-fit:cover; border-radius:12px; margin-bottom:12px; display:block; }
+#f-foto-vorschau{ max-width:100%; max-height:180px; border-radius:12px; margin:6px 0; display:block; }
+#f-foto-vorschau[hidden]{ display:none !important; }
+.archiv-titel{ margin:22px 2px 8px; font-size:15px; }
+.archiv-zeile{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:var(--flaeche); border:1px solid var(--rand); border-radius:12px;
+  padding:9px 12px; margin-bottom:7px; box-shadow:var(--schatten); font-size:14.5px;
+}
+.vorschau-zeile{
+  display:flex; justify-content:space-between; gap:12px; padding:8px 2px;
+  border-top:1px dashed var(--rand); font-size:14.5px;
+}
+.vorschau-zeile:first-child{ border-top:none; }
+.slot-zeile{ display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+.slot-zeile input[type="text"]{
+  flex:1; min-width:130px; padding:9px 11px; border:1px solid var(--rand); border-radius:10px;
+  font-size:14.5px; background:var(--flaeche); color:var(--text);
+}
+.slot-zeile input[type="time"]{
+  padding:8px 10px; border:1px solid var(--rand); border-radius:10px;
+  font-size:14.5px; background:var(--flaeche); color:var(--text);
+}
+.slot-zeile .gang-name{ flex:1; font-size:14.5px; }
+.slot-zeile .gang-knoepfe{ display:inline-flex; gap:6px; }
+.segment.segment-wrap{ flex-wrap:wrap; }
+.segment.segment-wrap button{ flex:1 1 30%; }
+.angebot-badge.hinweis{ background:#fdf6e3; border-color:#e8d9a0; color:#7a5c14; }
+html[data-theme="dunkel"] .angebot-badge.hinweis{ background:#2c2410; border-color:#8a6d1a; color:#e3c86a; }
+@media (prefers-color-scheme: dark){
+  html[data-theme="system"] .angebot-badge.hinweis{ background:#2c2410; border-color:#8a6d1a; color:#e3c86a; }
+}
+.reste-box{ margin-top:12px; }
