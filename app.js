@@ -12,20 +12,29 @@ const SLOTS = [
 const GAENGE = ['Obst & Gemüse','Fleisch & Fisch','Kühlregal','Trockenwaren','Sonstiges'];
 const EINHEITEN = ['','g','kg','ml','l','Stück','EL','TL','Prise','Dose','Packung','Scheiben','Bund','Zehen'];
 const SPEICHER_KEY = 'mise-daten-v1';
+/* Seed-Version der mitgelieferten Rezepte: Bei Erhöhung werden neue Preset-Rezepte
+   bei bestehenden Installationen per ID nachgefüllt (eigene Rezepte und Plan bleiben unberührt). */
+const SEED_VERSION = 2;
+const ALT_PRESET_IDS = ['b1','b2','b3','b4','b5','b6','b7','b8','b9','b10','b11'];
 
 /* Zutaten bestimmten Gängen zuordnen (eigene Zuordnung) */
 const ZUTAT_AUSNAHMEN = {
   'passierte tomaten':'Trockenwaren','gemüsebrühe':'Trockenwaren','olivenöl':'Trockenwaren',
-  'sojasoße':'Trockenwaren','oliven':'Trockenwaren','apfelmus':'Trockenwaren','honig':'Trockenwaren'
+  'sojasoße':'Trockenwaren','oliven':'Trockenwaren','apfelmus':'Trockenwaren','honig':'Trockenwaren',
+  'kokosmilch':'Trockenwaren','kichererbsen':'Trockenwaren','kidneybohnen':'Trockenwaren',
+  'weiße bohnen':'Trockenwaren','gehackte tomaten':'Trockenwaren','tomatenmark':'Trockenwaren',
+  'pesto':'Trockenwaren','kapern':'Trockenwaren','mais':'Trockenwaren','fischsoße':'Trockenwaren',
+  'erdnussbutter':'Trockenwaren','milchreis':'Trockenwaren'
 };
 const GANG_REGELN = [
-  ['Obst & Gemüse', ['apfel','banane','tomate','gurke','paprika','zucchini','kartoffel','zwiebel','karotte','möhre','brokkoli','salat','zitrone','knoblauch','basilikum','schnittlauch','petersilie','avocado','spinat','lauch','sellerie','ingwer','champignon','pilz','erbse','bohne','kürbis','aubergine','radieschen','feldsalat','rucola','birne','orange','beere','traube','melone','kiwi','mango','pfirsich','zwiebel']],
-  ['Fleisch & Fisch', ['hähnchen','huhn','rind','schwein','hack','wurst','schinken','speck','lachs','fisch','thunfisch','garnele','pute','schnitzel','fleisch','forelle','kabeljau','seelachs','bratwurst','salami','leberwurst']],
-  ['Kühlregal', ['milch','käse','feta','mozzarella','parmesan','joghurt','butter','ei','eier','frischkäse','sahne','quark','skyr','mascarpone','hüttenkäse']],
-  ['Trockenwaren', ['mehl','zucker','salz','pfeffer','reis','nudel','spaghetti','penne','haferflocke','linse','brot','baguette','ciabatta','wrap','öl','essig','zimt','paprikapulver','brühe','couscous','bulgur','quinoa','backpulver','stärke','paniermehl','müsli','cornflakes','kaffee','tee','kakao','hefe','vanille','curry','kreuzkümmel','muskat','oregano','thymian']]
+  ['Obst & Gemüse', ['apfel','äpfel','banane','tomate','gurke','paprika','zucchini','kartoffel','zwiebel','karotte','möhre','brokkoli','salat','zitrone','knoblauch','basilikum','schnittlauch','petersilie','avocado','spinat','lauch','sellerie','ingwer','champignon','pilz','erbse','bohne','kürbis','aubergine','radieschen','feldsalat','rucola','birne','orange','beere','traube','melone','kiwi','mango','pfirsich','chili','limette','feige','fenchel','pastinake','rote bete','weißkohl','rotkohl','chinakohl','wirsing','grünkohl','rosenkohl','blumenkohl','kohlrabi','rettich','schalotte','mangold','kresse','dill','koriander','minze','artischocke','kirsche','sprossen','pak choi','zuckerschote','edamame']],
+  ['Fleisch & Fisch', ['hähnchen','huhn','rind','schwein','hack','wurst','schinken','speck','lachs','fisch','thunfisch','garnele','pute','schnitzel','fleisch','forelle','kabeljau','seelachs','bratwurst','würst','salami','leberwurst','lamm','kalb','chorizo','pancetta','muschel','matjes','hering','zander','dorade','sardine','sardelle']],
+  ['Kühlregal', ['milch','käse','feta','mozzarella','parmesan','joghurt','butter','eier','eigelb','eiweiß','frischkäse','sahne','quark','skyr','mascarpone','hüttenkäse','schmand','crème','ricotta','halloumi','tofu','pecorino','camembert','cheddar','hummus','mayonnaise','gnocchi','maultasche']],
+  ['Trockenwaren', ['mehl','zucker','salz','pfeffer','reis','nudel','spaghetti','penne','haferflocke','linse','brot','baguette','ciabatta','wrap','öl','essig','zimt','paprikapulver','brühe','couscous','bulgur','quinoa','backpulver','stärke','paniermehl','müsli','cornflakes','kaffee','tee','kakao','hefe','vanille','curry','kreuzkümmel','muskat','oregano','thymian','lasagne','tagliatelle','fusilli','rigatoni','farfalle','cannelloni','makkaroni','spätzle','senf','sirup','mandel','walnuss','haselnuss','nüsse','pinienkern','sonnenblumenkern','kürbiskern','sesam','erdnuss','rosine','dattel','kokos','leinsamen','chiasamen','nori','tahini','harissa','wein','balsamico','schokolade','gelatine','grieß','sauerkraut','löffelbiskuit']]
 ];
 function gangFuer(name){
   const n = (name || '').toLowerCase().trim();
+  if (n === 'ei' || n.startsWith('ei ')) return 'Kühlregal';
   if (ZUTAT_AUSNAHMEN[n]) return ZUTAT_AUSNAHMEN[n];
   for (const [gang, woerter] of GANG_REGELN){
     if (woerter.some(w => n.includes(w))) return gang;
@@ -68,7 +77,220 @@ const BEISPIEL_REZEPTE = [
     schritte:'Ciabatta in Scheiben schneiden und kurz toasten.\nTomaten und Mozzarella in Scheiben schneiden und abwechselnd auf die Brote legen.\nMit Basilikum, Olivenöl und Salz vollenden.' },
   { id:'b11', name:'Gemüse-Wraps mit Frischkäse', kategorie:'Snack', zeit:15, portionen:2, icon:'🌯',
     zutaten:[ z(4,'Stück','Tortilla-Wraps'), z(100,'g','Frischkäse'), z(1,'Stück','Paprika'), z(0.5,'Stück','Gurke'), z(100,'g','Eisbergsalat') ],
-    schritte:'Paprika und Gurke in feine Streifen, Salat in Stücke schneiden.\nWraps dünn mit Frischkäse bestreichen.\nGemüse darauf verteilen, Seiten einschlagen und fest aufrollen.' }
+    schritte:'Paprika und Gurke in feine Streifen, Salat in Stücke schneiden.\nWraps dünn mit Frischkäse bestreichen.\nGemüse darauf verteilen, Seiten einschlagen und fest aufrollen.' },
+  { id:'b12', name:'Overnight Oats mit Beeren', kategorie:'Frühstück', zeit:10, portionen:2, icon:'🫐',
+    zutaten:[ z(80,'g','Haferflocken'), z(200,'ml','Milch'), z(150,'g','Naturjoghurt'), z(1,'EL','Honig'), z(100,'g','Beeren'), z(20,'g','Walnüsse'), z(1,'EL','Chiasamen') ],
+    schritte:'Haferflocken, Milch, Joghurt, Honig und Chiasamen in einer Schüssel verrühren.\nAbgedeckt über Nacht in den Kühlschrank stellen.\nAm Morgen mit Beeren und gehackten Walnüssen servieren.' },
+  { id:'b13', name:'Joghurt-Bowl mit Knuspermüsli', kategorie:'Frühstück', zeit:5, portionen:2, icon:'🥣',
+    zutaten:[ z(300,'g','Griechischer Joghurt'), z(60,'g','Knuspermüsli'), z(1,'Stück','Banane'), z(80,'g','Blaubeeren'), z(1,'EL','Honig') ],
+    schritte:'Joghurt auf zwei Schüsseln verteilen.\nBanane in Scheiben schneiden und mit den Blaubeeren darauf anrichten.\nKnuspermüsli darüberstreuen und mit Honig beträufeln.' },
+  { id:'b14', name:'Avocado-Brot mit Ei', kategorie:'Frühstück', zeit:15, portionen:2, icon:'🥑',
+    zutaten:[ z(4,'Scheiben','Vollkornbrot'), z(1,'Stück','Avocado'), z(2,'Stück','Eier'), z(0.5,'Stück','Zitrone'), z(1,'Prise','Salz'), z(1,'Prise','Chiliflocken') ],
+    schritte:'Die Eier in kochendem Wasser etwa 7 Minuten wachsweich garen, abschrecken und pellen.\nAvocado mit einer Gabel zerdrücken, mit Zitronensaft und Salz würzen.\nBrot toasten, mit Avocado bestreichen und je ein halbiertes Ei darauflegen. Mit Chiliflocken bestreuen.' },
+  { id:'b15', name:'Bircher Müsli', kategorie:'Frühstück', zeit:15, portionen:4, icon:'🍎',
+    zutaten:[ z(150,'g','Haferflocken'), z(250,'ml','Milch'), z(200,'g','Naturjoghurt'), z(2,'Stück','Äpfel'), z(30,'g','Haselnüsse'), z(2,'EL','Honig'), z(0.5,'Stück','Zitrone') ],
+    schritte:'Haferflocken mit Milch und Joghurt verrühren und mindestens 30 Minuten, besser über Nacht, quellen lassen.\nÄpfel grob reiben und mit Zitronensaft beträufeln.\nApfel, gehackte Haselnüsse und Honig unter das Müsli rühren.' },
+  { id:'b16', name:'Käse-Schinken-Omelett', kategorie:'Frühstück', zeit:15, portionen:2, icon:'🍳',
+    zutaten:[ z(4,'Stück','Eier'), z(50,'ml','Milch'), z(60,'g','Kochschinken'), z(40,'g','Geriebener Käse'), z(10,'g','Butter'), z(1,'EL','Schnittlauch') ],
+    schritte:'Eier mit Milch und einer Prise Salz verquirlen.\nButter in einer Pfanne schmelzen, Eier hineingeben und bei mittlerer Hitze stocken lassen.\nSchinkenwürfel und Käse auf eine Hälfte geben, Omelett zusammenklappen und kurz weiterbraten. Mit Schnittlauch bestreuen.' },
+  { id:'b17', name:'Beeren-Smoothie', kategorie:'Frühstück', zeit:5, portionen:2, icon:'🥤',
+    zutaten:[ z(200,'g','Beeren'), z(1,'Stück','Banane'), z(250,'ml','Milch'), z(30,'g','Haferflocken'), z(1,'EL','Honig') ],
+    schritte:'Alle Zutaten in einen Mixer geben.\nEtwa 1 Minute fein pürieren, bis der Smoothie cremig ist.\nIn Gläser füllen und sofort trinken.' },
+  { id:'b18', name:'Quark mit Honig, Walnüssen & Birne', kategorie:'Frühstück', zeit:10, portionen:2, icon:'🍐',
+    zutaten:[ z(250,'g','Magerquark'), z(2,'EL','Honig'), z(30,'g','Walnüsse'), z(1,'Stück','Birne'), z(1,'TL','Zimt'), z(2,'EL','Milch') ],
+    schritte:'Quark mit Milch und Zimt glatt rühren.\nBirne waschen und in Spalten oder Würfel schneiden.\nQuark in Schüsseln geben, Birne und grob gehackte Walnüsse darauf verteilen und mit Honig beträufeln.' },
+  { id:'b19', name:'Bauernfrühstück', kategorie:'Frühstück', zeit:25, portionen:2, icon:'🥔',
+    zutaten:[ z(400,'g','Kartoffeln'), z(3,'Stück','Eier'), z(60,'g','Speck'), z(1,'Stück','Zwiebel'), z(10,'g','Butter'), z(1,'EL','Schnittlauch'), z(1,'Prise','Salz') ],
+    schritte:'Kartoffeln in Scheiben schneiden und in Salzwasser etwa 8 Minuten vorkochen.\nSpeck und Zwiebel würfeln und in einer großen Pfanne knusprig braten, Kartoffeln dazugeben und goldbraun rösten.\nEier verquirlen, darüber gießen und stocken lassen. Mit Schnittlauch bestreuen.' },
+  { id:'b20', name:'Spaghetti Bolognese', kategorie:'Hauptgericht', zeit:45, portionen:4, icon:'🍝',
+    zutaten:[ z(400,'g','Spaghetti'), z(400,'g','Rinderhack'), z(1,'Stück','Zwiebel'), z(2,'Stück','Karotten'), z(1,'Stück','Sellerie'), z(2,'Zehen','Knoblauch'), z(400,'g','Passierte Tomaten'), z(1,'EL','Tomatenmark'), z(100,'ml','Rotwein'), z(2,'EL','Olivenöl'), z(40,'g','Parmesan') ],
+    schritte:'Zwiebel, Karotten, Sellerie und Knoblauch fein würfeln und in Olivenöl andünsten.\nHackfleisch dazugeben und krümelig anbraten, Tomatenmark unterrühren und mit Rotwein ablöschen.\nPassierte Tomaten dazugeben, salzen und etwa 25 Minuten leise köcheln lassen.\nSpaghetti bissfest garen und mit der Soße und Parmesan servieren.' },
+  { id:'b21', name:'Lasagne Bolognese', kategorie:'Hauptgericht', zeit:60, portionen:4, icon:'🍝',
+    zutaten:[ z(250,'g','Lasagneplatten'), z(500,'g','Rinderhack'), z(500,'g','Passierte Tomaten'), z(1,'Stück','Zwiebel'), z(2,'Zehen','Knoblauch'), z(500,'ml','Milch'), z(40,'g','Butter'), z(40,'g','Mehl'), z(100,'g','Geriebener Käse'), z(1,'EL','Olivenöl') ],
+    schritte:'Zwiebel und Knoblauch andünsten, Hack anbraten, passierte Tomaten dazugeben und 15 Minuten köcheln lassen.\nButter schmelzen, Mehl einrühren und nach und nach die Milch dazugeben, bis eine cremige Béchamel entsteht. Mit Salz und Muskat würzen.\nHacksoße, Lasagneplatten und Béchamel abwechselnd in eine Auflaufform schichten, mit Käse abschließen.\nBei 200 °C etwa 35 Minuten backen und kurz ruhen lassen.' },
+  { id:'b22', name:'Penne Arrabbiata', kategorie:'Hauptgericht', zeit:25, portionen:2, icon:'🌶️',
+    zutaten:[ z(250,'g','Penne'), z(400,'g','Passierte Tomaten'), z(3,'Zehen','Knoblauch'), z(1,'Stück','Chili'), z(2,'EL','Olivenöl'), z(0.5,'Bund','Petersilie'), z(1,'Prise','Salz') ],
+    schritte:'Knoblauch in Scheiben und Chili in feine Ringe schneiden, in Olivenöl kurz andünsten.\nPassierte Tomaten dazugeben, salzen und 12 Minuten köcheln lassen.\nPenne bissfest garen, in die Soße geben und kurz durchschwenken. Mit Petersilie servieren.' },
+  { id:'b23', name:'Pasta mit Lachs & Spinat', kategorie:'Hauptgericht', zeit:25, portionen:2, icon:'🐟',
+    zutaten:[ z(250,'g','Tagliatelle'), z(250,'g','Lachsfilet'), z(200,'g','Blattspinat'), z(150,'ml','Sahne'), z(0.5,'Stück','Zitrone'), z(1,'Zehen','Knoblauch'), z(1,'EL','Olivenöl') ],
+    schritte:'Tagliatelle in Salzwasser garen, etwas Nudelwasser aufheben.\nLachs in Würfel schneiden und in Olivenöl rundum kurz anbraten, Knoblauch dazugeben.\nSahne angießen, Spinat dazugeben und zusammenfallen lassen. Mit Zitronensaft und Salz abschmecken.\nNudeln unterheben und sofort servieren.' },
+  { id:'b24', name:'Hähnchen-Curry mit Reis', kategorie:'Hauptgericht', zeit:35, portionen:2, icon:'🍛',
+    zutaten:[ z(300,'g','Hähnchenbrust'), z(160,'g','Basmatireis'), z(400,'ml','Kokosmilch'), z(2,'EL','Currypulver'), z(1,'Stück','Zwiebel'), z(1,'Stück','Paprika'), z(10,'g','Ingwer'), z(1,'EL','Pflanzenöl') ],
+    schritte:'Reis nach Packungsangabe garen.\nHähnchen in Stücke schneiden und in Öl anbraten, Zwiebel, Paprika und geriebenen Ingwer dazugeben.\nCurrypulver kurz mitrösten, Kokosmilch angießen und 12 Minuten köcheln lassen. Mit Salz abschmecken und auf dem Reis servieren.' },
+  { id:'b25', name:'Gemüse-Curry mit Kokosmilch', kategorie:'Hauptgericht', zeit:30, portionen:2, icon:'🍛',
+    zutaten:[ z(300,'g','Süßkartoffeln'), z(240,'g','Kichererbsen'), z(400,'ml','Kokosmilch'), z(2,'EL','Currypulver'), z(100,'g','Blattspinat'), z(1,'Stück','Zwiebel'), z(160,'g','Reis'), z(1,'EL','Pflanzenöl') ],
+    schritte:'Reis garen. Süßkartoffeln schälen und würfeln, Zwiebel hacken.\nZwiebel in Öl andünsten, Currypulver einrühren, Kokosmilch und Süßkartoffeln dazugeben und 12 Minuten köcheln lassen.\nKichererbsen und Spinat unterrühren, weitere 3 Minuten garen und mit dem Reis servieren.' },
+  { id:'b26', name:'Chili con Carne', kategorie:'Hauptgericht', zeit:40, portionen:4, icon:'🌶️',
+    zutaten:[ z(500,'g','Rinderhack'), z(240,'g','Kidneybohnen'), z(150,'g','Mais'), z(400,'g','Passierte Tomaten'), z(1,'Stück','Zwiebel'), z(2,'Zehen','Knoblauch'), z(1,'Stück','Paprika'), z(1,'Stück','Chili'), z(1,'TL','Kreuzkümmel'), z(1,'EL','Pflanzenöl') ],
+    schritte:'Zwiebel, Paprika, Chili und Knoblauch klein schneiden und in Öl andünsten.\nHackfleisch dazugeben und kräftig anbraten.\nPassierte Tomaten, abgetropfte Bohnen und Mais dazugeben, mit Kreuzkümmel und Salz würzen und 20 Minuten köcheln lassen.' },
+  { id:'b27', name:'Gefüllte Paprika mit Hackfleisch', kategorie:'Hauptgericht', zeit:50, portionen:2, icon:'🫑',
+    zutaten:[ z(4,'Stück','Paprika'), z(300,'g','Rinderhack'), z(100,'g','Reis'), z(300,'g','Passierte Tomaten'), z(1,'Stück','Zwiebel'), z(50,'g','Geriebener Käse'), z(1,'Prise','Salz') ],
+    schritte:'Reis halb gar kochen. Paprika einen Deckel abschneiden und entkernen.\nHack mit Reis, gehackter Zwiebel und Salz mischen und in die Paprika füllen.\nPaprika in eine Form setzen, passierte Tomaten angießen, mit Käse bestreuen und bei 190 °C etwa 30 Minuten backen.' },
+  { id:'b28', name:'Königsberger Klopse', kategorie:'Hauptgericht', zeit:45, portionen:4, icon:'🍽️',
+    zutaten:[ z(500,'g','Gemischtes Hackfleisch'), z(1,'Stück','Ei'), z(3,'EL','Paniermehl'), z(2,'EL','Kapern'), z(150,'ml','Sahne'), z(1,'Stück','Zitrone'), z(600,'g','Kartoffeln'), z(30,'g','Butter'), z(2,'EL','Mehl'), z(700,'ml','Gemüsebrühe') ],
+    schritte:'Hackfleisch mit Ei, Paniermehl und Salz verkneten und kleine Klopse formen.\nKlopse in der heißen Brühe etwa 15 Minuten ziehen lassen, herausnehmen und die Brühe aufheben.\nButter schmelzen, Mehl einrühren, mit Brühe und Sahne eine Soße kochen. Kapern und Zitronensaft dazugeben.\nKlopse in der Soße erwärmen und mit Salzkartoffeln servieren.' },
+  { id:'b29', name:'Rindergulasch mit Spätzle', kategorie:'Hauptgericht', zeit:90, portionen:4, icon:'🥘',
+    zutaten:[ z(600,'g','Rindfleisch'), z(3,'Stück','Zwiebeln'), z(2,'EL','Paprikapulver'), z(1,'EL','Tomatenmark'), z(150,'ml','Rotwein'), z(500,'ml','Gemüsebrühe'), z(400,'g','Spätzle'), z(2,'EL','Pflanzenöl') ],
+    schritte:'Rindfleisch in Würfel schneiden und in Öl portionsweise scharf anbraten.\nZwiebeln würfeln, dazugeben und glasig dünsten. Paprikapulver und Tomatenmark einrühren, mit Rotwein ablöschen.\nBrühe angießen und zugedeckt etwa 75 Minuten schmoren, bis das Fleisch weich ist. Mit Salz abschmecken.\nSpätzle nach Packungsangabe garen und dazu servieren.' },
+  { id:'b30', name:'Schnitzel mit Bratkartoffeln', kategorie:'Hauptgericht', zeit:40, portionen:2, icon:'🍽️',
+    zutaten:[ z(2,'Stück','Schweineschnitzel'), z(500,'g','Kartoffeln'), z(50,'g','Mehl'), z(2,'Stück','Eier'), z(80,'g','Paniermehl'), z(1,'Stück','Zitrone'), z(3,'EL','Pflanzenöl'), z(1,'Prise','Salz') ],
+    schritte:'Kartoffeln in Scheiben schneiden, vorkochen und in wenig Öl knusprig braten, salzen.\nSchnitzel flach klopfen, salzen und nacheinander in Mehl, verquirltem Ei und Paniermehl wenden.\nIn heißem Öl von jeder Seite etwa 3 Minuten goldbraun braten. Mit Zitrone und Bratkartoffeln servieren.' },
+  { id:'b31', name:'Frikadellen mit Kartoffelpüree', kategorie:'Hauptgericht', zeit:35, portionen:2, icon:'🍽️',
+    zutaten:[ z(400,'g','Gemischtes Hackfleisch'), z(600,'g','Kartoffeln'), z(1,'Stück','Zwiebel'), z(1,'Stück','Ei'), z(2,'EL','Paniermehl'), z(80,'ml','Milch'), z(20,'g','Butter'), z(1,'Prise','Muskat'), z(1,'EL','Pflanzenöl') ],
+    schritte:'Kartoffeln schälen, in Salzwasser weich kochen und mit Milch, Butter und Muskat zu Püree stampfen.\nHackfleisch mit gehackter Zwiebel, Ei, Paniermehl und Salz verkneten und Frikadellen formen.\nIn Öl von jeder Seite etwa 5 Minuten braten und mit dem Püree servieren.' },
+  { id:'b32', name:'Bratwurst mit Sauerkraut', kategorie:'Hauptgericht', zeit:30, portionen:2, icon:'🌭',
+    zutaten:[ z(4,'Stück','Bratwurst'), z(400,'g','Sauerkraut'), z(400,'g','Kartoffeln'), z(1,'Stück','Zwiebel'), z(2,'EL','Senf'), z(1,'EL','Pflanzenöl') ],
+    schritte:'Kartoffeln schälen und in Salzwasser garen.\nSauerkraut mit der gehackten Zwiebel in einem Topf etwa 15 Minuten erwärmen.\nBratwürste in wenig Öl rundum braun braten und mit Kartoffeln, Sauerkraut und Senf servieren.' },
+  { id:'b33', name:'Fischstäbchen mit Kartoffeln & Erbsen', kategorie:'Hauptgericht', zeit:30, portionen:2, icon:'🐟',
+    zutaten:[ z(300,'g','Seelachsfilet'), z(50,'g','Mehl'), z(1,'Stück','Ei'), z(80,'g','Paniermehl'), z(500,'g','Kartoffeln'), z(150,'g','Erbsen'), z(1,'Stück','Zitrone'), z(3,'EL','Mayonnaise'), z(2,'EL','Pflanzenöl') ],
+    schritte:'Kartoffeln schälen und in Salzwasser garen, Erbsen in den letzten 5 Minuten mitgaren.\nFisch in Stäbchen schneiden, salzen und in Mehl, Ei und Paniermehl panieren.\nIn Öl goldbraun braten und mit Kartoffeln, Erbsen, Zitrone und Mayonnaise servieren.' },
+  { id:'b34', name:'Thunfisch-Pasta mit Tomaten', kategorie:'Hauptgericht', zeit:20, portionen:2, icon:'🍝',
+    zutaten:[ z(250,'g','Penne'), z(1,'Dose','Thunfisch'), z(300,'g','Passierte Tomaten'), z(50,'g','Oliven'), z(1,'EL','Kapern'), z(1,'Stück','Zwiebel'), z(1,'EL','Olivenöl') ],
+    schritte:'Penne in Salzwasser bissfest garen.\nZwiebel würfeln und in Olivenöl andünsten, passierte Tomaten dazugeben und 8 Minuten köcheln lassen.\nThunfisch, Oliven und Kapern unterrühren, kurz erwärmen und mit den Nudeln mischen.' },
+  { id:'b35', name:'Pizza Margherita', kategorie:'Hauptgericht', zeit:75, portionen:2, icon:'🍕',
+    zutaten:[ z(300,'g','Mehl'), z(1,'Packung','Trockenhefe'), z(200,'g','Passierte Tomaten'), z(125,'g','Mozzarella'), z(1,'Bund','Basilikum'), z(2,'EL','Olivenöl'), z(1,'TL','Salz') ],
+    schritte:'Mehl, Hefe, Salz, 180 ml lauwarmes Wasser und Olivenöl zu einem Teig kneten und 45 Minuten gehen lassen.\nTeig dünn ausrollen, mit passierten Tomaten bestreichen und mit Mozzarellascheiben belegen.\nBei 250 °C etwa 10 Minuten knusprig backen und mit Basilikum servieren.' },
+  { id:'b36', name:'Flammkuchen mit Zwiebeln & Speck', kategorie:'Hauptgericht', zeit:30, portionen:2, icon:'🍕',
+    zutaten:[ z(250,'g','Mehl'), z(200,'g','Schmand'), z(2,'Stück','Zwiebeln'), z(100,'g','Speck'), z(2,'EL','Pflanzenöl'), z(1,'Prise','Salz') ],
+    schritte:'Mehl mit 125 ml Wasser, Öl und Salz zu einem Teig kneten und sehr dünn ausrollen.\nSchmand auf dem Teig verstreichen.\nZwiebeln in feine Ringe und Speck in Streifen schneiden, darauf verteilen.\nBei 250 °C etwa 10 Minuten backen, bis der Rand knusprig ist.' },
+  { id:'b37', name:'Hähnchen-Quesadillas', kategorie:'Hauptgericht', zeit:25, portionen:2, icon:'🌮',
+    zutaten:[ z(4,'Stück','Tortilla-Wraps'), z(250,'g','Hähnchenbrust'), z(100,'g','Geriebener Käse'), z(1,'Stück','Paprika'), z(1,'Stück','Zwiebel'), z(100,'g','Mais'), z(1,'EL','Pflanzenöl') ],
+    schritte:'Hähnchen in kleine Stücke schneiden und in Öl durchbraten, Paprika und Zwiebel kurz mitbraten.\nDie Mischung mit Mais auf den Wraps verteilen, Käse darüberstreuen und Wraps zusammenklappen.\nIn einer trockenen Pfanne von beiden Seiten knusprig rösten, bis der Käse schmilzt.' },
+  { id:'b38', name:'Hackfleisch-Wraps', kategorie:'Hauptgericht', zeit:25, portionen:2, icon:'🌯',
+    zutaten:[ z(4,'Stück','Tortilla-Wraps'), z(300,'g','Rinderhack'), z(100,'g','Eisbergsalat'), z(2,'Stück','Tomaten'), z(80,'g','Geriebener Käse'), z(100,'g','Schmand'), z(1,'TL','Paprikapulver') ],
+    schritte:'Hackfleisch in einer Pfanne krümelig anbraten und mit Paprikapulver und Salz würzen.\nWraps kurz erwärmen und mit Schmand bestreichen.\nHack, Salatstreifen, Tomatenwürfel und Käse darauf verteilen, einrollen und servieren.' },
+  { id:'b39', name:'Gebratene Nudeln mit Gemüse', kategorie:'Hauptgericht', zeit:25, portionen:2, icon:'🍜',
+    zutaten:[ z(200,'g','Mie-Nudeln'), z(1,'Stück','Paprika'), z(2,'Stück','Karotten'), z(3,'Stück','Frühlingszwiebeln'), z(4,'EL','Sojasoße'), z(2,'Stück','Eier'), z(2,'EL','Pflanzenöl'), z(10,'g','Ingwer') ],
+    schritte:'Nudeln nach Packungsangabe garen und abtropfen lassen.\nPaprika und Karotten in feine Streifen schneiden und in heißem Öl kräftig anbraten, geriebenen Ingwer dazugeben.\nNudeln und Sojasoße unterrühren, verquirlte Eier dazugeben und unter Rühren stocken lassen. Mit Frühlingszwiebelringen servieren.' },
+  { id:'b40', name:'Gebratener Reis mit Ei & Gemüse', kategorie:'Hauptgericht', zeit:20, portionen:2, icon:'🍚',
+    zutaten:[ z(200,'g','Reis'), z(2,'Stück','Eier'), z(100,'g','Erbsen'), z(1,'Stück','Karotte'), z(2,'Stück','Frühlingszwiebeln'), z(3,'EL','Sojasoße'), z(2,'EL','Pflanzenöl') ],
+    schritte:'Reis garen und am besten etwas auskühlen lassen.\nKarotte fein würfeln und in Öl anbraten, Erbsen und Reis dazugeben und kräftig weiterbraten.\nEier verquirlen, darüber gießen und unter Rühren stocken lassen. Mit Sojasoße und Frühlingszwiebeln abschmecken.' },
+  { id:'b41', name:'Reisnudelpfanne mit Erdnusssoße', kategorie:'Hauptgericht', zeit:25, portionen:2, icon:'🥜',
+    zutaten:[ z(200,'g','Reisnudeln'), z(200,'g','Hähnchenbrust'), z(2,'EL','Erdnussbutter'), z(2,'EL','Sojasoße'), z(1,'Stück','Limette'), z(1,'Stück','Paprika'), z(1,'Stück','Karotte'), z(30,'g','Erdnüsse'), z(1,'EL','Pflanzenöl') ],
+    schritte:'Reisnudeln mit heißem Wasser übergießen und nach Packungsangabe ziehen lassen.\nErdnussbutter mit Sojasoße, Limettensaft und etwas warmem Wasser zu einer Soße verrühren.\nHähnchen, Paprika und Karotte in Streifen in Öl anbraten, Nudeln und Soße unterheben. Mit gehackten Erdnüssen servieren.' },
+  { id:'b42', name:'Ramen mit Hähnchen & Ei', kategorie:'Hauptgericht', zeit:30, portionen:2, icon:'🍜',
+    zutaten:[ z(180,'g','Ramen-Nudeln'), z(200,'g','Hähnchenbrust'), z(2,'Stück','Eier'), z(2,'Stück','Frühlingszwiebeln'), z(10,'g','Ingwer'), z(3,'EL','Sojasoße'), z(800,'ml','Gemüsebrühe'), z(80,'g','Mais'), z(60,'g','Blattspinat') ],
+    schritte:'Eier etwa 7 Minuten wachsweich kochen, pellen und halbieren.\nHähnchen in der Brühe mit Ingwer und Sojasoße etwa 10 Minuten gar ziehen lassen, herausnehmen und in Scheiben schneiden.\nNudeln, Mais und Spinat in der Brühe garen. Alles in Schüsseln anrichten und mit Ei und Frühlingszwiebeln toppen.' },
+  { id:'b43', name:'Quinoa-Bowl mit Hummus', kategorie:'Hauptgericht', zeit:25, portionen:2, icon:'🥗',
+    zutaten:[ z(160,'g','Quinoa'), z(200,'g','Kichererbsen'), z(1,'Stück','Avocado'), z(2,'Stück','Tomaten'), z(0.5,'Stück','Gurke'), z(100,'g','Hummus'), z(1,'Stück','Zitrone'), z(1,'EL','Olivenöl') ],
+    schritte:'Quinoa nach Packungsangabe in Salzwasser garen.\nKichererbsen abspülen und in Olivenöl mit etwas Salz kurz anrösten.\nTomaten und Gurke würfeln. Alles in Schüsseln anrichten, Avocado darauf geben und mit Hummus und Zitronensaft servieren.' },
+  { id:'b44', name:'Falafel-Wraps mit Joghurtsoße', kategorie:'Hauptgericht', zeit:40, portionen:2, icon:'🧆',
+    zutaten:[ z(240,'g','Kichererbsen'), z(4,'Stück','Tortilla-Wraps'), z(150,'g','Naturjoghurt'), z(2,'Stück','Tomaten'), z(80,'g','Eisbergsalat'), z(1,'Stück','Zwiebel'), z(1,'TL','Kreuzkümmel'), z(2,'EL','Mehl'), z(2,'EL','Pflanzenöl') ],
+    schritte:'Kichererbsen mit Zwiebel, Mehl, Kreuzkümmel und Salz grob pürieren und kleine Bällchen formen.\nFalafel in Öl rundum goldbraun braten.\nWraps mit Joghurt bestreichen, mit Salat, Tomaten und Falafel füllen und einrollen.' },
+  { id:'b45', name:'Kichererbsen-Curry mit Reis', kategorie:'Hauptgericht', zeit:30, portionen:2, icon:'🍛',
+    zutaten:[ z(480,'g','Kichererbsen'), z(400,'g','Passierte Tomaten'), z(200,'ml','Kokosmilch'), z(2,'EL','Currypulver'), z(1,'Stück','Zwiebel'), z(160,'g','Reis'), z(80,'g','Blattspinat'), z(1,'EL','Pflanzenöl') ],
+    schritte:'Reis garen. Zwiebel hacken und in Öl andünsten, Currypulver kurz mitrösten.\nPassierte Tomaten und Kokosmilch dazugeben, Kichererbsen unterrühren und 12 Minuten köcheln lassen.\nSpinat unterheben, mit Salz abschmecken und auf dem Reis servieren.' },
+  { id:'b46', name:'Rotes Linsen-Dal mit Reis', kategorie:'Hauptgericht', zeit:30, portionen:2, icon:'🍲',
+    zutaten:[ z(200,'g','Rote Linsen'), z(300,'ml','Kokosmilch'), z(1,'Stück','Zwiebel'), z(2,'Zehen','Knoblauch'), z(10,'g','Ingwer'), z(1,'EL','Currypulver'), z(160,'g','Reis'), z(1,'Stück','Limette') ],
+    schritte:'Reis garen. Zwiebel, Knoblauch und Ingwer fein hacken und in etwas Öl andünsten.\nLinsen, Currypulver, Kokosmilch und 300 ml Wasser dazugeben und etwa 15 Minuten köcheln lassen, bis die Linsen weich sind.\nMit Salz und Limettensaft abschmecken und auf dem Reis servieren.' },
+  { id:'b47', name:'Kartoffelgratin', kategorie:'Hauptgericht', zeit:60, portionen:4, icon:'🥔',
+    zutaten:[ z(800,'g','Kartoffeln'), z(250,'ml','Sahne'), z(150,'ml','Milch'), z(80,'g','Geriebener Käse'), z(1,'Zehen','Knoblauch'), z(1,'Prise','Muskat'), z(10,'g','Butter') ],
+    schritte:'Kartoffeln schälen und in dünne Scheiben schneiden.\nScheiben in eine gefettete Auflaufform schichten, jede Lage leicht salzen.\nSahne und Milch mit Knoblauch und Muskat verrühren, darübergießen und mit Käse bestreuen.\nBei 190 °C etwa 45 Minuten backen, bis die Kartoffeln weich sind.' },
+  { id:'b48', name:'Ofengemüse mit Feta', kategorie:'Hauptgericht', zeit:40, portionen:2, icon:'🥘',
+    zutaten:[ z(400,'g','Kartoffeln'), z(1,'Stück','Zucchini'), z(2,'Stück','Paprika'), z(1,'Stück','Rote Zwiebel'), z(150,'g','Feta'), z(3,'EL','Olivenöl'), z(1,'TL','Oregano'), z(1,'Prise','Salz') ],
+    schritte:'Backofen auf 200 °C vorheizen. Gemüse und Kartoffeln in Stücke schneiden.\nMit Olivenöl, Oregano und Salz mischen und auf einem Blech etwa 25 Minuten backen.\nFeta darüber bröckeln und weitere 8 Minuten backen, bis er leicht bräunt.' },
+  { id:'b49', name:'Gnocchi-Pfanne mit Tomaten & Mozzarella', kategorie:'Hauptgericht', zeit:20, portionen:2, icon:'🍝',
+    zutaten:[ z(500,'g','Gnocchi'), z(3,'Stück','Tomaten'), z(125,'g','Mozzarella'), z(1,'Bund','Basilikum'), z(1,'EL','Olivenöl'), z(1,'Zehen','Knoblauch') ],
+    schritte:'Gnocchi in einer Pfanne mit Olivenöl goldbraun anbraten.\nTomaten würfeln und mit dem Knoblauch dazugeben, kurz schmoren lassen.\nMozzarella in Stücken darauf verteilen, Deckel auflegen und schmelzen lassen. Mit Basilikum servieren.' },
+  { id:'b50', name:'Spinat-Lasagne', kategorie:'Hauptgericht', zeit:55, portionen:4, icon:'🍝',
+    zutaten:[ z(200,'g','Lasagneplatten'), z(500,'g','Blattspinat'), z(250,'g','Ricotta'), z(400,'g','Passierte Tomaten'), z(80,'g','Geriebener Käse'), z(1,'Stück','Zwiebel'), z(2,'Zehen','Knoblauch') ],
+    schritte:'Zwiebel und Knoblauch andünsten, Spinat dazugeben und zusammenfallen lassen. Ricotta unterrühren und salzen.\nSpinatmasse, Lasagneplatten und passierte Tomaten abwechselnd in eine Auflaufform schichten.\nMit Käse bestreuen und bei 200 °C etwa 30 Minuten backen.' },
+  { id:'b51', name:'Mac and Cheese', kategorie:'Hauptgericht', zeit:25, portionen:2, icon:'🧀',
+    zutaten:[ z(250,'g','Makkaroni'), z(300,'ml','Milch'), z(150,'g','Cheddar'), z(30,'g','Butter'), z(2,'EL','Mehl'), z(1,'Prise','Muskat') ],
+    schritte:'Makkaroni in Salzwasser bissfest garen.\nButter schmelzen, Mehl einrühren und nach und nach die Milch dazugeben, bis eine cremige Soße entsteht.\nGeraspelten Cheddar unterrühren und schmelzen lassen, mit Salz und Muskat würzen. Nudeln unterheben und sofort servieren.' },
+  { id:'b52', name:'Champignon-Risotto', kategorie:'Hauptgericht', zeit:40, portionen:2, icon:'🍄',
+    zutaten:[ z(200,'g','Risottoreis'), z(250,'g','Champignons'), z(1,'Stück','Zwiebel'), z(700,'ml','Gemüsebrühe'), z(40,'g','Parmesan'), z(20,'g','Butter'), z(100,'ml','Weißwein'), z(1,'EL','Olivenöl') ],
+    schritte:'Champignons in Scheiben schneiden und in Olivenöl anbraten, herausnehmen.\nZwiebel würfeln, andünsten, Reis dazugeben und glasig rösten. Mit Weißwein ablöschen.\nBrühe nach und nach dazugeben und unter Rühren etwa 20 Minuten garen. Champignons, Butter und Parmesan unterrühren.' },
+  { id:'b53', name:'Spanische Reispfanne mit Hähnchen', kategorie:'Hauptgericht', zeit:45, portionen:4, icon:'🥘',
+    zutaten:[ z(300,'g','Reis'), z(300,'g','Hähnchenbrust'), z(2,'Stück','Paprika'), z(150,'g','Erbsen'), z(2,'Stück','Tomaten'), z(700,'ml','Gemüsebrühe'), z(2,'TL','Paprikapulver'), z(2,'Zehen','Knoblauch'), z(1,'Stück','Zitrone'), z(2,'EL','Olivenöl') ],
+    schritte:'Hähnchen in Stücke schneiden und in Olivenöl anbraten, herausnehmen.\nPaprika und Knoblauch andünsten, Reis und Paprikapulver einrühren, Brühe und gewürfelte Tomaten dazugeben.\nHähnchen wieder dazugeben und alles etwa 20 Minuten zugedeckt garen. Erbsen in den letzten 5 Minuten unterrühren und mit Zitrone servieren.' },
+  { id:'b54', name:'Geschnetzeltes mit Spätzle', kategorie:'Hauptgericht', zeit:35, portionen:2, icon:'🍽️',
+    zutaten:[ z(300,'g','Schweinefilet'), z(300,'g','Spätzle'), z(200,'g','Champignons'), z(200,'ml','Sahne'), z(1,'Stück','Zwiebel'), z(1,'EL','Pflanzenöl'), z(1,'Prise','Salz') ],
+    schritte:'Schweinefilet in Streifen schneiden und in heißem Öl scharf anbraten, herausnehmen.\nChampignons und Zwiebel in der Pfanne anbraten, Sahne angießen und kurz einköcheln lassen.\nFleisch wieder dazugeben, salzen und mit frisch gekochten Spätzle servieren.' },
+  { id:'b55', name:'Linsen mit Spätzle', kategorie:'Hauptgericht', zeit:40, portionen:4, icon:'🍽️',
+    zutaten:[ z(250,'g','Braune Linsen'), z(400,'g','Spätzle'), z(2,'Stück','Karotten'), z(1,'Stück','Sellerie'), z(1,'Stück','Zwiebel'), z(80,'g','Speck'), z(2,'EL','Essig'), z(1,'EL','Pflanzenöl') ],
+    schritte:'Linsen in Wasser ohne Salz etwa 25 Minuten weich garen.\nSpeck, Zwiebel, Karotten und Sellerie würfeln und in Öl andünsten.\nLinsen mit etwas Kochwasser dazugeben, mit Essig und Salz abschmecken. Spätzle garen und dazu servieren.' },
+  { id:'b56', name:'Maultaschen mit Zwiebelbutter', kategorie:'Hauptgericht', zeit:20, portionen:2, icon:'🥟',
+    zutaten:[ z(400,'g','Maultaschen'), z(2,'Stück','Zwiebeln'), z(30,'g','Butter'), z(200,'ml','Gemüsebrühe') ],
+    schritte:'Maultaschen in der heißen Brühe nach Packungsangabe gar ziehen lassen.\nZwiebeln in Ringe schneiden und in Butter langsam goldbraun rösten.\nMaultaschen abtropfen lassen, auf Teller geben und die Zwiebelbutter darüber verteilen.' },
+  { id:'b57', name:'Shakshuka', kategorie:'Hauptgericht', zeit:30, portionen:2, icon:'🍳',
+    zutaten:[ z(400,'g','Gehackte Tomaten'), z(1,'Stück','Paprika'), z(1,'Stück','Zwiebel'), z(4,'Stück','Eier'), z(1,'TL','Kreuzkümmel'), z(80,'g','Feta'), z(0.5,'Bund','Petersilie'), z(1,'EL','Olivenöl') ],
+    schritte:'Zwiebel und Paprika in Streifen in Olivenöl andünsten.\nGehackte Tomaten und Kreuzkümmel dazugeben, salzen und 10 Minuten köcheln lassen.\nMulden in die Soße drücken, je ein Ei hineingleiten lassen und zugedeckt etwa 7 Minuten stocken lassen. Mit Feta und Petersilie servieren.' },
+  { id:'b58', name:'Kartoffelsuppe mit Würstchen', kategorie:'Suppe', zeit:35, portionen:4, icon:'🍲',
+    zutaten:[ z(700,'g','Kartoffeln'), z(4,'Stück','Wiener Würstchen'), z(2,'Stück','Karotten'), z(1,'Stück','Lauch'), z(1000,'ml','Gemüsebrühe'), z(1,'Bund','Petersilie') ],
+    schritte:'Kartoffeln und Karotten würfeln, Lauch in Ringe schneiden.\nGemüse in der Brühe etwa 20 Minuten weich kochen, einen Teil grob zerstampfen, damit die Suppe sämig wird.\nWürstchen in Scheiben dazugeben, kurz erwärmen und mit Petersilie servieren.' },
+  { id:'b59', name:'Tomatensuppe mit Reis', kategorie:'Suppe', zeit:25, portionen:2, icon:'🍅',
+    zutaten:[ z(800,'g','Gehackte Tomaten'), z(1,'Stück','Zwiebel'), z(2,'Zehen','Knoblauch'), z(100,'ml','Sahne'), z(60,'g','Reis'), z(1,'Bund','Basilikum'), z(1,'EL','Olivenöl') ],
+    schritte:'Zwiebel und Knoblauch in Olivenöl andünsten.\nTomaten und 200 ml Wasser dazugeben, Reis einrühren und etwa 15 Minuten köcheln lassen, bis der Reis gar ist.\nSuppe fein pürieren, Sahne unterrühren und mit Basilikum servieren.' },
+  { id:'b60', name:'Kürbiscremesuppe', kategorie:'Suppe', zeit:35, portionen:4, icon:'🎃',
+    zutaten:[ z(800,'g','Kürbis'), z(1,'Stück','Zwiebel'), z(15,'g','Ingwer'), z(200,'ml','Kokosmilch'), z(600,'ml','Gemüsebrühe'), z(2,'EL','Kürbiskerne'), z(1,'EL','Pflanzenöl') ],
+    schritte:'Kürbis entkernen und in Stücke schneiden, Zwiebel und Ingwer hacken.\nAlles in Öl andünsten, Brühe angießen und etwa 20 Minuten weich kochen.\nFein pürieren, Kokosmilch unterrühren und mit gerösteten Kürbiskernen servieren.' },
+  { id:'b61', name:'Hühnersuppe mit Nudeln', kategorie:'Suppe', zeit:50, portionen:4, icon:'🍲',
+    zutaten:[ z(300,'g','Hähnchenbrust'), z(100,'g','Suppennudeln'), z(3,'Stück','Karotten'), z(1,'Stück','Sellerie'), z(1,'Stück','Lauch'), z(1200,'ml','Gemüsebrühe'), z(1,'Bund','Petersilie') ],
+    schritte:'Hähnchen in der Brühe etwa 20 Minuten garen, herausnehmen und in Stücke zupfen.\nKarotten, Sellerie und Lauch klein schneiden und in der Brühe etwa 12 Minuten garen.\nSuppennudeln und Hähnchen dazugeben, noch 5 Minuten ziehen lassen und mit Petersilie servieren.' },
+  { id:'b62', name:'Erbseneintopf mit Speck', kategorie:'Suppe', zeit:45, portionen:4, icon:'🍲',
+    zutaten:[ z(300,'g','Erbsen'), z(300,'g','Kartoffeln'), z(80,'g','Speck'), z(1,'Stück','Zwiebel'), z(900,'ml','Gemüsebrühe'), z(1,'Prise','Salz') ],
+    schritte:'Speck und Zwiebel würfeln und in einem Topf anbraten.\nKartoffelwürfel, Erbsen und Brühe dazugeben und etwa 30 Minuten köcheln lassen.\nEinen Teil der Suppe zerstampfen, mit Salz abschmecken und servieren.' },
+  { id:'b63', name:'Zwiebelsuppe mit Käsebrot', kategorie:'Suppe', zeit:40, portionen:2, icon:'🧅',
+    zutaten:[ z(500,'g','Zwiebeln'), z(700,'ml','Gemüsebrühe'), z(100,'ml','Weißwein'), z(2,'Scheiben','Weißbrot'), z(60,'g','Geriebener Käse'), z(20,'g','Butter') ],
+    schritte:'Zwiebeln in Ringe schneiden und in Butter langsam etwa 15 Minuten dunkel rösten.\nMit Weißwein ablöschen, Brühe angießen und 10 Minuten köcheln lassen.\nSuppe in ofenfeste Schüsseln füllen, Brot darauflegen, mit Käse bestreuen und kurz überbacken.' },
+  { id:'b64', name:'Brokkolicremesuppe', kategorie:'Suppe', zeit:25, portionen:2, icon:'🥦',
+    zutaten:[ z(400,'g','Brokkoli'), z(150,'g','Kartoffeln'), z(1,'Stück','Zwiebel'), z(100,'ml','Sahne'), z(500,'ml','Gemüsebrühe'), z(1,'Prise','Muskat') ],
+    schritte:'Zwiebel würfeln und andünsten, Kartoffelwürfel und Brühe dazugeben und 10 Minuten kochen.\nBrokkoliröschen dazugeben und weitere 6 Minuten garen.\nAlles pürieren, Sahne unterrühren und mit Muskat und Salz abschmecken.' },
+  { id:'b65', name:'Caesar Salad mit Hähnchen', kategorie:'Salat', zeit:25, portionen:2, icon:'🥗',
+    zutaten:[ z(250,'g','Hähnchenbrust'), z(1,'Stück','Römersalat'), z(30,'g','Parmesan'), z(2,'Scheiben','Weißbrot'), z(100,'g','Naturjoghurt'), z(0.5,'Stück','Zitrone'), z(1,'Zehen','Knoblauch'), z(2,'EL','Olivenöl') ],
+    schritte:'Hähnchen in Streifen schneiden, in Olivenöl durchbraten und würzen.\nBrot würfeln und in der Pfanne knusprig rösten.\nJoghurt mit Zitronensaft, geriebenem Knoblauch und Salz zu einem Dressing verrühren.\nSalatblätter mit Dressing mischen, Hähnchen, Brotwürfel und Parmesanspäne darauf anrichten.' },
+  { id:'b66', name:'Nudelsalat mit Pesto', kategorie:'Salat', zeit:20, portionen:4, icon:'🥗',
+    zutaten:[ z(300,'g','Fusilli'), z(100,'g','Pesto'), z(200,'g','Kirschtomaten'), z(125,'g','Mozzarella'), z(60,'g','Rucola'), z(1,'EL','Olivenöl') ],
+    schritte:'Fusilli in Salzwasser garen, abgießen und etwas abkühlen lassen.\nNudeln mit Pesto und Olivenöl mischen.\nHalbierte Kirschtomaten, Mozzarellastücke und Rucola unterheben und kurz ziehen lassen.' },
+  { id:'b67', name:'Schwäbischer Kartoffelsalat', kategorie:'Salat', zeit:35, portionen:4, icon:'🥗',
+    zutaten:[ z(800,'g','Kartoffeln'), z(150,'ml','Gemüsebrühe'), z(1,'Stück','Zwiebel'), z(3,'EL','Essig'), z(1,'EL','Senf'), z(4,'EL','Pflanzenöl') ],
+    schritte:'Kartoffeln in der Schale garen, noch warm pellen und in Scheiben schneiden.\nBrühe mit gehackter Zwiebel, Essig, Senf, Öl und Salz verrühren und warm über die Kartoffeln gießen.\nMindestens 30 Minuten ziehen lassen und lauwarm servieren.' },
+  { id:'b68', name:'Couscous-Salat mit Feta', kategorie:'Salat', zeit:20, portionen:2, icon:'🥗',
+    zutaten:[ z(180,'g','Couscous'), z(120,'g','Feta'), z(1,'Stück','Gurke'), z(2,'Stück','Tomaten'), z(1,'Stück','Paprika'), z(1,'Bund','Petersilie'), z(1,'Stück','Zitrone'), z(3,'EL','Olivenöl') ],
+    schritte:'Couscous mit heißem Wasser übergießen und 5 Minuten quellen lassen, dann mit einer Gabel auflockern.\nGurke, Tomaten und Paprika klein würfeln, Petersilie hacken.\nAlles mit Couscous, Zitronensaft und Olivenöl mischen und den Feta darüber bröckeln.' },
+  { id:'b69', name:'Thunfischsalat mit Bohnen', kategorie:'Salat', zeit:15, portionen:2, icon:'🥗',
+    zutaten:[ z(1,'Dose','Thunfisch'), z(240,'g','Weiße Bohnen'), z(1,'Stück','Rote Zwiebel'), z(2,'Stück','Tomaten'), z(0.5,'Bund','Petersilie'), z(0.5,'Stück','Zitrone'), z(2,'EL','Olivenöl') ],
+    schritte:'Bohnen abspülen und abtropfen lassen, Thunfisch abtropfen und zerpflücken.\nRote Zwiebel in feine Ringe und Tomaten in Stücke schneiden.\nAlles in einer Schüssel mit Zitronensaft, Olivenöl, Salz und Petersilie mischen.' },
+  { id:'b70', name:'Rote-Bete-Salat mit Feta & Walnüssen', kategorie:'Salat', zeit:15, portionen:2, icon:'🥗',
+    zutaten:[ z(300,'g','Rote Bete'), z(100,'g','Feta'), z(30,'g','Walnüsse'), z(50,'g','Rucola'), z(1,'EL','Honig'), z(1,'EL','Balsamico-Essig'), z(2,'EL','Olivenöl') ],
+    schritte:'Rote Bete in Scheiben oder Würfel schneiden und auf dem Rucola anrichten.\nFeta darüber bröckeln und Walnüsse darüberstreuen.\nHonig, Balsamico-Essig, Olivenöl und Salz zu einem Dressing verrühren und darüberträufeln.' },
+  { id:'b71', name:'Bruschetta mit Tomaten', kategorie:'Snack', zeit:15, portionen:2, icon:'🍅',
+    zutaten:[ z(1,'Stück','Ciabatta'), z(3,'Stück','Tomaten'), z(1,'Zehen','Knoblauch'), z(1,'Bund','Basilikum'), z(2,'EL','Olivenöl'), z(1,'Prise','Salz') ],
+    schritte:'Tomaten klein würfeln, mit gehacktem Basilikum, Olivenöl und Salz mischen und kurz ziehen lassen.\nCiabattascheiben rösten und mit der Knoblauchzehe einreiben.\nTomatenmischung auf den Broten verteilen und sofort servieren.' },
+  { id:'b72', name:'Hummus mit Gemüsesticks', kategorie:'Snack', zeit:15, portionen:2, icon:'🥕',
+    zutaten:[ z(240,'g','Kichererbsen'), z(2,'EL','Tahini'), z(1,'Stück','Zitrone'), z(1,'Zehen','Knoblauch'), z(2,'Stück','Karotten'), z(1,'Stück','Gurke'), z(1,'Stück','Paprika'), z(1,'EL','Olivenöl') ],
+    schritte:'Kichererbsen mit Tahini, Zitronensaft, Knoblauch, Salz und etwas kaltem Wasser cremig pürieren.\nKarotten, Gurke und Paprika in Stifte schneiden.\nHummus in eine Schale geben, mit Olivenöl beträufeln und mit den Gemüsesticks servieren.' },
+  { id:'b73', name:'Herzhafte Käse-Muffins', kategorie:'Snack', zeit:35, portionen:4, icon:'🧁',
+    zutaten:[ z(250,'g','Mehl'), z(2,'TL','Backpulver'), z(2,'Stück','Eier'), z(150,'ml','Milch'), z(100,'g','Geriebener Käse'), z(1,'Stück','Lauch'), z(60,'ml','Pflanzenöl') ],
+    schritte:'Lauch in feine Ringe schneiden und kurz andünsten.\nMehl, Backpulver, Eier, Milch und Öl zu einem Teig verrühren, Käse und Lauch unterheben.\nTeig in Muffinförmchen füllen und bei 180 °C etwa 20 Minuten backen.' },
+  { id:'b74', name:'Energiebällchen mit Datteln', kategorie:'Snack', zeit:15, portionen:4, icon:'🍬',
+    zutaten:[ z(150,'g','Datteln'), z(100,'g','Haferflocken'), z(2,'EL','Erdnussbutter'), z(1,'EL','Kakao'), z(30,'g','Kokosraspel') ],
+    schritte:'Datteln entsteinen und mit Haferflocken, Erdnussbutter und Kakao im Mixer zu einer klebrigen Masse verarbeiten.\nAus der Masse kleine Bällchen formen.\nBällchen in Kokosraspeln wälzen und kalt stellen.' },
+  { id:'b75', name:'Kartoffelecken mit Kräuterdip', kategorie:'Snack', zeit:40, portionen:2, icon:'🍟',
+    zutaten:[ z(600,'g','Kartoffeln'), z(1,'TL','Paprikapulver'), z(2,'EL','Pflanzenöl'), z(150,'g','Schmand'), z(1,'EL','Schnittlauch'), z(1,'Zehen','Knoblauch'), z(1,'Prise','Salz') ],
+    schritte:'Kartoffeln in Spalten schneiden, mit Öl, Paprikapulver und Salz mischen.\nAuf einem Blech bei 200 °C etwa 30 Minuten knusprig backen.\nSchmand mit Schnittlauch, geriebenem Knoblauch und Salz verrühren und als Dip dazu servieren.' },
+  { id:'b76', name:'Schokoladen-Brownies', kategorie:'Dessert', zeit:40, portionen:4, icon:'🍫',
+    zutaten:[ z(200,'g','Zartbitterschokolade'), z(120,'g','Butter'), z(150,'g','Zucker'), z(3,'Stück','Eier'), z(90,'g','Mehl'), z(2,'EL','Kakao'), z(50,'g','Walnüsse') ],
+    schritte:'Schokolade mit Butter über einem Wasserbad schmelzen und etwas abkühlen lassen.\nEier und Zucker schaumig schlagen, Schokoladenmasse unterrühren, dann Mehl, Kakao und gehackte Walnüsse unterheben.\nIn eine gefettete Form geben und bei 180 °C etwa 22 Minuten backen – innen dürfen die Brownies noch saftig sein.' },
+  { id:'b77', name:'Einfacher Apfelkuchen', kategorie:'Dessert', zeit:60, portionen:4, icon:'🥧',
+    zutaten:[ z(4,'Stück','Äpfel'), z(250,'g','Mehl'), z(150,'g','Zucker'), z(125,'g','Butter'), z(2,'Stück','Eier'), z(2,'TL','Backpulver'), z(1,'TL','Zimt'), z(50,'ml','Milch') ],
+    schritte:'Butter, Zucker und Eier schaumig rühren. Mehl mit Backpulver mischen und mit der Milch unterrühren.\nÄpfel schälen, in Spalten schneiden und auf dem Teig in einer gefetteten Springform verteilen, mit Zimt bestreuen.\nBei 180 °C etwa 40 Minuten goldbraun backen.' },
+  { id:'b78', name:'Tiramisu (einfach)', kategorie:'Dessert', zeit:30, portionen:4, icon:'🍰',
+    zutaten:[ z(250,'g','Mascarpone'), z(200,'ml','Sahne'), z(200,'g','Löffelbiskuits'), z(200,'ml','Kaffee'), z(60,'g','Zucker'), z(1,'EL','Kakao') ],
+    schritte:'Sahne steif schlagen. Mascarpone mit Zucker glatt rühren und die Sahne unterheben.\nLöffelbiskuits kurz in kalten Kaffee tauchen und eine Form damit auslegen.\nDie Hälfte der Creme darauf verteilen, eine zweite Schicht Biskuits und Creme folgen lassen. Mit Kakao bestäuben und mindestens 2 Stunden kalt stellen.' },
+  { id:'b79', name:'Panna Cotta mit Beeren', kategorie:'Dessert', zeit:20, portionen:4, icon:'🍮',
+    zutaten:[ z(400,'ml','Sahne'), z(50,'g','Zucker'), z(1,'Packung','Gelatine'), z(1,'Packung','Vanillezucker'), z(200,'g','Beeren') ],
+    schritte:'Sahne mit Zucker und Vanillezucker aufkochen und vom Herd nehmen.\nGelatine nach Packungsangabe einweichen, ausdrücken und in der heißen Sahne auflösen.\nIn Gläser füllen und mindestens 3 Stunden kalt stellen. Mit Beeren servieren.' },
+  { id:'b80', name:'Milchreis mit Kirschen', kategorie:'Dessert', zeit:35, portionen:2, icon:'🍒',
+    zutaten:[ z(125,'g','Milchreis'), z(600,'ml','Milch'), z(2,'EL','Zucker'), z(200,'g','Kirschen'), z(1,'TL','Zimt') ],
+    schritte:'Milch aufkochen, Milchreis und Zucker einrühren.\nBei kleiner Hitze etwa 25 Minuten quellen lassen und immer wieder umrühren.\nMit warmen Kirschen und Zimt servieren.' },
+  { id:'b81', name:'Zitronen-Muffins', kategorie:'Dessert', zeit:35, portionen:4, icon:'🧁',
+    zutaten:[ z(250,'g','Mehl'), z(120,'g','Zucker'), z(100,'g','Butter'), z(2,'Stück','Eier'), z(2,'Stück','Zitronen'), z(2,'TL','Backpulver'), z(80,'ml','Milch'), z(50,'g','Puderzucker') ],
+    schritte:'Butter, Zucker und Eier cremig rühren. Zitronenschale abreiben und Saft auspressen, beides mit der Milch unterrühren.\nMehl und Backpulver unterheben, Teig in Muffinförmchen füllen und bei 180 °C etwa 20 Minuten backen.\nPuderzucker mit etwas Zitronensaft zu einem Guss verrühren und über die Muffins geben.' },
+  { id:'b82', name:'Grießbrei mit Kirschen', kategorie:'Dessert', zeit:15, portionen:2, icon:'🍒',
+    zutaten:[ z(60,'g','Grieß'), z(500,'ml','Milch'), z(2,'EL','Zucker'), z(200,'g','Kirschen'), z(1,'TL','Zimt') ],
+    schritte:'Milch aufkochen, Grieß unter Rühren einrieseln lassen.\nEtwa 5 Minuten bei kleiner Hitze quellen lassen und den Zucker unterrühren.\nMit warmen Kirschen und Zimt servieren.' }
 ];
 const KATEGORIE_ICONS = { 'Frühstück':'🍳', 'Hauptgericht':'🍽️', 'Suppe':'🍲', 'Salat':'🥗', 'Snack':'🥪', 'Dessert':'🍰' };
 
@@ -82,10 +304,25 @@ function laden(){
       if (d && Array.isArray(d.rezepte)) return normalisieren(d);
     }
   } catch(e){ /* defekte Daten ignorieren */ }
-  return normalisieren({ rezepte: JSON.parse(JSON.stringify(BEISPIEL_REZEPTE)), plan:{}, manuell:[], erledigt:{} });
+  return normalisieren({ rezepte: JSON.parse(JSON.stringify(BEISPIEL_REZEPTE)), plan:{}, manuell:[], erledigt:{}, seedVersion: SEED_VERSION, entferntePresets: [] });
 }
 function normalisieren(d){
   d.plan = d.plan || {}; d.manuell = d.manuell || []; d.erledigt = d.erledigt || {};
+  if (d.seedVersion !== SEED_VERSION){
+    const vorhanden = new Set(d.rezepte.map(r => r.id));
+    if (!Array.isArray(d.entferntePresets)){
+      /* Altbestand (Seed v1): Alt-Presets, die fehlen, hatte der Nutzer gelöscht –
+         sie werden als entfernt vermerkt und nicht wieder nachgefüllt. */
+      d.entferntePresets = ALT_PRESET_IDS.filter(id => !vorhanden.has(id));
+    }
+    BEISPIEL_REZEPTE.forEach(p => {
+      if (!vorhanden.has(p.id) && !d.entferntePresets.includes(p.id)){
+        d.rezepte.push(JSON.parse(JSON.stringify(p)));
+      }
+    });
+    d.seedVersion = SEED_VERSION;
+  }
+  if (!Array.isArray(d.entferntePresets)) d.entferntePresets = [];
   return d;
 }
 function speichern(){ localStorage.setItem(SPEICHER_KEY, JSON.stringify(daten)); }
@@ -290,6 +527,10 @@ document.getElementById('detail-loeschen').addEventListener('click', () => {
   const r = rezept(detailId); if (!r) return;
   if (!confirm('Rezept „' + r.name + '“ wirklich löschen? Es wird auch aus dem Wochenplan entfernt.')) return;
   daten.rezepte = daten.rezepte.filter(x => x.id !== detailId);
+  /* Gelöschte mitgelieferte Rezepte merken, damit sie beim Seed-Abgleich nicht zurückkommen */
+  if (BEISPIEL_REZEPTE.some(p => p.id === detailId) && !daten.entferntePresets.includes(detailId)){
+    daten.entferntePresets.push(detailId);
+  }
   Object.keys(daten.plan).forEach(k => { if (daten.plan[k].rezeptId === detailId) delete daten.plan[k]; });
   speichern(); detailRahmen.hidden = true; zeigeRezepte(); zeigeFilter(); zeigePlaner(); zeigeBadge();
 });
