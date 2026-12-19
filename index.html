@@ -52,6 +52,17 @@
       <p class="auto-info" id="auto-plan-info" aria-live="polite"></p>
       <div class="budget-uebersicht" id="budget-uebersicht" aria-live="polite"></div>
     </div>
+    <div class="auto-planer-box" id="vorlagen-box">
+      <h3>📋 Wochen-Vorlagen &amp; Teilen</h3>
+      <p>Speichere die angezeigte Woche als Vorlage und übernimm sie später auf eine andere Woche – oder gib deinen Plan als Text weiter. Teilen heißt hier: ein Schnappschuss zum Weitergeben, <strong>kein Live-Abgleich</strong>.</p>
+      <div class="vorlage-zeile">
+        <input type="text" id="vorlage-name" placeholder="Name der Vorlage, z. B. Arbeitswoche" maxlength="40" aria-label="Name der Vorlage">
+        <button type="button" class="knopf sekundaer" id="vorlage-speichern">Als Vorlage speichern</button>
+      </div>
+      <div id="vorlagen-liste"></div>
+      <button type="button" class="knopf sekundaer gross-knopf" id="plan-teilen">📤 Wochenplan teilen</button>
+      <p class="auto-info" id="vorlagen-info" aria-live="polite"></p>
+    </div>
     <div id="plan-raster"></div>
   </section>
 
@@ -61,7 +72,8 @@
       <input type="search" id="rezept-suche" placeholder="Rezept oder Zutat suchen …" aria-label="Rezepte suchen">
     </div>
     <div class="filter-zeile" id="rezept-filter"></div>
-    <button type="button" class="knopf sekundaer import-knopf" id="import-oeffnen">📥 Rezept aus Text importieren</button>
+    <div class="filter-zeile" id="rezept-sonderfilter"></div>
+    <button type="button" class="knopf sekundaer import-knopf" id="import-oeffnen">📥 Rezept importieren (Text oder Link)</button>
     <div id="rezept-liste"></div>
     <p class="leer-text" id="rezept-leer" hidden>Keine Rezepte gefunden. Lege mit dem Plus-Knopf dein erstes Rezept an.</p>
   </section>
@@ -71,12 +83,20 @@
     <p class="intro">Alles aus deinem Wochenplan – sortiert nach Supermarkt: oben steht, was du wo im Angebot kaufst, darunter alles ohne Angebot nach Gängen. Was schon in deinem Lager ist, wird automatisch abgezogen; gekauft werden ganze Packungen der Fehlmenge. Hake ab, was schon im Wagen liegt.</p>
     <p class="lager-status" id="lager-liste-status" aria-live="polite"></p>
     <div id="angebote-info"></div>
+    <div id="korb-vergleich"></div>
     <div id="einkaufs-inhalt"></div>
+    <div class="grundvorrat-box">
+      <button type="button" class="knopf sekundaer" id="grundvorrat-knopf">🧺 Grundvorrat ergänzen</button>
+      <p class="auto-info">Setzt Fehlmengen zu deinen Mindestbeständen (im Lager je Zutat pflegbar) auf die Liste – unabhängig vom Wochenplan.</p>
+      <p class="lager-status" id="grundvorrat-status" aria-live="polite"></p>
+    </div>
+    <button type="button" class="knopf sekundaer" id="liste-teilen">📤 Einkaufsliste teilen</button>
     <div class="manuell-box">
       <h3>Selbst hinzufügen</h3>
       <form id="manuell-form">
         <input type="text" id="manuell-name" placeholder="z. B. Küchenpapier" aria-label="Artikelname">
         <input type="text" id="manuell-menge" placeholder="Menge" aria-label="Menge" class="menge-feld">
+        <button type="button" class="knopf sekundaer mic-knopf" id="manuell-mic" title="Per Sprache eingeben" aria-label="Per Sprache eingeben">🎤</button>
         <button type="submit" class="knopf primaer">Hinzufügen</button>
       </form>
     </div>
@@ -92,8 +112,24 @@
     </div>
     <button type="button" class="knopf sekundaer" id="lager-verbrauch">📉 Wochenverbrauch abziehen</button>
     <p class="auto-info">Zieht den Bedarf der im Planer angezeigten Woche von deinen Beständen ab (nie unter 0) – z. B. nach dem Kochen der Woche.</p>
+    <div class="lager-knoepfe">
+      <button type="button" class="knopf sekundaer" id="barcode-oeffnen">📷 Barcode scannen</button>
+      <button type="button" class="knopf sekundaer" id="bon-oeffnen">🧾 Kassenbon scannen <span class="exp-badge">experimentell</span></button>
+      <button type="button" class="knopf sekundaer mic-knopf" id="lager-mic">🎤 Spracheingabe</button>
+    </div>
+    <label class="lager-ansicht-label">Ansicht
+      <select id="lager-ansicht">
+        <option value="gang">Nach Gang (wie bisher)</option>
+        <option value="orte">Nach Lagerort gruppiert</option>
+        <option value="kuehlschrank">Nur Kühlschrank</option>
+        <option value="gefrierfach">Nur Gefrierfach</option>
+        <option value="vorrat">Nur Vorrat</option>
+      </select>
+    </label>
+    <div id="lager-ablauf"></div>
     <p class="lager-status" id="lager-status" aria-live="polite"></p>
     <div id="lager-inhalt"></div>
+    <div id="wegwerf-box"></div>
   </section>
 
   <!-- EINSTELLUNGEN -->
@@ -105,6 +141,29 @@
         <button type="button" id="ws-montag">Montag</button>
         <button type="button" id="ws-sonntag">Sonntag</button>
       </div>
+    </div>
+    <div class="einstellung-karte">
+      <h3>Ernährung im Auto-Planer</h3>
+      <p>Soll der automatische Wochenplan nur vegetarische oder nur vegane Gerichte einplanen? Die Kennzeichen werden aus den Zutaten der Rezepte abgeleitet – das ist eine Orientierung, keine Garantie (z. B. bei Fertigprodukten).</p>
+      <div class="segment">
+        <button type="button" id="ern-alle">Alles</button>
+        <button type="button" id="ern-vegetarisch">Vegetarisch</button>
+        <button type="button" id="ern-vegan">Vegan</button>
+      </div>
+    </div>
+    <div class="einstellung-karte">
+      <h3>Daten teilen (Schnappschuss)</h3>
+      <p>Erstelle einen Code mit deinem kompletten Datenstand (Rezepte, Pläne, Lager) und füge ihn in einer anderen Mise-Installation ein. Das ist ein <strong>Schnappschuss</strong> zum Zeitpunkt des Erstellens – <strong>kein Live-Abgleich</strong>: Spätere Änderungen übertragen sich nicht von selbst.</p>
+      <div class="einstellung-knoepfe">
+        <button type="button" class="knopf primaer" id="code-erstellen">Export-Code erstellen</button>
+        <button type="button" class="knopf sekundaer" id="code-kopieren" hidden>Code kopieren</button>
+      </div>
+      <textarea id="code-ausgabe" rows="4" readonly hidden aria-label="Dein Export-Code"></textarea>
+      <label>Code aus einer anderen Installation
+        <textarea id="code-eingabe" rows="4" placeholder="MISE1.… hier einfügen"></textarea>
+      </label>
+      <button type="button" class="knopf sekundaer" id="code-import">Code importieren (ersetzt den aktuellen Stand)</button>
+      <p class="auto-info" id="code-info" aria-live="polite"></p>
     </div>
     <div class="einstellung-karte">
       <h3>Backup</h3>
@@ -169,6 +228,7 @@
     <div id="detail-inhalt"></div>
     <div class="detail-akten">
       <button type="button" class="knopf primaer" id="detail-kochen">🍳 Kochmodus</button>
+      <button type="button" class="knopf sekundaer" id="detail-gekocht">✓ Heute gekocht</button>
       <button type="button" class="knopf sekundaer" id="detail-bearbeiten">Bearbeiten</button>
       <button type="button" class="knopf gefahr dezent" id="detail-loeschen">Rezept löschen</button>
     </div>
@@ -224,9 +284,60 @@
       <h2>Rezept importieren</h2>
       <button type="button" class="schliessen" data-schliessen aria-label="Schließen">✕</button>
     </div>
-    <p class="intro">Kopiere ein Rezept (z. B. von einer Webseite) und füge den Text hier ein. Die App erkennt Name, Zutaten und Zubereitung automatisch – das ist eine einfache Heuristik, bitte prüfe alles im nächsten Schritt und korrigiere es bei Bedarf, bevor du speicherst.</p>
+    <p class="intro">Zwei Wege: Per <strong>Link</strong> versucht die App, das Rezept direkt von der Seite zu lesen (viele Seiten blockieren das aus technischen Gründen – dann ehrlich mit Meldung und Fallback auf Text). Oder du kopierst das Rezept als <strong>Text</strong> hier hinein. In beiden Fällen prüfe bitte alles im nächsten Schritt und korrigiere es bei Bedarf, bevor du speicherst.</p>
+    <label>Rezept-Link
+      <input type="url" id="import-url" placeholder="https://…">
+    </label>
+    <button type="button" class="knopf sekundaer gross-knopf" id="import-link-laden">Link laden</button>
+    <p class="auto-info" id="import-link-info" aria-live="polite"></p>
+    <p class="sheet-trenner">— oder als Text einfügen —</p>
     <textarea id="import-text" rows="12" placeholder="Rezepttext hier einfügen …"></textarea>
     <button type="button" class="knopf primaer gross-knopf" id="import-auswerten">Auswerten &amp; ins Formular übernehmen</button>
+  </div>
+</div>
+
+<!-- Blatt: Barcode scannen -->
+<div class="sheet-rahmen" id="barcode-rahmen" hidden>
+  <div class="sheet gross">
+    <div class="sheet-kopf">
+      <h2>📷 Barcode scannen</h2>
+      <button type="button" class="schliessen" data-schliessen aria-label="Schließen">✕</button>
+    </div>
+    <p class="intro">Kamera auf den Barcode halten – oder die Nummer (EAN) eintippen. Die Produktdaten kommen von Open Food Facts; die App schlägt eine passende Zutat aus deiner Sammlung vor. Bitte prüfe den Vorschlag und korrigiere ihn bei Bedarf, dann wird eine Packung ins Lager gebucht.</p>
+    <video id="barcode-video" playsinline muted></video>
+    <p class="auto-info" id="barcode-status" aria-live="polite"></p>
+    <label>Barcode (EAN)
+      <input type="text" id="barcode-ean" inputmode="numeric" autocomplete="off" placeholder="z. B. 4008400404121">
+    </label>
+    <button type="button" class="knopf sekundaer gross-knopf" id="barcode-suchen">Produkt suchen</button>
+    <p class="auto-info" id="barcode-produkt" aria-live="polite"></p>
+    <label>Gehört zu Zutat
+      <select id="barcode-zutat"></select>
+    </label>
+    <div class="form-reihe">
+      <label>Packungen
+        <input type="number" id="barcode-anzahl" min="1" max="50" step="1" value="1">
+      </label>
+      <label>MHD (optional)
+        <input type="date" id="barcode-mhd">
+      </label>
+    </div>
+    <button type="button" class="knopf primaer gross-knopf" id="barcode-buchen">Ins Lager buchen</button>
+  </div>
+</div>
+
+<!-- Blatt: Kassenbon scannen (experimentell) -->
+<div class="sheet-rahmen" id="bon-rahmen" hidden>
+  <div class="sheet gross">
+    <div class="sheet-kopf">
+      <h2>🧾 Kassenbon scannen</h2>
+      <button type="button" class="schliessen" data-schliessen aria-label="Schließen">✕</button>
+    </div>
+    <p class="intro"><span class="exp-badge">experimentell</span> Foto eines Kassenbons wählen – die Texterkennung läuft komplett auf deinem Gerät (beim ersten Mal lädt die App dafür ca. 10 MB Erkennungsdaten aus dem Netz). Die erkannten Positionen gleichst du unten ab und buchst sie ins Lager. <strong>Bitte jede Zeile prüfen</strong> – die Erkennung macht Fehler, besonders bei Abkürzungen auf Bons.</p>
+    <input type="file" id="bon-datei" accept="image/*" aria-label="Foto des Kassenbons">
+    <p class="auto-info" id="bon-status" aria-live="polite"></p>
+    <div id="bon-ergebnis"></div>
+    <button type="button" class="knopf primaer gross-knopf" id="bon-buchen" hidden>Ausgewählte ins Lager buchen</button>
   </div>
 </div>
 
@@ -237,7 +348,11 @@
       <h2 id="koch-titel">Rezept</h2>
       <p id="koch-meta"></p>
     </div>
-    <button type="button" class="koch-schliessen" id="koch-schliessen">Fertig ✕</button>
+    <div class="koch-kopf-knoepfe">
+      <button type="button" class="koch-schliessen" id="koch-vorlesen">🔊 Vorlesen</button>
+      <button type="button" class="koch-schliessen" id="koch-gekocht">✓ Gekocht</button>
+      <button type="button" class="koch-schliessen" id="koch-schliessen">Fertig ✕</button>
+    </div>
   </div>
   <div class="koch-inhalt" id="koch-inhalt"></div>
 </div>

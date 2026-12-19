@@ -969,6 +969,748 @@ function wochenverbrauchAbziehen(artikelListe){
   return n;
 }
 
+
+/* ---------- Erweiterungspaket Runde 2 (Punkte 1–18) ---------- */
+/* Nährwerte je Zutat: [kcal, Eiweiß (g), Fett (g), Kohlenhydrate (g)].
+   Bei g-/ml-Zutaten je 100 g bzw. 100 ml, bei Zähl-Einheiten (Stück,
+   Bund, Dose, Packung, Scheiben, Zehen) je Einheit. Standard-
+   Referenzwerte in der Größenordnung des Bundeslebensmittelschlüssels
+   (BLS) bzw. von Open Food Facts, gerundet – in der App durchgehend
+   als Richtwerte/Schätzung gekennzeichnet, keine Laborwerte. */
+const NAEHRWERTE = {
+  'apfel':[95,0.5,0.3,25], 'äpfel':[95,0.5,0.3,25], 'apfelmus':[50,0.3,0.1,12],
+  'avocado':[250,3,23,9], 'backpulver':[170,0,0,42], 'balsamico-essig':[88,0.5,0,15],
+  'banane':[115,1.4,0.4,28], 'basilikum':[6,0.8,0.1,0.6], 'basmatireis':[350,7,1,78],
+  'beeren':[35,1,0.4,7], 'birne':[90,0.6,0.2,22], 'blattspinat':[23,2.9,0.4,1.4],
+  'blaubeeren':[46,0.7,0.6,7.4], 'bratwurst':[283,12,25,1], 'braune linsen':[310,23,1.5,42],
+  'brokkoli':[34,3.5,0.4,2.7], 'butter':[741,0.7,82,0.1], 'champignons':[22,3.1,0.3,0.6],
+  'cheddar':[416,25,34,0.1], 'chiasamen':[486,17,31,42], 'chili':[6,0.3,0.1,1],
+  'chiliflocken':[300,12,17,25], 'ciabatta':[660,17,3,140], 'couscous':[353,12,1.5,72],
+  'currypulver':[325,14,14,26], 'datteln':[282,2.5,0.4,67], 'ei':[78,6.3,5.3,0.6],
+  'eier':[78,6.3,5.3,0.6], 'eisbergsalat':[14,0.9,0.2,1.8], 'erbsen':[81,5,0.4,14],
+  'erdnussbutter':[590,25,50,20], 'erdnüsse':[567,26,49,16], 'essig':[20,0.1,0,0.6],
+  'feta':[264,14,21,0.7], 'frischkäse':[250,7,23,3], 'frühlingszwiebeln':[5,0.3,0,1],
+  'fusilli':[352,12,1.5,72], 'gehackte tomaten':[18,0.9,0.2,3], 'gelatine':[30,7,0,0],
+  'gemischtes hackfleisch':[245,24,16,0], 'gemüsebrühe':[5,0.3,0.1,0.6],
+  'geriebener käse':[380,24,30,0.5], 'gnocchi':[150,4,1,30], 'griechischer joghurt':[110,8,6,4],
+  'grieß':[340,10,1,72], 'gurke':[45,2,0.6,6], 'haferflocken':[372,13.5,7,59],
+  'hähnchenbrust':[110,23,2,0], 'haselnüsse':[628,15,61,17], 'honig':[425,0.5,0,115],
+  'hummus':[166,8,10,14], 'ingwer':[80,1.8,0.8,18], 'kaffee':[2,0.3,0,0.2],
+  'kakao':[340,20,11,25], 'kapern':[23,2.4,0.9,1.7], 'karotte':[41,0.9,0.2,6.8],
+  'karotten':[41,0.9,0.2,6.8], 'kartoffeln':[77,2,0.1,17], 'kichererbsen':[164,9,2.6,27],
+  'kidneybohnen':[125,8,0.6,20], 'kirschen':[63,1.1,0.2,16], 'kirschtomaten':[18,0.9,0.2,2.6],
+  'knoblauch':[7,0.3,0,1.5], 'knuspermüsli':[450,8,18,62], 'kochschinken':[107,19,3,1],
+  'kokosmilch':[185,1.8,18,2.7], 'kokosraspel':[660,6.9,65,7], 'kreuzkümmel':[375,18,22,33],
+  'kürbis':[26,1,0.1,6.5], 'kürbiskerne':[559,30,49,11], 'lachsfilet':[208,20,13,0],
+  'lasagneplatten':[355,12,1.5,72], 'lauch':[110,2.7,0.5,25], 'limette':[18,0.4,0.1,5],
+  'löffelbiskuits':[390,7,3,83], 'magerquark':[67,12,0.3,4.1], 'mais':[100,3,1.4,19],
+  'makkaroni':[352,12,1.5,72], 'mascarpone':[417,4.5,42,4.5], 'maultaschen':[180,8,7,21],
+  'mayonnaise':[660,1,72,1.5], 'mehl':[364,10,1,76], 'mie-nudeln':[350,11,1.5,73],
+  'milch':[64,3.3,3.5,4.8], 'milchreis':[350,6.5,0.6,78], 'mozzarella':[260,19,20,1],
+  'muskat':[500,6,36,40], 'naturjoghurt':[61,3.5,3.3,4.7], 'oliven':[130,1,13,3],
+  'olivenöl':[820,0,91,0], 'oregano':[265,9,4,26], 'paniermehl':[350,13,2,70],
+  'paprika':[50,1.6,0.5,10], 'paprikapulver':[280,14,13,35], 'parmesan':[431,38,29,0.1],
+  'passierte tomaten':[18,0.9,0.2,3], 'penne':[352,12,1.5,72], 'pesto':[470,5,45,7],
+  'petersilie':[9,0.9,0.1,1], 'pflanzenöl':[820,0,91,0], 'puderzucker':[400,0,0,100],
+  'quinoa':[368,14,6,64], 'ramen-nudeln':[450,9,18,62], 'reis':[360,6.7,0.6,79],
+  'reisnudeln':[350,3.5,1,80], 'ricotta':[174,11,13,3], 'rinderhack':[240,26,15,0],
+  'rindfleisch':[250,26,15,0], 'risottoreis':[360,6.5,0.5,79], 'römersalat':[42,3,0.8,5],
+  'rote bete':[43,1.6,0.2,10], 'rote linsen':[330,24,1.5,50], 'rote zwiebel':[48,1.3,0.1,11],
+  'rotwein':[83,0.1,0,2.6], 'rucola':[25,2.6,0.7,2.1], 'sahne':[290,2.4,30,3.1],
+  'salz':[0,0,0,0], 'sauerkraut':[19,1.5,0.2,2.2], 'schmand':[235,3,24,3],
+  'schnittlauch':[30,3.3,0.7,1.9], 'schweinefilet':[147,22,6,0], 'schweineschnitzel':[300,39,15,0],
+  'seelachsfilet':[80,17,1,0], 'sellerie':[48,2.4,0.6,7], 'senf':[105,6,3.8,6],
+  'sojasoße':[55,8,0.6,5], 'spaghetti':[352,12,1.5,72], 'spätzle':[160,5.5,3,27],
+  'speck':[330,13,30,0], 'suppennudeln':[352,12,1.5,72], 'süßkartoffeln':[86,1.6,0.1,20],
+  'tagliatelle':[352,12,1.5,72], 'tahini':[590,17,53,12], 'thunfisch':[185,38,2.5,0],
+  'tomaten':[22,1,0.2,3], 'tomatenmark':[82,4.3,0.5,13], 'tortilla-wraps':[190,4,4,33],
+  'trockenhefe':[23,3,0.6,3], 'vanillezucker':[30,0,0,7.5],
+  'vollkornbrot':[105,3.5,1.5,19], 'walnüsse':[654,15,65,14], 'weißbrot':[62,2.2,0.8,12],
+  'weiße bohnen':[125,8,0.6,20], 'weißwein':[82,0.1,0,2.6], 'wiener würstchen':[140,6.5,12,1],
+  'zartbitterschokolade':[540,5.5,31,58], 'zimt':[250,4,1,50], 'zitrone':[35,1.3,0.4,3.5],
+  'zitronen':[35,1.3,0.4,3.5], 'zucchini':[34,2.4,0.4,4], 'zucker':[400,0,0,100],
+  'zwiebel':[44,1.2,0.1,10], 'zwiebeln':[40,1.1,0.1,9],
+  'ananas':[50,0.5,0.1,13], 'aubergine':[75,3,0.5,9], 'bergkäse':[380,27,30,0.1],
+  'bier':[43,0.5,0,3.6], 'blätterteig':[630,7,37,66], 'blumenkohl':[25,2.5,0.3,2.3],
+  'brötchen':[150,5,2,30], 'dill':[8,0.8,0.1,1], 'feldsalat':[21,1.8,0.4,0.7],
+  'fleischwurst':[280,12,25,1], 'fladenbrot':[520,16,3,105], 'garnelen':[99,24,0.3,0.2],
+  'gewürzgurken':[20,1,0.1,4], 'grüne bohnen':[31,1.8,0.2,5], 'hähnchenkeulen':[180,26,8,0],
+  'kabeljau':[82,18,0.7,0], 'kassler':[150,20,7,0.5], 'ketchup':[112,1.2,0.1,26],
+  'koriander':[6,0.6,0.1,0.8], 'kümmel':[330,20,15,35], 'mandeln':[579,21,50,22],
+  'mango':[120,1.6,0.8,25], 'matjes':[205,14,16,0], 'orange':[70,1.3,0.2,13],
+  'pfeffer':[250,10,3,40], 'pommes frites':[290,3.2,14,39], 'räucherlachs':[130,19,6,0],
+  'rinderrouladen':[330,42,17,0], 'rosinen':[299,3.1,0.5,79], 'rotkohl':[29,1.5,0.2,3.5],
+  'salami':[350,22,28,1], 'schmelzkäse':[290,11,24,7], 'schweinebraten':[230,26,13,0],
+  'semmelknödel':[160,5,3,28], 'spargel':[20,2.2,0.1,2], 'speisestärke':[381,0.3,0,87],
+  'tortellini':[260,10,8,37], 'tortilla-chips':[480,7,21,63], 'vanilleeis':[207,3.5,11,24],
+  'weißkohl':[25,1.3,0.1,4], 'wirsing':[27,2,0.2,2.9]
+};
+/* Nährwerte einer Zutat mit konkreter Menge/Einheit (über basisBetrag
+   umgerechnet). g-/ml-Werte gelten je 100 Einheiten, Zähl-Einheiten je
+   Stück/Einheit. null, wenn kein Wert hinterlegt ist. */
+function naehrwerteZutat(zz){
+  if (!zz || zz.menge == null) return null;
+  const w = NAEHRWERTE[(zz.name || '').toLowerCase()];
+  if (!w) return null;
+  const b = basisBetrag(zz);
+  if (!b) return null;
+  const faktor = (b.familie === 'g' || b.familie === 'ml') ? b.menge / 100 : b.menge;
+  return { kcal: w[0] * faktor, eiweiss: w[1] * faktor, fett: w[2] * faktor, kh: w[3] * faktor };
+}
+/* Nährwert-Summe eines Rezepts für eine Ziel-Portionszahl.
+   null, wenn eine Zutat keinen Wert hat. */
+function naehrwerteRezept(r, zielPortionen){
+  if (!r || !Array.isArray(r.zutaten) || !r.portionen) return null;
+  const ziel = zielPortionen || r.portionen;
+  const faktor = ziel / r.portionen;
+  const summe = { kcal: 0, eiweiss: 0, fett: 0, kh: 0 };
+  for (const zz of r.zutaten){
+    if (zz.menge == null) continue;
+    const n = naehrwerteZutat({ menge: zz.menge * faktor, einheit: zz.einheit, name: zz.name });
+    if (!n) return null;
+    summe.kcal += n.kcal; summe.eiweiss += n.eiweiss; summe.fett += n.fett; summe.kh += n.kh;
+  }
+  return summe;
+}
+/* Nährwert-Summe der angezeigten Woche (alle geplanten Gerichte mit den
+   geplanten Portionen). */
+function wochenNaehrwerte(){
+  const summe = { kcal: 0, eiweiss: 0, fett: 0, kh: 0 };
+  let gerichte = 0;
+  angezeigteTage().forEach(tag => {
+    SLOTS.forEach(slot => {
+      const eintrag = planEintrag(tag.datum, slot.id);
+      if (!eintrag) return;
+      const r = rezept(eintrag.rezeptId);
+      if (!r) return;
+      const n = naehrwerteRezept(r, eintrag.portionen);
+      if (!n) return;
+      summe.kcal += n.kcal; summe.eiweiss += n.eiweiss; summe.fett += n.fett; summe.kh += n.kh;
+      gerichte++;
+    });
+  });
+  return gerichte ? Object.assign(summe, { gerichte }) : null;
+}
+
+/* ---------- Ernährungs-Kennzeichen (Punkt 5) ----------
+   Aus den Zutaten abgeleitet: Fleisch/Fisch/Gelatine → nicht
+   vegetarisch; Milchprodukte, Ei und Honig → nicht vegan; klar
+   glutenhaltige Zutaten → nicht glutenfrei. Nur Orientierung,
+   keine medizinische Garantie (in der App so beschriftet). */
+const NICHT_VEGETARISCH = new Set(['bratwurst','fleischwurst','garnelen','gemischtes hackfleisch','hähnchenbrust','hähnchenkeulen','kabeljau','kassler','kochschinken','lachsfilet','matjes','maultaschen','räucherlachs','rinderhack','rinderrouladen','rindfleisch','salami','schweinebraten','schweinefilet','schweineschnitzel','seelachsfilet','speck','thunfisch','tortellini','wiener würstchen','gelatine']);
+const NICHT_VEGAN_EXTRA = new Set(['butter','cheddar','bergkäse','ei','eier','feta','frischkäse','geriebener käse','griechischer joghurt','honig','magerquark','mascarpone','mayonnaise','milch','mozzarella','naturjoghurt','parmesan','ricotta','sahne','schmand','schmelzkäse','vanilleeis']);
+const GLUTENHALTIG = new Set(['mehl','spaghetti','penne','fusilli','makkaroni','tagliatelle','lasagneplatten','mie-nudeln','ramen-nudeln','suppennudeln','couscous','paniermehl','vollkornbrot','weißbrot','ciabatta','brötchen','fladenbrot','tortilla-wraps','blätterteig','gnocchi','maultaschen','tortellini','spätzle','semmelknödel','löffelbiskuits','sojasoße','bier','knuspermüsli','grieß']);
+function rezeptFlags(r){
+  let vegetarisch = true, vegan = true, glutenfrei = true;
+  (r && r.zutaten ? r.zutaten : []).forEach(zz => {
+    const n = (zz.name || '').toLowerCase();
+    if (NICHT_VEGETARISCH.has(n)){ vegetarisch = false; vegan = false; }
+    if (NICHT_VEGAN_EXTRA.has(n)) vegan = false;
+    if (GLUTENHALTIG.has(n)) glutenfrei = false;
+  });
+  return { vegetarisch, vegan, glutenfrei };
+}
+/* Passt ein Rezept zur gewählten Ernährung? modus: 'alle',
+   'vegetarisch', 'vegan' oder 'glutenfrei'. */
+function rezeptDiaetOk(r, modus){
+  if (!modus || modus === 'alle') return true;
+  const f = rezeptFlags(r);
+  if (modus === 'vegetarisch') return f.vegetarisch;
+  if (modus === 'vegan') return f.vegan;
+  if (modus === 'glutenfrei') return f.glutenfrei;
+  return true;
+}
+
+/* ---------- Saison (Punkt 10) ----------
+   Saison-Monate (1–12) für Obst- und Gemüse-Zutaten nach dem
+   BZfE-Saisonkalender (Freiland- und Lagersaison in Deutschland,
+   vereinfacht). Zutaten ohne Eintrag haben keine ausgeprägte
+   deutsche Saison (Import-/Ganzjahresware). */
+const SAISON = {
+  'apfel':[1,2,3,8,9,10,11,12], 'äpfel':[1,2,3,8,9,10,11,12], 'birne':[8,9,10,11],
+  'beeren':[6,7,8,9], 'blaubeeren':[7,8,9], 'kirschen':[6,7],
+  'orange':[1,2,3,11,12], 'zitrone':[1,2,3,11,12], 'zitronen':[1,2,3,11,12],
+  'tomaten':[7,8,9,10], 'kirschtomaten':[7,8,9], 'gurke':[6,7,8,9],
+  'paprika':[7,8,9,10], 'zucchini':[6,7,8,9,10], 'aubergine':[7,8,9],
+  'kartoffeln':[6,7,8,9,10,11], 'zwiebel':[1,2,3,8,9,10,11,12], 'zwiebeln':[1,2,3,8,9,10,11,12],
+  'karotte':[1,2,3,6,7,8,9,10,11,12], 'karotten':[1,2,3,6,7,8,9,10,11,12],
+  'brokkoli':[6,7,8,9,10,11], 'blumenkohl':[6,7,8,9,10],
+  'weißkohl':[1,2,3,9,10,11,12], 'rotkohl':[1,2,12,9,10,11], 'wirsing':[1,2,3,9,10,11,12],
+  'kürbis':[1,9,10,11,12], 'rote bete':[1,2,3,7,8,9,10,11,12],
+  'sellerie':[1,2,3,8,9,10,11,12], 'lauch':[1,2,3,7,8,9,10,11,12],
+  'blattspinat':[3,4,5,9,10], 'eisbergsalat':[5,6,7,8,9,10], 'feldsalat':[1,2,3,9,10,11,12],
+  'rucola':[4,5,6,7,8,9], 'grüne bohnen':[7,8,9], 'erbsen':[6,7],
+  'champignons':[1,2,3,4,5,6,7,8,9,10,11,12], 'spargel':[4,5,6], 'mais':[8,9],
+  'frühlingszwiebeln':[4,5,6,7,8,9], 'basilikum':[6,7,8,9], 'petersilie':[5,6,7,8,9,10],
+  'schnittlauch':[4,5,6,7,8,9], 'dill':[6,7,8], 'koriander':[6,7,8,9]
+};
+function hatSaison(name, monat){
+  const s = SAISON[(name || '').toLowerCase()];
+  return s ? s.includes(monat) : false;
+}
+/* Wie viele Zutaten eines Rezepts haben im Monat gerade Saison? */
+function saisonTreffer(r, monat){
+  return (r && r.zutaten ? r.zutaten : []).filter(zz => hatSaison(zz.name, monat)).length;
+}
+
+/* ---------- Lagerorte & Lagerungs-Tipps (Punkt 11) ---------- */
+const LAGERORTE = [
+  { id:'kuehlschrank', name:'Kühlschrank', icon:'🧊' },
+  { id:'gefrierfach', name:'Gefrierfach', icon:'❄️' },
+  { id:'vorrat', name:'Vorrat', icon:'🗄️' }
+];
+const ORT_AUSNAHMEN = {
+  'kartoffeln':'vorrat', 'zwiebel':'vorrat', 'zwiebeln':'vorrat', 'knoblauch':'vorrat',
+  'kürbis':'vorrat', 'tomaten':'vorrat', 'kirschtomaten':'vorrat', 'banane':'vorrat',
+  'avocado':'vorrat', 'erbsen':'gefrierfach', 'garnelen':'gefrierfach',
+  'vanilleeis':'gefrierfach', 'pommes frites':'gefrierfach', 'grüne bohnen':'gefrierfach'
+};
+const ORT_KUEHL_EXTRA = new Set(['gnocchi','tortellini','maultaschen','spätzle','semmelknödel','blätterteig','hummus','pesto','frischkäse']);
+function lagerortStandard(name){
+  const n = (name || '').toLowerCase();
+  if (ORT_AUSNAHMEN[n]) return ORT_AUSNAHMEN[n];
+  if (ORT_KUEHL_EXTRA.has(n)) return 'kuehlschrank';
+  const gang = gangFuer(name);
+  if (gang === 'Milch & Käse' || gang === 'Fleisch & Fisch' || gang === 'Obst & Gemüse') return 'kuehlschrank';
+  if (gang === 'Tiefkühl') return 'gefrierfach';
+  return 'vorrat';
+}
+const LAGER_TIPPS_GANG = {
+  'Obst & Gemüse':'Frisches Gemüse gehört meist ins Gemüsefach des Kühlschranks.',
+  'Fleisch & Fisch':'Kühl und getrennt lagern, zuerst verbrauchen – oder einfrieren.',
+  'Milch & Käse':'Im Kühlschrank lagern; Käse am Stück hält länger als gerieben.',
+  'Brot & Backwaren':'Brot bleibt im Brotkasten oder Tuch frisch – nicht in den Kühlschrank.',
+  'Tiefkühl':'Bei −18 °C lagern; einmal Aufgetautes nicht wieder einfrieren.',
+  'Gewürze & Saucen':'Trocken, dunkel und gut verschlossen lagern.',
+  'Getränke':'Kühl und dunkel lagern; angebrochene Flaschen in den Kühlschrank.',
+  'Snacks & Süßes':'Trocken und dunkel lagern, nach dem Öffnen gut verschließen.',
+  'Haushalt':'Trocken lagern, von Lebensmitteln getrennt aufbewahren.',
+  'Trockenwaren':'Trocken, kühl und in dichten Gefäßen lagern – schützt vor Feuchtigkeit und Schädlingen.',
+  'Sonstiges':'Kühl und trocken lagern.'
+};
+const LAGER_TIPPS = {
+  'tomaten':'Nicht in den Kühlschrank – Tomaten verlieren dort Aroma und werden mehlig.',
+  'kirschtomaten':'Nicht in den Kühlschrank – sie verlieren dort Aroma.',
+  'kartoffeln':'Dunkel und kühl lagern, nicht zusammen mit Zwiebeln (sie lassen sich gegenseitig schneller keimen).',
+  'zwiebel':'Trocken und luftig lagern, nicht neben Kartoffeln.',
+  'zwiebeln':'Trocken und luftig lagern, nicht neben Kartoffeln.',
+  'banane':'Nicht in den Kühlschrank – Bananen werden dort braun und mehlig.',
+  'avocado':'Unreife Avocados bei Raumtemperatur nachreifen lassen, reife in den Kühlschrank.',
+  'eier':'Im Kühlschrank lagern; das MHD ist kein Wegwerfdatum – Geruchsprobe machen.',
+  'ei':'Im Kühlschrank lagern; das MHD ist kein Wegwerfdatum – Geruchsprobe machen.',
+  'milch':'Nach dem Öffnen im Kühlschrank aufbrauchen; MHD abgelaufen heißt nicht automatisch verdorben.',
+  'honig':'Honig wird mit der Zeit fest – im warmen Wasserbad wird er wieder flüssig. Praktisch unbegrenzt haltbar.',
+  'olivenöl':'Dunkel und kühl lagern; in der Kälte kann es flocken – das ist harmlos.',
+  'mehl':'In einem dichten Gefäß lagern und vor Lebensmittelmotten schützen.',
+  'reis':'Trocken in einem dichten Gefäß lagern; gekochter Reis gehört in den Kühlschrank und sollte binnen 1–2 Tagen gegessen werden.',
+  'brot':'Im Brotkasten oder Leinentuch aufbewahren; in Scheiben eingefroren lässt es sich portionsweise toasten.'
+};
+function lagerTipp(name){
+  const n = (name || '').toLowerCase();
+  return LAGER_TIPPS[n] || LAGER_TIPPS_GANG[gangFuer(name)] || '';
+}
+
+/* ---------- Zutaten-Ersetzungen (Punkt 17) ----------
+   Gängige Austausch-Paare; alle Ziele sind Zutaten unserer Sammlung,
+   damit die Lager-Prüfung (Punkt 3) sie auch findet. */
+const ERSETZUNGEN = {
+  'magerquark':['naturjoghurt','griechischer joghurt'],
+  'naturjoghurt':['magerquark','griechischer joghurt'],
+  'griechischer joghurt':['naturjoghurt','magerquark'],
+  'schmand':['frischkäse','naturjoghurt'],
+  'frischkäse':['schmand','mascarpone','ricotta'],
+  'mascarpone':['frischkäse','schmand'],
+  'ricotta':['magerquark','frischkäse'],
+  'sahne':['milch'],
+  'butter':['pflanzenöl','olivenöl'],
+  'olivenöl':['pflanzenöl'],
+  'pflanzenöl':['olivenöl'],
+  'honig':['zucker'],
+  'parmesan':['bergkäse','geriebener käse'],
+  'bergkäse':['parmesan','cheddar'],
+  'cheddar':['bergkäse','geriebener käse'],
+  'mozzarella':['geriebener käse'],
+  'hähnchenbrust':['schweinefilet','hähnchenkeulen'],
+  'rinderhack':['gemischtes hackfleisch'],
+  'gemischtes hackfleisch':['rinderhack'],
+  'lachsfilet':['seelachsfilet','kabeljau'],
+  'seelachsfilet':['kabeljau','lachsfilet'],
+  'kabeljau':['seelachsfilet'],
+  'speck':['kochschinken','kassler'],
+  'kochschinken':['speck'],
+  'reis':['couscous','quinoa'],
+  'couscous':['quinoa','reis'],
+  'spaghetti':['penne','fusilli'],
+  'penne':['fusilli','makkaroni'],
+  'kartoffeln':['süßkartoffeln'],
+  'tomatenmark':['passierte tomaten'],
+  'passierte tomaten':['gehackte tomaten'],
+  'gehackte tomaten':['passierte tomaten','tomaten'],
+  'kokosmilch':['sahne'],
+  'tahini':['erdnussbutter'],
+  'erdnussbutter':['tahini'],
+  'basilikum':['petersilie'],
+  'walnüsse':['haselnüsse','mandeln'],
+  'haselnüsse':['mandeln','walnüsse'],
+  'mandeln':['haselnüsse'],
+  'rosinen':['datteln'],
+  'weißwein':['gemüsebrühe'],
+  'rotwein':['gemüsebrühe']
+};
+function ersatzFuer(name){
+  return ERSETZUNGEN[(name || '').toLowerCase()] || [];
+}
+
+/* ---------- Lager-Meta: MHD, Mindestbestand, Lagerort, Wegwerf-Tagebuch ----------
+   Eigener Speicher neben mise-lager-v1, damit bestehende Bestände
+   unverändert bleiben (Punkte 1, 11, 12, 18). */
+const LAGER_META_KEY = 'mise-lager-meta-v1';
+/* Heutiges Datum (lokal) als 'JJJJ-MM-TT'. */
+function heuteIso(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function lagerMetaLaden(){
+  try {
+    const roh = localStorage.getItem(LAGER_META_KEY);
+    if (roh){
+      const m = JSON.parse(roh);
+      return {
+        mhd: (m && m.mhd) || {}, mindest: (m && m.mindest) || {},
+        ort: (m && m.ort) || {}, weggeworfen: Array.isArray(m && m.weggeworfen) ? m.weggeworfen : []
+      };
+    }
+  } catch (e) { /* defekte Daten → leer starten */ }
+  return { mhd:{}, mindest:{}, ort:{}, weggeworfen:[] };
+}
+let lagerMeta = lagerMetaLaden();
+function lagerMetaSpeichern(){
+  try { localStorage.setItem(LAGER_META_KEY, JSON.stringify(lagerMeta)); } catch (e) { /* ignorieren */ }
+}
+/* Ganze Tage von heute (lokal) bis zum Datum 'JJJJ-MM-TT'; negativ =
+   bereits abgelaufen; null ohne gültiges Datum. */
+function tageBisDatum(datumStr, heuteStr){
+  if (!datumStr || !/^\d{4}-\d{2}-\d{2}$/.test(datumStr)) return null;
+  const a = new Date((heuteStr || heuteIso()) + 'T00:00:00');
+  const b = new Date(datumStr + 'T00:00:00');
+  if (isNaN(a) || isNaN(b)) return null;
+  return Math.round((b - a) / 86400000);
+}
+function mhdFuer(name){ return lagerMeta.mhd[(name || '').toLowerCase()] || ''; }
+function mhdSetzen(name, datumStr){
+  const n = (name || '').toLowerCase();
+  if (datumStr) lagerMeta.mhd[n] = datumStr; else delete lagerMeta.mhd[n];
+  lagerMetaSpeichern();
+}
+/* Ablauf-Status einer Zutat: 'abgelaufen' (MHD vorbei), 'bald'
+   (≤ schwelle Tage, Standard 3) oder 'ok'. null ohne MHD.
+   Für den Planer-Bonus zählt nur Bestand > 0 – das prüft der Aufrufer. */
+function ablaufStatus(name, schwelle){
+  const tage = tageBisDatum(mhdFuer(name));
+  if (tage === null) return null;
+  const s = (schwelle == null) ? 3 : schwelle;
+  return { tage, status: tage < 0 ? 'abgelaufen' : (tage <= s ? 'bald' : 'ok') };
+}
+/* Zutaten mit Bestand, deren MHD erreicht ist oder in ≤ 3 Tagen abläuft
+   (Punkt 1), sortiert nach Dringlichkeit. */
+function baldAblaufendListe(){
+  return Object.keys(lagerMeta.mhd)
+    .map(n => ({ name: n, mhd: lagerMeta.mhd[n], bestand: lagerBestand(n), st: ablaufStatus(n) }))
+    .filter(x => x.st && x.bestand > 0 && x.st.status !== 'ok')
+    .sort((a, b) => a.st.tage - b.st.tage);
+}
+function mindestFuer(name){ return Math.max(0, lagerMeta.mindest[(name || '').toLowerCase()] || 0); }
+function mindestSetzen(name, menge){
+  const n = (name || '').toLowerCase();
+  const m = Math.max(0, Math.round((+menge || 0) * 100) / 100);
+  if (m > 0) lagerMeta.mindest[n] = m; else delete lagerMeta.mindest[n];
+  lagerMetaSpeichern();
+}
+/* „Geht zur Neige“ (Punkt 12): Mindestbestand gesetzt und Bestand darunter. */
+function gehtZurNeige(name){
+  const mind = mindestFuer(name);
+  return mind > 0 && lagerBestand(name) < mind;
+}
+/* Fehlmengen zum Mindestbestand (Punkt 12), kaufmännisch auf Packungen
+   aufgerundet wie die Wochenliste. */
+function grundvorratListe(){
+  return Object.keys(lagerMeta.mindest)
+    .filter(n => gehtZurNeige(n))
+    .map(n => {
+      /* nettoPosten mit dem Mindestbestand als Bedarf aufrufen: Seine
+         Fehlmenge ist dann genau die Lücke zum Mindestbestand, seine
+         Kaufmenge die auf ganze Packungen aufgerundete Auffüllmenge. */
+      const np = nettoPosten({ name: n, menge: mindestFuer(n), einheit: basisFamilie(n) });
+      return { name: n, bestand: lagerBestand(n), mindest: mindestFuer(n), fehlmenge: np.fehlmenge,
+        packungen: np.packungen,
+        kauf: np.kaufmenge != null ? { menge: np.kaufmenge, einheit: basisFamilie(n) } : null };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+function lagerortFuer(name){
+  return lagerMeta.ort[(name || '').toLowerCase()] || lagerortStandard(name);
+}
+function lagerortSetzen(name, ort){
+  const n = (name || '').toLowerCase();
+  if (ort && ort !== lagerortStandard(n)) lagerMeta.ort[n] = ort; else delete lagerMeta.ort[n];
+  lagerMetaSpeichern();
+}
+/* Wegwerfen (Punkt 18): Bestand reduzieren und im Tagebuch festhalten.
+   Gibt false zurück, wenn die Menge den Bestand übersteigt. */
+function wegwerfen(name, menge, grund){
+  const n = (name || '').toLowerCase();
+  const m = Math.round((+menge || 0) * 100) / 100;
+  if (!(m > 0) || m > lagerBestand(n) + 1e-9) return false;
+  lagerSetzen(n, lagerBestand(n) - m);
+  lagerMeta.weggeworfen.push({ name: n, menge: m, grund: (grund || '').trim(), datum: heuteIso() });
+  lagerMetaSpeichern();
+  return true;
+}
+/* Wegwerf-Statistik (Punkt 18): Anzahl Einträge, Gesamtmenge und
+   geschätzter Wert (Richtpreise). */
+function wegwerfStatistik(){
+  let wert = 0;
+  lagerMeta.weggeworfen.forEach(e => {
+    const k = kostenZutat({ menge: e.menge, einheit: basisFamilie(e.name), name: e.name });
+    if (k) wert += k;
+  });
+  return { eintraege: lagerMeta.weggeworfen.length, wert: Math.round(wert * 100) / 100 };
+}
+
+/* ---------- Rezept-Meta: Favoriten, Sterne, Notiz, zuletzt gekocht (Punkt 7) ----------
+   Liegt in daten.rezeptMeta[rezeptId] und wandert mit ins Backup. */
+function rezeptMeta(id){
+  return (typeof daten !== 'undefined' && daten.rezeptMeta && daten.rezeptMeta[id]) || {};
+}
+function rezeptMetaSetzen(id, patch){
+  daten.rezeptMeta = daten.rezeptMeta || {};
+  daten.rezeptMeta[id] = Object.assign({}, daten.rezeptMeta[id] || {}, patch);
+  speichern();
+}
+/* Kleiner Planer-Bonus für Favoriten und gute Bewertungen (Punkt 7). */
+function favoritenBonus(id){
+  const m = rezeptMeta(id);
+  let b = 0;
+  if (m.fav) b += 0.4;
+  if (m.sterne >= 4) b += 0.3; else if (m.sterne === 3) b += 0.1;
+  return b;
+}
+function schlechtBewertet(id){
+  const s = rezeptMeta(id).sterne;
+  return s > 0 && s <= 2;
+}
+
+/* ---------- „Was kann ich damit kochen?“ (Punkt 3) ----------
+   Lager-Abdeckung eines Rezepts: Wie viele Zutaten sind in ausreichender
+   Menge da? Ersetzungen (Punkt 17) zählen als vorhanden, werden aber als
+   solche gezählt und gekennzeichnet. */
+function lagerAbdeckung(r){
+  const ergebnis = { vorhanden: 0, perErsatz: 0, gesamt: 0, fehlend: [], komplett: false };
+  if (!r || !Array.isArray(r.zutaten)) return ergebnis;
+  const faktor = (r.portionen || 1);
+  r.zutaten.forEach(zz => {
+    ergebnis.gesamt++;
+    const braucht = zz.menge == null ? null : basisBetrag({ menge: zz.menge, einheit: zz.einheit, name: zz.name });
+    const hatGenug = name => {
+      if (braucht === null) return lagerBestand(name) > 0;
+      const b = basisBetrag({ menge: braucht.menge, einheit: braucht.familie, name });
+      return b && lagerBestand(name) >= b.menge - 1e-9;
+    };
+    if (hatGenug(zz.name)){ ergebnis.vorhanden++; return; }
+    const ersatz = ersatzFuer(zz.name).find(e => hatGenug(e));
+    if (ersatz){ ergebnis.vorhanden++; ergebnis.perErsatz++; return; }
+    ergebnis.fehlend.push(zz.name);
+  });
+  ergebnis.komplett = ergebnis.gesamt > 0 && ergebnis.fehlend.length === 0;
+  return ergebnis;
+}
+
+/* ---------- Preisvergleich Laden-Mix vs. ein Laden (Punkt 15) ----------
+   Nur über Artikel MIT Angebot(en) gerechnet – ehrlich beschriftet.
+   Mix = jeder Artikel beim jeweils günstigsten Laden. Einzel-Laden =
+   alles bei einem Laden; fehlt dort ein Angebot, wird für diesen
+   Artikel der Richtpreis angesetzt (so steht es auch in der App). */
+function korbVergleich(artikel, tage){
+  const aktive = angeboteAktiv(tage);
+  const positionen = [];
+  (artikel || []).forEach(a => {
+    const kp = kaufPosten(a, tage);
+    if (!kp.kaufArtikel || kp.netto.vorhanden) return;
+    const per = {};
+    aktive.forEach(o => {
+      if (!angebotPasst(kp.kaufArtikel.name, o)) return;
+      const k = angebotKosten(kp.kaufArtikel, o);
+      if (k !== null && (per[o.laden] === undefined || k < per[o.laden])) per[o.laden] = k;
+    });
+    if (!Object.keys(per).length) return;
+    positionen.push({ name: a.name, richtwert: kp.richtwert || 0, per });
+  });
+  if (!positionen.length) return null;
+  const mix = positionen.reduce((s, p) => s + Math.min.apply(null, Object.keys(p.per).map(l => p.per[l]).concat([p.richtwert])), 0);
+  const laeden = {};
+  positionen.forEach(p => Object.keys(p.per).forEach(l => { laeden[l] = true; }));
+  let bester = null;
+  Object.keys(laeden).forEach(l => {
+    const summe = positionen.reduce((s, p) => s + (p.per[l] !== undefined ? p.per[l] : p.richtwert), 0);
+    if (!bester || summe < bester.summe) bester = { laden: l, summe };
+  });
+  if (!bester) return null;
+  return {
+    artikel: positionen.length,
+    mix: Math.round(mix * 100) / 100,
+    einzelLaden: bester.laden,
+    einzelSumme: Math.round(bester.summe * 100) / 100,
+    ersparnis: Math.round((bester.summe - mix) * 100) / 100
+  };
+}
+
+/* ---------- Wochen-Vorlagen (Punkt 13) ----------
+   Eine Vorlage speichert die Plan-Einträge einer Woche als
+   (Wochentag-Index, Slot, Rezept, Portionen) – ohne konkrete Daten,
+   damit sie auf jede Woche passt. */
+function vorlageAusWoche(tage){
+  const eintraege = [];
+  (tage || []).forEach(tag => {
+    SLOTS.forEach(slot => {
+      const e = planEintrag(tag.datum, slot.id);
+      if (e) eintraege.push({ tagIdx: tagesIndex(tag.datum), slotId: slot.id, rezeptId: e.rezeptId, portionen: e.portionen });
+    });
+  });
+  return eintraege;
+}
+/* Vorlage auf die übergebenen Tage anwenden: Die Woche wird zuerst
+   geleert, dann werden die Einträge der Vorlage gesetzt. */
+function vorlageAnwenden(eintraege, tage){
+  (tage || []).forEach(tag => SLOTS.forEach(slot => setzePlanEintrag(tag.datum, slot.id, null)));
+  (eintraege || []).forEach(e => {
+    const tag = (tage || []).find(t => tagesIndex(t.datum) === e.tagIdx);
+    if (tag) setzePlanEintrag(tag.datum, e.slotId, { rezeptId: e.rezeptId, portionen: e.portionen });
+  });
+}
+
+/* ---------- Teilen & Export-Code (Punkt 14) ----------
+   Kein Live-Abgleich (mit der statischen Technik nicht möglich),
+   sondern lesbare Text-Fassungen zum Weitergeben und ein
+   Schnappschuss-Code zum Übertragen aller Daten. */
+function datumKurz(iso){
+  const d = new Date(iso + 'T00:00:00');
+  return isNaN(d) ? iso : d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+}
+function teilenTextPlan(tage){
+  const zeilen = ['🍽️ Mein Wochenplan (Mise – Meal Planner)'];
+  (tage || []).forEach(tag => {
+    const eintraege = SLOTS.map(slot => {
+      const e = planEintrag(tag.datum, slot.id);
+      if (!e) return null;
+      const r = rezept(e.rezeptId);
+      return r ? slot.name + ': ' + r.name + ' (' + e.portionen + ' Port.)' : null;
+    }).filter(Boolean);
+    if (eintraege.length) zeilen.push(datumKurz(tag.datum) + ' – ' + eintraege.join(' · '));
+  });
+  return zeilen.join('\n');
+}
+function teilenTextListe(artikel, tage, manuell, erledigt){
+  const zeilen = ['🛒 Meine Einkaufsliste (Mise – Meal Planner)'];
+  const gruppen = listeGruppieren(artikel, tage, manuell);
+  const postenText = p => {
+    if (p.manuell) return '• ' + (p.manuell.menge ? p.manuell.menge + ' ' : '') + p.manuell.name;
+    const a = p.artikel;
+    const anzeige = a.menge == null ? null : anzeigeMenge(a.menge, a.einheit);
+    return '• ' + (anzeige ? zahl(anzeige.menge) + (anzeige.einheit ? ' ' + anzeige.einheit : '') + ' ' : '') + a.name;
+  };
+  const istErledigt = p => p.manuell ? !!p.manuell.erledigt
+    : !!(erledigt && erledigt.has('auto:' + p.artikel.name.toLowerCase() + '|' + p.artikel.einheit));
+  gruppen.ladenGruppen.forEach(gr => {
+    const offene = gr.posten.filter(p => !istErledigt(p));
+    if (!offene.length) return;
+    zeilen.push('', 'Bei ' + gr.laden + ' kaufen (Angebote):');
+    offene.forEach(p => zeilen.push(postenText(p)));
+  });
+  const ohneOffen = gruppen.ohneAngebot.posten.filter(p => !istErledigt(p));
+  if (ohneOffen.length){
+    zeilen.push('', 'Ohne Angebot:');
+    ohneOffen.forEach(p => zeilen.push(postenText(p)));
+  }
+  if (gruppen.imLager.posten.length){
+    zeilen.push('', 'Im Lager vorhanden (nicht kaufen):');
+    gruppen.imLager.posten.forEach(p => zeilen.push(postenText(p)));
+  }
+  return zeilen.join('\n');
+}
+/* Export-Code: kompletter Datenstand (inkl. Lager und Lager-Meta) als
+   kopierbarer Text; Import ersetzt den aktuellen Stand (mit Rückfrage). */
+function exportCodeErstellen(){
+  const datenstand = Object.assign({}, daten, { lager, lagerMeta });
+  return 'MISE1.' + btoa(unescape(encodeURIComponent(JSON.stringify(datenstand))));
+}
+function exportCodeLesen(code){
+  try {
+    const text = (code || '').trim();
+    if (!text.startsWith('MISE1.')) return null;
+    const obj = JSON.parse(decodeURIComponent(escape(atob(text.slice(6)))));
+    if (!obj || !Array.isArray(obj.rezepte) || typeof obj.wochen !== 'object') return null;
+    return obj;
+  } catch (e) { return null; }
+}
+
+/* ---------- Spracheingabe-Verständnis (Punkt 9) ----------
+   Einfache deutsche Mengen-Erkennung für diktierte Einträge wie
+   „zwei Liter Milch“ oder „500 Gramm Mehl“. */
+const ZAHLWOERTER = { 'ein':1, 'eine':1, 'einen':1, 'eins':1, 'zwei':2, 'drei':3, 'vier':4, 'fünf':5, 'sechs':6, 'sieben':7, 'acht':8, 'neun':9, 'zehn':10, 'elf':11, 'zwölf':12, 'halb':0.5, 'halbe':0.5, 'halben':0.5, 'anderthalb':1.5 };
+const SPRACH_EINHEITEN = { 'liter':'l', 'l':'l', 'milliliter':'ml', 'ml':'ml', 'kilo':'kg', 'kilogramm':'kg', 'kg':'kg', 'gramm':'g', 'g':'g', 'stück':'Stück', 'stk':'Stück', 'packung':'Packung', 'packungen':'Packung', 'dose':'Dose', 'dosen':'Dose', 'bund':'Bund', 'glas':'Glas', 'becher':'Becher', 'flasche':'Flasche', 'el':'EL', 'esslöffel':'EL', 'tl':'TL', 'teelöffel':'TL' };
+function parseSprachEingabe(text){
+  const woerter = (text || '').trim().toLowerCase().replace(/[.,;!]$/, '').split(/\s+/).filter(Boolean);
+  if (!woerter.length) return null;
+  let mengeZahl = null, einheit = '', i = 0;
+  if (/^\d+(?:[.,]\d+)?$/.test(woerter[0])){ mengeZahl = parseFloat(woerter[0].replace(',', '.')); i = 1; }
+  else if (ZAHLWOERTER[woerter[0]] !== undefined){ mengeZahl = ZAHLWOERTER[woerter[0]]; i = 1; }
+  if (mengeZahl !== null && woerter[i] && SPRACH_EINHEITEN[woerter[i]]){ einheit = SPRACH_EINHEITEN[woerter[i]]; i++; }
+  else if (mengeZahl === null && woerter[0] && SPRACH_EINHEITEN[woerter[0]]){ einheit = SPRACH_EINHEITEN[woerter[0]]; mengeZahl = 1; i = 1; }
+  const name = woerter.slice(i).join(' ').trim();
+  if (!name) return null;
+  const nameGross = name.charAt(0).toUpperCase() + name.slice(1);
+  const mengeText = mengeZahl !== null ? (String(mengeZahl).replace('.', ',') + (einheit ? ' ' + einheit : '')) : '';
+  return { menge: mengeText, name: nameGross, mengeZahl, einheit };
+}
+/* Zutaten-Vorschläge zu einem Produkt- oder Suchtext (Punkt 2 & 16):
+   Token-Abgleich gegen die 194 Zutaten, beste Treffer zuerst. */
+function zutatScore(produktText, zutatName){
+  const text = ' ' + (produktText || '').toLowerCase() + ' ';
+  const teile = (zutatName || '').toLowerCase().split(/[\s-]+/).filter(t => t.length >= 3);
+  let score = 0;
+  teile.forEach(t => {
+    if (text.includes(t)) score += t.length;
+    else {
+      const treffer = (produktText || '').toLowerCase().split(/[\s,;.]+/).some(w => w.length >= 4 && (w.startsWith(t.slice(0, 5)) || t.startsWith(w.slice(0, 5))));
+      if (treffer) score += 3;
+    }
+  });
+  if (text.includes(' ' + (zutatName || '').toLowerCase() + ' ')) score += 10;
+  return score;
+}
+function zutatVorschlaege(produktText, limit){
+  return Object.keys(PREISE)
+    .map(n => ({ name: n, score: zutatScore(produktText, n) }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'de'))
+    .slice(0, limit || 5)
+    .map(x => x.name);
+}
+
+/* ---------- Rezept-Import per Link: JSON-LD lesen (Punkt 6) ---------- */
+function dauerZuMinuten(iso){
+  if (!iso || typeof iso !== 'string') return null;
+  const m = iso.match(/PT(?:(\d+(?:[.,]\d+)?)H)?(?:(\d+(?:[.,]\d+)?)M)?(?:(\d+(?:[.,]\d+)?)S)?/i);
+  if (!m) return null;
+  const h = parseFloat((m[1] || '0').replace(',', '.')), min = parseFloat((m[2] || '0').replace(',', '.')), s = parseFloat((m[3] || '0').replace(',', '.'));
+  const gesamt = Math.round(h * 60 + min + s / 60);
+  return gesamt > 0 ? gesamt : null;
+}
+/* Eine Zutaten-Zeile aus einem Rezept (z. B. „200 g Mehl“ oder
+   „1/2 TL Salz“) in Menge/Einheit/Name zerlegen. */
+function parseZutatText(zeile){
+  let rest = (zeile || '').replace(/<[^>]+>/g, '').trim();
+  if (!rest) return null;
+  let menge = null, einheit = '';
+  const bruch = rest.match(/^(\d+)\s*\/\s*(\d+)\s*/);
+  const zahl = rest.match(/^(\d+(?:[.,]\d+)?)\s*/);
+  if (bruch){ menge = parseInt(bruch[1], 10) / parseInt(bruch[2], 10); rest = rest.slice(bruch[0].length); }
+  else if (zahl){ menge = parseFloat(zahl[1].replace(',', '.')); rest = rest.slice(zahl[0].length); }
+  if (menge !== null){
+    const em = rest.match(/^(kg|mg|ml|cl|dl|g|l|EL|TL|Stück|Stk\.?|Dose|Packung|Bund|Prise|Zehen?|Scheiben?)\s+/i);
+    if (em){ einheit = em[1]; rest = rest.slice(em[0].length); }
+  }
+  const name = rest.replace(/^\s*(frische[nrs]?|frisch)\s+/i, '').trim();
+  if (!name) return null;
+  return { menge, einheit, name };
+}
+/* schema.org/Recipe aus dem HTML einer Seite ziehen (JSON-LD-Blöcke,
+   auch verschachtelt in @graph oder Arrays). null, wenn nichts drin ist. */
+function extrahiereJsonLdRezept(html){
+  if (!html) return null;
+  const bloecke = [];
+  const re = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) bloecke.push(m[1]);
+  const findeRezept = knoten => {
+    if (!knoten || typeof knoten !== 'object') return null;
+    if (Array.isArray(knoten)){ for (const k of knoten){ const f = findeRezept(k); if (f) return f; } return null; }
+    const typen = Array.isArray(knoten['@type']) ? knoten['@type'] : [knoten['@type']];
+    if (typen.includes('Recipe')) return knoten;
+    if (Array.isArray(knoten['@graph'])) return findeRezept(knoten['@graph']);
+    return null;
+  };
+  for (const block of bloecke){
+    let datenJson = null;
+    try { datenJson = JSON.parse(block.trim()); } catch (e) { continue; }
+    const r = findeRezept(datenJson);
+    if (!r) continue;
+    const zutaten = (Array.isArray(r.recipeIngredient) ? r.recipeIngredient : [])
+      .map(parseZutatText).filter(Boolean);
+    let schritte = '';
+    if (typeof r.recipeInstructions === 'string') schritte = r.recipeInstructions.replace(/<[^>]+>/g, '').trim();
+    else if (Array.isArray(r.recipeInstructions)){
+      schritte = r.recipeInstructions.map(s => {
+        if (typeof s === 'string') return s.replace(/<[^>]+>/g, '').trim();
+        if (s && typeof s.text === 'string') return s.text.replace(/<[^>]+>/g, '').trim();
+        if (s && Array.isArray(s.itemListElement)) return s.itemListElement.map(x => (x && x.text) || '').join(' ').trim();
+        return '';
+      }).filter(Boolean).join('\n');
+    }
+    let portionen = null;
+    const yieldText = Array.isArray(r.recipeYield) ? r.recipeYield[0] : r.recipeYield;
+    if (typeof yieldText === 'number') portionen = yieldText;
+    else if (typeof yieldText === 'string'){ const ym = yieldText.match(/\d+/); if (ym) portionen = parseInt(ym[0], 10); }
+    const zeit = dauerZuMinuten(r.totalTime) || dauerZuMinuten(r.cookTime) || dauerZuMinuten(r.prepTime);
+    return { name: (r.name || '').replace(/<[^>]+>/g, '').trim(), zutaten, schritte, zeit, portionen };
+  }
+  return null;
+}
+
+/* ---------- Koch-Timer: Zeitangaben in Schritten finden (Punkt 8) ---------- */
+function findeZeiten(text){
+  const fund = [];
+  const re = /(\d+(?:[.,]\d+)?)\s*(stunden?|std\.?|h|minuten?|min\.?|sekunden?|sek\.?)\b/gi;
+  let m;
+  while ((m = re.exec(text || '')) !== null){
+    const wert = parseFloat(m[1].replace(',', '.'));
+    const einheit = m[2].toLowerCase();
+    const faktor = /^(stunde|std|h)/.test(einheit) ? 3600 : (/^(sek|sekunde)/.test(einheit) ? 1 : 60);
+    fund.push({ text: m[0], sekunden: Math.round(wert * faktor), start: m.index, ende: m.index + m[0].length });
+  }
+  const hw = (text || '').toLowerCase().indexOf('halbe stunde');
+  if (hw >= 0 && !fund.some(f => hw >= f.start && hw < f.ende)) fund.push({ text: 'halbe Stunde', sekunden: 1800, start: hw, ende: hw + 13 });
+  return fund.sort((a, b) => a.start - b.start);
+}
+
+/* ---------- Kassenbon-Abgleich (Punkt 16) ----------
+   OCR-Text Zeile für Zeile gegen die Zutaten abgleichen. Zeilen mit
+   Summen-/Zahlungs-Begriffen werden übersprungen; ein erkannter
+   Endpreis wird mit ausgegeben. */
+const BON_IGNORIEREN = /(summe|gesamt|mwst|mehrwertsteuer|rückgeld|rueckgeld|bar\b|karte|ec\b|visa|danke|bon-?nr|kasse|filiale|datum|uhrzeit|steuer|brutto|netto|betrag eur|zu zahlen|wechselgeld|tse|kundenbon|beleg)/i;
+function bonZeilenZuordnen(ocrText){
+  const ergebnis = [];
+  (ocrText || '').split(/\r?\n/).forEach(rohe => {
+    const zeile = rohe.trim();
+    if (zeile.length < 3 || BON_IGNORIEREN.test(zeile)) return;
+    const preisM = zeile.match(/(\d{1,3}[.,]\d{2})\s*(€|eur)?\s*[ab]?\s*$/i);
+    const ohnePreis = preisM ? zeile.slice(0, preisM.index).trim() : zeile;
+    if (!/[a-zäöüß]/i.test(ohnePreis)) return;
+    const vorschlaege = zutatVorschlaege(ohnePreis, 3);
+    /* Zeilen ganz ohne Preis und ohne Zutaten-Treffer sind Kopf-/
+       Fußzeilen des Bons (Marktname, Adresse, Werbung) – überspringen. */
+    if (!preisM && !vorschlaege.length) return;
+    ergebnis.push({
+      zeile,
+      text: ohnePreis,
+      preis: preisM ? parseFloat(preisM[1].replace(',', '.')) : null,
+      vorschlaege,
+      zutat: vorschlaege.length ? vorschlaege[0] : ''
+    });
+  });
+  return ergebnis;
+}
+
 /* Geschätzte Kosten der angezeigten Woche aus der Einkaufsliste:
    Richtwerte vs. effektive Kosten (Angebotspreis, wo günstiger). */
 function wochenKosten(){
@@ -1001,8 +1743,10 @@ function budgetUebersicht(){
   const wk = wochenKosten();
   const gesamt = wk.effektiv;
   const rest = budget - gesamt;
+  const nw = wochenNaehrwerte();
   return { budget, gesamt, richtwertGesamt: wk.richtwert, ersparnis: wk.ersparnis, rest,
-    ueberschritten: rest < -0.005, treffer: wk.treffer, unbekannt: wk.unbekannt, artikel: wk.artikel };
+    ueberschritten: rest < -0.005, treffer: wk.treffer, unbekannt: wk.unbekannt, artikel: wk.artikel,
+    kalorien: nw ? Math.round(nw.kcal) : 0, kalorienProTag: nw ? Math.round(nw.kcal / 7) : 0 };
 }
 
 /* Einkaufsliste nach Supermarkt gruppieren: Zuerst wird jeder Posten mit
@@ -1100,18 +1844,30 @@ function autoPlanGenerieren(tage, budget, personen){
     h ^= h >>> 16;
     return (h >>> 0) / 4294967296;
   }
-  const frueh = [], mittagAlle = [], abend = [];
+  let frueh = [], mittagAlle = [], abend = [];
   daten.rezepte.forEach(r => {
     const kosten = rezeptKosten(r, personen);
     if (kosten == null) return;
-    const eintrag = { r, kosten, kostenPP: kosten / personen, zufall: zufall(r.id), quote: 0, treffer: 0, ersparnisPP: 0, angebotWert: 0 };
+    const eintrag = { r, kosten, kostenPP: kosten / personen, zufall: zufall(r.id), quote: 0, treffer: 0, ersparnisPP: 0, angebotWert: 0, mhdTreffer: 0, mhdWert: 0, saisonTreffer: 0, prioWert: 0, plusWert: 0, schlecht: false };
     if (r.kategorie === 'Frühstück') frueh.push(eintrag);
     else if (['Hauptgericht','Suppe','Salat'].includes(r.kategorie)){
       mittagAlle.push(eintrag);
       if (r.kategorie === 'Hauptgericht') abend.push(eintrag);
     }
   });
-  if (!frueh.length || !mittagAlle.length) return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true };
+  /* Ernährungs-Vorgabe aus den Einstellungen (Punkt 5): nur passende
+     Rezepte einplanen. Fällt eine Liste dadurch leer, bleibt die
+     ungefilterte Liste (die App weist ehrlich darauf hin). */
+  const ernaehrung = (daten.einstellungen && daten.einstellungen.ernaehrung) || 'alle';
+  let dietFallback = false;
+  if (ernaehrung !== 'alle'){
+    const ff = frueh.filter(x => rezeptDiaetOk(x.r, ernaehrung));
+    const fm = mittagAlle.filter(x => rezeptDiaetOk(x.r, ernaehrung));
+    const fa = abend.filter(x => rezeptDiaetOk(x.r, ernaehrung));
+    if (ff.length && fm.length && fa.length){ frueh = ff; mittagAlle = fm; abend = fa; }
+    else dietFallback = true;
+  }
+  if (!frueh.length || !mittagAlle.length) return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true, dietFallback };
 
   /* Günstigste sinnvolle Woche (bisheriges Verfahren, unverändert):
      Grundlage für mindestKosten und Rückfall bei zu knappem Budget. */
@@ -1149,7 +1905,7 @@ function autoPlanGenerieren(tage, budget, personen){
   const guenstigste = guenstigsteVariante();
   if (!abend.length || budget < guenstigste.kosten - 1e-9){
     return { eintraege: guenstigste.eintraege, kosten: guenstigste.kosten,
-      ueberBudget: guenstigste.kosten > budget, mindestKosten: guenstigste.kosten, unvollstaendig: false };
+      ueberBudget: guenstigste.kosten > budget, mindestKosten: guenstigste.kosten, unvollstaendig: false, dietFallback };
   }
   /* Angebots-Bewertung je Rezept (pro Portion, personenunabhängig):
      Richtwert gegen bestes aktives Angebot je Zutat.
@@ -1182,6 +1938,28 @@ function autoPlanGenerieren(tage, budget, personen){
     x.quote = richtwert > 0 ? Math.max(0, (richtwert - effektiv) / richtwert) : 0;
   });
 
+  /* Prioritäts-Wert (Punkte 1, 7, 10): Angebote wie bisher, dazu ein
+     starker Bonus für Gerichte mit bald ablaufenden Lager-Zutaten
+     (MHD ≤ 5 Tage oder schon abgelaufen, auf Angebots-Niveau: 1,5 je
+     Zutat), ein kleiner Saison-Bonus (0,2 je Saison-Zutat) und der
+     Favoriten-/Bewertungs-Bonus als plusWert (Fein-Sortierung).
+     prioWert ersetzt angebotWert in der Auswahl der Priorität 1. */
+  const planMonat = start.getMonth() + 1;
+  frueh.concat(mittagAlle).forEach(x => {
+    let mhdTreffer = 0;
+    x.r.zutaten.forEach(zz => {
+      if (!(lagerBestand(zz.name) > 0)) return;
+      const st = ablaufStatus(zz.name, 5);
+      if (st && st.status !== 'ok') mhdTreffer++;
+    });
+    x.mhdTreffer = mhdTreffer;
+    x.mhdWert = mhdTreffer * 1.5;
+    x.saisonTreffer = saisonTreffer(x.r, planMonat);
+    x.prioWert = x.angebotWert + x.mhdWert + x.saisonTreffer * 0.2;
+    x.plusWert = favoritenBonus(x.r.id);
+    x.schlecht = schlechtBewertet(x.r.id);
+  });
+
   /* Mittag-Muster der Woche: Suppe/Salat leicht bevorzugt, Reihenfolge
      deterministisch aus dem Wochenstart gemischt. */
   const mittagMuster = ['Hauptgericht','Hauptgericht','Suppe','Suppe','Suppe','Salat','Salat']
@@ -1206,14 +1984,21 @@ function autoPlanGenerieren(tage, budget, personen){
     let pool = liste.filter(x => (nutzung.get(x.r.id) || 0) < 2 && x.r.id !== verbotenId);
     if (!pool.length) pool = liste.filter(x => x.r.id !== verbotenId);
     if (!pool.length) pool = liste;
-    const mitAngebot = pool.filter(x => x.treffer > 0);
+    /* Priorität 1: Gerichte mit Angebots- ODER MHD-Treffer (bald
+       ablaufender Lagerbestand zählt wie ein Angebot, Punkt 1) –
+       Auswahl nach prioWert, dann Favoriten-Bonus, dann Zufall. */
+    const mitPrio = pool.filter(x => x.treffer > 0 || (x.mhdTreffer || 0) > 0);
     let bester;
-    if (mitAngebot.length){
-      bester = mitAngebot.slice().sort((a, b) =>
-        (b.angebotWert - a.angebotWert) || (b.zufall - a.zufall))[0];
+    if (mitPrio.length){
+      bester = mitPrio.slice().sort((a, b) =>
+        (b.prioWert - a.prioWert) || (b.plusWert - a.plusWert) || (b.zufall - a.zufall))[0];
     } else {
+      /* Priorität 2 (Abwechslung): schlecht bewertete Gerichte (≤ 2
+         Sterne, Punkt 7) zählen eine Nutzung extra und kommen so
+         seltener dran; Favoriten-Bonus bricht Gleichstände. */
+      const nutzEff = x => (nutzung.get(x.r.id) || 0) + (x.schlecht ? 1 : 0);
       bester = pool.slice().sort((a, b) =>
-        ((nutzung.get(a.r.id) || 0) - (nutzung.get(b.r.id) || 0)) || (b.zufall - a.zufall))[0];
+        (nutzEff(a) - nutzEff(b)) || (b.plusWert - a.plusWert) || (b.zufall - a.zufall))[0];
     }
     nutzung.set(bester.r.id, (nutzung.get(bester.r.id) || 0) + 1);
     return bester;
@@ -1260,8 +2045,8 @@ function autoPlanGenerieren(tage, budget, personen){
           const ersparnisPP = p.x.kostenPP - y.kostenPP;
           if (ersparnisPP <= 0) return;
           let wert = ersparnisPP / (1 + n * 0.5);
-          if (p.x.treffer > 0) wert *= 0.45; /* Angebots-Gericht möglichst behalten */
-          if (y.treffer > 0) wert *= 1.3;   /* Ersatz mit Angebots-Treffer bevorzugen */
+          if (p.x.treffer > 0 || (p.x.mhdTreffer || 0) > 0) wert *= 0.45; /* Angebots-/MHD-Gericht möglichst behalten */
+          if (y.treffer > 0 || (y.mhdTreffer || 0) > 0) wert *= 1.3;   /* Ersatz mit Angebots-/MHD-Treffer bevorzugen */
           if (!besterTausch || wert > besterTausch.wert + 1e-12){
             besterTausch = { p, y, ersparnis: ersparnisPP * personen, wert };
           }
@@ -1283,7 +2068,7 @@ function autoPlanGenerieren(tage, budget, personen){
   }
   return {
     eintraege: auswahl.map(p => ({ datum: p.datum, slotId: p.slotId, rezeptId: p.x.r.id, portionen: personen })),
-    kosten, ueberBudget: false, mindestKosten: guenstigste.kosten, unvollstaendig: false
+    kosten, ueberBudget: false, mindestKosten: guenstigste.kosten, unvollstaendig: false, dietFallback
   };
 }
 /* ---------- Zustand ---------- */
@@ -1316,8 +2101,11 @@ function normalisieren(d){
     w.plan = w.plan || {}; w.erledigt = w.erledigt || {}; w.manuell = Array.isArray(w.manuell) ? w.manuell : [];
   });
   delete d.plan; delete d.erledigt; delete d.manuell;
+  if (!d.rezeptMeta || typeof d.rezeptMeta !== 'object' || Array.isArray(d.rezeptMeta)) d.rezeptMeta = {};
+  if (!Array.isArray(d.vorlagen)) d.vorlagen = [];
   if (!d.einstellungen || typeof d.einstellungen !== 'object') d.einstellungen = { wochenstart:'montag' };
   if (d.einstellungen.wochenstart !== 'sonntag') d.einstellungen.wochenstart = 'montag';
+  if (!['vegetarisch', 'vegan'].includes(d.einstellungen.ernaehrung)) d.einstellungen.ernaehrung = 'alle';
   /* Auto-Planer: Budget pro Woche (Standard 100 €) und Personen (Standard 2, 1–8) */
   if (typeof d.einstellungen.budget !== 'number' || !(d.einstellungen.budget > 0)) d.einstellungen.budget = 100;
   d.einstellungen.personen = Math.min(8, Math.max(1, Math.round(Number(d.einstellungen.personen) || 2)));
@@ -1478,6 +2266,7 @@ function zeigeBudgetUebersicht(){
     '<div class="budget-zeile"><span>Budget</span><strong>' + euro(b.budget) + '</strong></div>' +
     '<div class="budget-zeile"><span>Gesamtpreis der Woche (mit Angeboten)</span><strong>ca. ' + euro(b.gesamt) + '</strong></div>' +
     '<div class="budget-zeile"><span>Ersparnis durch Angebote</span><strong>ca. ' + euro(b.ersparnis) + '</strong></div>' +
+    (b.kalorien ? '<div class="budget-zeile"><span>Kalorien der geplanten Gerichte</span><strong>ca. ' + b.kalorien.toLocaleString('de-DE') + ' kcal diese Woche (≈ ' + b.kalorienProTag.toLocaleString('de-DE') + ' kcal/Tag)</strong></div>' : '') +
     restZeile +
     '<p class="budget-hinweis">Richtwerte/Schätzung – keine echten Ladenpreise.' +
     (b.unbekannt ? ' ' + b.unbekannt + ' Posten ohne Richtwert sind nicht eingerechnet.' : '') + '</p>';
@@ -1506,6 +2295,7 @@ function zeigePlaner(){
     }
   }
   zeigeBudgetUebersicht();
+  zeigeVorlagen();
   /* Auto-Planer-Felder mit den gespeicherten Werten synchronisieren */
   const bFeld = document.getElementById('ap-budget'), pFeld = document.getElementById('ap-personen');
   if (bFeld && document.activeElement !== bFeld) bFeld.value = daten.einstellungen.budget;
@@ -1578,6 +2368,9 @@ document.getElementById('auto-plan').addEventListener('click', () => {
       (wk.ersparnis > 0.005 ? ', aktuelle Angebote eingerechnet' : '') +
       '). Abwechslung und Angebote der Woche sind berücksichtigt – nächste Woche rotiert der Plan.';
   }
+  if (erg.dietFallback){
+    info.textContent += ' Hinweis: Für die eingestellte Ernährung (' + (daten.einstellungen.ernaehrung === 'vegan' ? 'vegan' : 'vegetarisch') + ') gibt es nicht genug passende Rezepte für alle Mahlzeiten – der Plan enthält ausnahmsweise auch andere Gerichte.';
+  }
 });
 
 /* ---------- Picker (Gericht wählen) ---------- */
@@ -1646,17 +2439,69 @@ function zeigeFilter(){
     `<button type="button" class="chip${k === rezeptFilterKat ? ' aktiv' : ''}" data-kat="${esc(k)}">${esc(k)}</button>`).join('');
   filterZeile.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { rezeptFilterKat = c.dataset.kat; zeigeFilter(); zeigeRezepte(); }));
 }
+/* Sonderfilter (Punkte 3, 5, 7): Favoriten, Ernährung, Lager-Modus */
+let rezeptNurFav = false, rezeptDiaet = 'alle', rezeptLagerModus = false, rezeptNurKochbar = false;
+const sonderfilterZeile = document.getElementById('rezept-sonderfilter');
+function zeigeSonderfilter(){
+  if (!sonderfilterZeile) return;
+  const chips = [
+    { id: 'fav', label: '⭐ Nur Favoriten', aktiv: rezeptNurFav },
+    { id: 'vegetarisch', label: '🥦 Vegetarisch', aktiv: rezeptDiaet === 'vegetarisch' },
+    { id: 'vegan', label: '🌱 Vegan', aktiv: rezeptDiaet === 'vegan' },
+    { id: 'glutenfrei', label: '🌾 Glutenfrei', aktiv: rezeptDiaet === 'glutenfrei' },
+    { id: 'lager', label: '🗄️ Was kann ich damit kochen?', aktiv: rezeptLagerModus }
+  ];
+  if (rezeptLagerModus) chips.push({ id: 'kochbar', label: '✅ Nur komplett kochbar', aktiv: rezeptNurKochbar });
+  sonderfilterZeile.innerHTML = chips.map(c =>
+    `<button type="button" class="chip${c.aktiv ? ' aktiv' : ''}" data-sonder="${c.id}">${c.label}</button>`).join('') +
+    '<span class="sonderfilter-hinweis">Ernährungs-Kennzeichen werden aus den Zutaten abgeleitet – Orientierung, keine Garantie.</span>';
+  sonderfilterZeile.querySelectorAll('[data-sonder]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.sonder;
+    if (id === 'fav') rezeptNurFav = !rezeptNurFav;
+    else if (id === 'lager'){ rezeptLagerModus = !rezeptLagerModus; if (!rezeptLagerModus) rezeptNurKochbar = false; }
+    else if (id === 'kochbar') rezeptNurKochbar = !rezeptNurKochbar;
+    else rezeptDiaet = (rezeptDiaet === id) ? 'alle' : id;
+    zeigeSonderfilter(); zeigeRezepte();
+  }));
+}
 function zeigeRezepte(){
   const f = document.getElementById('rezept-suche').value.toLowerCase();
   const liste = document.getElementById('rezept-liste');
-  const treffer = daten.rezepte.filter(r =>
+  let treffer = daten.rezepte.filter(r =>
     (rezeptFilterKat === 'Alle' || r.kategorie === rezeptFilterKat) &&
-    (!f || r.name.toLowerCase().includes(f) || r.zutaten.some(zz => zz.name.toLowerCase().includes(f))));
-  liste.innerHTML = treffer.map(r => `<button type="button" class="rezept-karte" data-id="${r.id}">
+    (!f || r.name.toLowerCase().includes(f) || r.zutaten.some(zz => zz.name.toLowerCase().includes(f))) &&
+    (!rezeptNurFav || rezeptMeta(r.id).fav) &&
+    rezeptDiaetOk(r, rezeptDiaet));
+  /* „Was kann ich damit kochen?“ (Punkt 3): nach Lager-Abdeckung
+     sortieren; Ersetzungen zählen als vorhanden (gekennzeichnet). */
+  const deckungen = new Map();
+  if (rezeptLagerModus){
+    treffer.forEach(r => deckungen.set(r.id, lagerAbdeckung(r)));
+    if (rezeptNurKochbar) treffer = treffer.filter(r => deckungen.get(r.id).komplett);
+    treffer = treffer.slice().sort((a, b) => {
+      const da = deckungen.get(a.id), db = deckungen.get(b.id);
+      return ((db.vorhanden / Math.max(1, db.gesamt)) - (da.vorhanden / Math.max(1, da.gesamt))) ||
+        (db.vorhanden - da.vorhanden) || a.name.localeCompare(b.name, 'de');
+    });
+  }
+  liste.innerHTML = treffer.map(r => {
+    const meta = rezeptMeta(r.id);
+    const flags = rezeptFlags(r);
+    const badges = (meta.fav ? ' ⭐' : '') + (meta.sterne ? ' ' + '★'.repeat(meta.sterne) : '') +
+      (flags.vegan ? ' 🌱' : (flags.vegetarisch ? ' 🥦' : ''));
+    let lagerZeile = '';
+    if (rezeptLagerModus){
+      const d = deckungen.get(r.id);
+      lagerZeile = `<span class="r-lager">🗄️ Du hast ${d.vorhanden} von ${d.gesamt} Zutaten` +
+        (d.perErsatz ? ' (davon ' + d.perErsatz + '× per Ersatz-Zutat)' : '') +
+        (d.komplett ? ' – komplett kochbar ✅' : (d.fehlend.length ? ' · fehlt: ' + esc(d.fehlend.slice(0, 3).join(', ')) + (d.fehlend.length > 3 ? ' …' : '') : '')) + '</span>';
+    }
+    return `<button type="button" class="rezept-karte" data-id="${r.id}">
       <span class="rezept-icon">${esc(r.icon || KATEGORIE_ICONS[r.kategorie] || '🍽️')}</span>
-      <span><span class="r-name">${esc(r.name)}</span><span class="r-meta">${esc(r.kategorie)} · ${r.zeit} Min. · ${r.portionen} Portionen · ${r.zutaten.length} Zutaten</span></span>
+      <span><span class="r-name">${esc(r.name)}${badges}</span><span class="r-meta">${esc(r.kategorie)} · ${r.zeit} Min. · ${r.portionen} Portionen · ${r.zutaten.length} Zutaten</span>${lagerZeile}</span>
       <span class="r-pfeil">›</span>
-    </button>`).join('');
+    </button>`;
+  }).join('');
   document.getElementById('rezept-leer').hidden = treffer.length > 0;
   liste.querySelectorAll('.rezept-karte').forEach(b => b.addEventListener('click', () => oeffneDetail(b.dataset.id)));
 }
@@ -1675,12 +2520,15 @@ function zeigeDetail(){
   document.getElementById('detail-titel').textContent = (r.icon || '🍽️') + ' ' + r.name;
   const faktor = detailPortionen / r.portionen;
   const zutaten = r.zutaten.map(zz => {
-    if (zz.menge == null) return `<li>${esc(zz.name)}</li>`;
+    /* Ersetzungs-Hinweis (Punkt 17) */
+    const ersatz = ersatzFuer(zz.name);
+    const ersatzHtml = ersatz.length ? ` <span class="ersatz-hinweis">(Ersetzen: ${esc(ersatz.join(' oder '))})</span>` : '';
+    if (zz.menge == null) return `<li>${esc(zz.name)}${ersatzHtml}</li>`;
     /* Wie in der Einkaufsliste: erst auf g/ml normalisieren, dann wieder
        hübsch anzeigen (1000 ml → 1 l, 1200 ml → 1,2 l, 1000 g → 1 kg) */
     const norm = normEinheit(zz.menge * faktor, zz.einheit || '');
     const anz = anzeigeMenge(norm.menge, norm.einheit);
-    return `<li><strong>${zahl(anz.menge)}${anz.einheit ? ' ' + esc(anz.einheit) : ''}</strong> ${esc(zz.name)}</li>`;
+    return `<li><strong>${zahl(anz.menge)}${anz.einheit ? ' ' + esc(anz.einheit) : ''}</strong> ${esc(zz.name)}${ersatzHtml}</li>`;
   }).join('');
   const schritte = (r.schritte || '').split('\n').map(s => s.trim()).filter(Boolean);
   const presets = [1, 2, 4, 6, 8].map(n =>
@@ -1689,19 +2537,65 @@ function zeigeDetail(){
   const kostenZeile = kostenGesamt != null
     ? `<p class="kosten-zeile">💶 ca. ${euro(kostenGesamt / detailPortionen)} pro Portion · ca. ${euro(kostenGesamt)} für ${detailPortionen} ${detailPortionen === 1 ? 'Portion' : 'Portionen'} <span class="kosten-hinweis">(Richtwerte/Schätzung – keine echten Ladenpreise)</span></p>`
     : `<p class="kosten-zeile">💶 Kosten nicht berechenbar – für mindestens eine Zutat fehlt ein Richtwert. <span class="kosten-hinweis">(Richtwerte/Schätzung)</span></p>`;
+  /* Erweiterungspaket: Meta (Punkt 7), Kennzeichen (Punkt 5),
+     Saison (Punkt 10), Nährwerte (Punkt 4), Lager-Abdeckung (Punkt 3) */
+  const meta = rezeptMeta(r.id);
+  const flags = rezeptFlags(r);
+  const flagText = (flags.vegan ? '🌱 Vegan' : (flags.vegetarisch ? '🥦 Vegetarisch' : '🍗 Mit Fleisch oder Fisch')) +
+    (flags.glutenfrei ? ' · 🌾 Glutenfrei' : '') + ' <span class="kosten-hinweis">(aus den Zutaten abgeleitet – Orientierung, keine Garantie)</span>';
+  const saisonZutaten = r.zutaten.filter(zz => hatSaison(zz.name, new Date().getMonth() + 1)).map(zz => zz.name);
+  const nw = naehrwerteRezept(r, detailPortionen);
+  const nwZeile = nw
+    ? `<p class="kosten-zeile">🔥 Nährwerte: ca. ${Math.round(nw.kcal / detailPortionen)} kcal pro Portion · Eiweiß ca. ${Math.round(nw.eiweiss / detailPortionen)} g · Fett ca. ${Math.round(nw.fett / detailPortionen)} g · Kohlenhydrate ca. ${Math.round(nw.kh / detailPortionen)} g <span class="kosten-hinweis">(Richtwerte aus Standard-Nährwerttabellen, z. B. Bundeslebensmittelschlüssel – Schätzung, keine Laborwerte)</span></p>`
+    : '';
+  const deckung = lagerAbdeckung(r);
+  const lagerZeile = `<p class="kosten-zeile">🗄️ Lager-Abdeckung: Du hast ${deckung.vorhanden} von ${deckung.gesamt} Zutaten` +
+    (deckung.perErsatz ? ' (davon ' + deckung.perErsatz + '× per Ersatz-Zutat)' : '') +
+    (deckung.komplett ? ' – komplett kochbar ✅' : (deckung.fehlend.length ? ' · fehlt: ' + esc(deckung.fehlend.join(', ')) : '')) + '</p>';
+  const sterneHtml = [1, 2, 3, 4, 5].map(n =>
+    `<button type="button" class="stern${meta.sterne >= n ? ' an' : ''}" data-stern="${n}" aria-label="${n} von 5 Sternen">★</button>`).join('');
+  const metaBlock = `
+    <div class="rezept-meta-box">
+      <div class="meta-zeile">
+        <button type="button" class="knopf sekundaer klein" id="d-fav">${meta.fav ? '⭐ Favorit' : '☆ Als Favorit merken'}</button>
+        <span class="sterne">${sterneHtml}</span>
+        ${meta.sterne ? '<button type="button" class="mini-link" id="d-sterne-weg">Bewertung löschen</button>' : ''}
+      </div>
+      <div class="meta-zeile"><span>Zuletzt gekocht: <strong>${meta.zuletztGekocht ? datumVonText(meta.zuletztGekocht).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : 'noch nie'}</strong></span></div>
+      <label class="meta-notiz">Deine Notiz zum Rezept
+        <textarea id="d-notiz" rows="2" maxlength="300" placeholder="z. B. Nächstes Mal weniger Salz …">${esc(meta.notiz || '')}</textarea>
+      </label>
+    </div>`;
   document.getElementById('detail-inhalt').innerHTML = `
     <div class="detail-meta">
       <span>${esc(r.kategorie)}</span><span>⏱ ${r.zeit} Minuten</span>
       <span>👥 <button type="button" class="mini-knopf" id="d-weniger" aria-label="Weniger Portionen">−</button> ${detailPortionen} Portionen <button type="button" class="mini-knopf" id="d-mehr" aria-label="Mehr Portionen">+</button></span>
     </div>
     <div class="preset-zeile"><span class="preset-label">Portionen:</span>${presets}</div>
+    <p class="flag-zeile">${flagText}</p>
+    ${saisonZutaten.length ? '<p class="flag-zeile">🌿 Hat gerade Saison: ' + esc(saisonZutaten.join(', ')) + '</p>' : ''}
+    ${metaBlock}
     ${kostenZeile}
+    ${nwZeile}
+    ${lagerZeile}
     <h3>Zutaten</h3><ul>${zutaten}</ul>
     ${schritte.length ? '<h3>Zubereitung</h3><ol>' + schritte.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : ''}`;
   document.getElementById('d-mehr').addEventListener('click', () => { detailPortionen = Math.min(24, detailPortionen + 1); zeigeDetail(); });
   document.getElementById('d-weniger').addEventListener('click', () => { detailPortionen = Math.max(1, detailPortionen - 1); zeigeDetail(); });
   document.querySelectorAll('#detail-inhalt [data-preset]').forEach(b => b.addEventListener('click', () => { detailPortionen = Number(b.dataset.preset); zeigeDetail(); }));
+  const favKnopf = document.getElementById('d-fav');
+  if (favKnopf) favKnopf.addEventListener('click', () => { rezeptMetaSetzen(detailId, { fav: !rezeptMeta(detailId).fav }); zeigeDetail(); zeigeRezepte(); });
+  document.querySelectorAll('#detail-inhalt [data-stern]').forEach(b => b.addEventListener('click', () => { rezeptMetaSetzen(detailId, { sterne: Number(b.dataset.stern) }); zeigeDetail(); zeigeRezepte(); }));
+  const sterneWeg = document.getElementById('d-sterne-weg');
+  if (sterneWeg) sterneWeg.addEventListener('click', () => { rezeptMetaSetzen(detailId, { sterne: 0 }); zeigeDetail(); zeigeRezepte(); });
+  const notizFeld = document.getElementById('d-notiz');
+  if (notizFeld) notizFeld.addEventListener('change', () => { rezeptMetaSetzen(detailId, { notiz: notizFeld.value.trim() }); });
 }
+document.getElementById('detail-gekocht').addEventListener('click', () => {
+  if (!detailId) return;
+  rezeptMetaSetzen(detailId, { zuletztGekocht: heuteIso() });
+  zeigeDetail();
+});
 document.getElementById('detail-bearbeiten').addEventListener('click', () => { detailRahmen.hidden = true; oeffneFormular(detailId); });
 document.getElementById('detail-loeschen').addEventListener('click', () => {
   const r = rezept(detailId); if (!r) return;
@@ -1835,6 +2729,17 @@ function zeigeListe(){
       if (wk.ersparnis > 0.005) zeile += ' Geschätzte Ersparnis: ca. ' + euro(wk.ersparnis) + ' gegenüber den Richtwerten.';
       infoBox.innerHTML = '<p class="angebote-summary">' + zeile + '<br><span class="angebote-stand">' + standText + ' · Alle Preise sind Richtwerte/Schätzungen – regionale Abweichungen möglich.</span></p>';
     }
+  }
+  /* Preisvergleich (Punkt 15): ehrlich nur über Artikel mit Angeboten */
+  const kvBox = document.getElementById('korb-vergleich');
+  if (kvBox){
+    const kv = korbVergleich(artikel, tage);
+    kvBox.innerHTML = kv
+      ? '<p class="angebote-summary">🧮 Preisvergleich über ' + kv.artikel + ' Artikel mit Angeboten: Im besten Laden-Mix kosten sie ca. ' + euro(kv.mix) +
+        ', alles bei einem Laden (' + esc(kv.einzelLaden) + ') ca. ' + euro(kv.einzelSumme) +
+        (kv.ersparnis > 0.005 ? ' – der Mix spart ca. ' + euro(kv.ersparnis) + '.' : '.') +
+        '<br><span class="angebote-stand">Nur über Artikel mit Angeboten gerechnet; fehlt einem Laden ein Angebot für einen Artikel, ist dort der Richtwert angesetzt. Alle Werte sind Richtwerte/Schätzungen.</span></p>'
+      : '';
   }
   /* Fortschritt zählt nur echte Kauf-Posten: Was vollständig im Lager
      liegt, muss nicht abgehakt werden. */
@@ -1979,11 +2884,27 @@ function lagerZeileHtml(n){
   const pack = packungFuer(n);
   const bestand = lagerBestand(n);
   const fmt = z => zahl(z.menge) + (z.einheit ? ' ' + esc(z.einheit) : '');
-  return `<div class="lager-zeile${bestand > 0 ? '' : ' leer'}">
+  /* Erweiterungspaket: MHD (Punkt 1), Mindestbestand (Punkt 12),
+     Lagerort + Tipp (Punkt 11), Wegwerfen (Punkt 18) */
+  const st = bestand > 0 ? ablaufStatus(n) : null;
+  const mhd = mhdFuer(n);
+  const mind = mindestFuer(n);
+  const warnKlasse = st && st.status !== 'ok' ? (st.status === 'abgelaufen' ? ' mhd-abgelaufen' : ' mhd-bald') : '';
+  const warnHtml = st && st.status === 'abgelaufen'
+    ? `<span class="mhd-warn abgelaufen">⛔ MHD abgelaufen (seit ${-st.tage} ${st.tage === -1 ? 'Tag' : 'Tagen'}, ${esc(mhd)}) – bitte prüfen</span>`
+    : (st && st.status === 'bald'
+      ? `<span class="mhd-warn bald">⏳ Läuft ${st.tage === 0 ? 'heute' : 'in ' + st.tage + (st.tage === 1 ? ' Tag' : ' Tagen')} ab (MHD ${esc(mhd)}) – zuerst verbrauchen</span>` : '');
+  const neigeHtml = gehtZurNeige(n)
+    ? `<span class="neige-hinweis">📉 Geht zur Neige: Bestand unter Mindestbestand (${fmt(anzeigeMenge(mind, fam))}) – per „Grundvorrat ergänzen“ auf die Einkaufsliste setzbar.</span>` : '';
+  const ortOptionen = LAGERORTE.map(o => `<option value="${o.id}"${o.id === lagerortFuer(n) ? ' selected' : ''}>${o.icon} ${o.name}</option>`).join('');
+  const tipp = lagerTipp(n);
+  return `<div class="lager-zeile${bestand > 0 ? '' : ' leer'}${warnKlasse}">
     <div class="lager-info">
       <span class="lager-name">${esc(lagerAnzeigeName(n))}</span>
       <span class="lager-pack">1 ${esc(pack.b)} = ${fmt(anzeigeMenge(pack.m, fam))}${pack.lose ? ' · lose Ware (Referenzmenge)' : ''}</span>
       <span class="lager-bestand">Bestand: <strong>${bestand > 0 ? fmt(anzeigeMenge(bestand, fam)) : '0 ' + esc(fam)}</strong></span>
+      ${warnHtml}${neigeHtml}
+      ${bestand > 0 && tipp ? `<span class="lager-tipp">💡 ${esc(tipp)}</span>` : ''}
     </div>
     <div class="lager-steuerung">
       <button type="button" data-lager-minus="${esc(n)}" aria-label="Bestand verringern">−</button>
@@ -1992,24 +2913,73 @@ function lagerZeileHtml(n){
       <button type="button" data-lager-plus="${esc(n)}" aria-label="Bestand erhöhen">+</button>
       <button type="button" class="knopf sekundaer klein" data-lager-pack="${esc(n)}">+1 ${esc(pack.b)}</button>
     </div>
+    <div class="lager-meta-zeile">
+      <label>MHD <input type="date" data-lager-mhd="${esc(n)}" value="${esc(mhd)}" aria-label="Mindesthaltbarkeitsdatum von ${esc(lagerAnzeigeName(n))}"></label>
+      <label>Mindest <input type="number" data-lager-mindest="${esc(n)}" value="${mind || ''}" min="0" step="${lagerSchritt(n)}" placeholder="–" aria-label="Mindestbestand von ${esc(lagerAnzeigeName(n))} in ${esc(fam)}"> ${esc(fam)}</label>
+      <label>Ort <select data-lager-ort="${esc(n)}" aria-label="Lagerort von ${esc(lagerAnzeigeName(n))}">${ortOptionen}</select></label>
+      <button type="button" class="knopf gefahr dezent klein" data-lager-wegwerf="${esc(n)}">🗑 Weggeworfen</button>
+    </div>
   </div>`;
 }
+/* Ablauf-Warnungen oben im Lager (Punkt 1) */
+function zeigeAblaufBox(){
+  const box = document.getElementById('lager-ablauf');
+  if (!box) return;
+  const liste = baldAblaufendListe();
+  if (!liste.length){ box.innerHTML = ''; return; }
+  const zeile = x => {
+    const anz = anzeigeMenge(x.bestand, basisFamilie(x.name));
+    return `<div class="ablauf-zeile ${x.st.status}"><span>${x.st.status === 'abgelaufen' ? '⛔' : '⏳'} <strong>${esc(lagerAnzeigeName(x.name))}</strong></span><span>${x.st.status === 'abgelaufen' ? 'abgelaufen am ' : 'läuft ab am '}${datumVonText(x.mhd).toLocaleDateString('de-DE')} · Bestand: ${zahl(anz.menge)}${anz.einheit ? ' ' + esc(anz.einheit) : ''}</span></div>`;
+  };
+  const abgelaufen = liste.filter(x => x.st.status === 'abgelaufen');
+  const bald = liste.filter(x => x.st.status === 'bald');
+  box.innerHTML = '<div class="ablauf-box">' +
+    (abgelaufen.length ? '<h4>⛔ Abgelaufen – bitte prüfen, ob noch genießbar</h4>' + abgelaufen.map(zeile).join('') : '') +
+    (bald.length ? '<h4>⏳ Läuft bald ab (≤ 3 Tage) – zuerst verbrauchen</h4>' + bald.map(zeile).join('') : '') +
+    '<p class="ablauf-hinweis">Der Auto-Planer bevorzugt Gerichte mit diesen Zutaten automatisch, damit nichts verdirbt.</p></div>';
+}
+/* Wegwerf-Tagebuch unter dem Lager (Punkt 18) */
+function zeigeWegwerfBox(){
+  const box = document.getElementById('wegwerf-box');
+  if (!box) return;
+  const liste = lagerMeta.weggeworfen;
+  if (!liste.length){ box.innerHTML = ''; return; }
+  const stat = wegwerfStatistik();
+  const zeilen = liste.slice(-8).reverse().map(e => {
+    const anz = anzeigeMenge(e.menge, basisFamilie(e.name));
+    return `<div class="wegwerf-zeile"><span>🗑️ ${esc(lagerAnzeigeName(e.name))} – ${zahl(anz.menge)}${anz.einheit ? ' ' + esc(anz.einheit) : ''}</span><span>${datumVonText(e.datum).toLocaleDateString('de-DE')}${e.grund ? ' · ' + esc(e.grund) : ''}</span></div>`;
+  }).join('');
+  box.innerHTML = `<div class="wegwerf-box"><h4>🗑️ Wegwerf-Tagebuch</h4><p class="auto-info">${stat.eintraege} ${stat.eintraege === 1 ? 'Eintrag' : 'Einträge'} · geschätzter Wert des Weggeworfenen: ca. ${euro(stat.wert)} (Richtwerte)</p>${zeilen}</div>`;
+}
+let lagerAnsicht = 'gang';
 function zeigeLager(){
   const box = document.getElementById('lager-inhalt');
   if (!box) return;
+  zeigeAblaufBox();
+  zeigeWegwerfBox();
   const suche = lagerSuche.trim().toLowerCase();
   const namen = Object.keys(PREISE);
   const vorraetig = namen.filter(n => lagerBestand(n) > 0).length;
   const kopf = document.getElementById('lager-zusammenfassung');
   if (kopf) kopf.textContent = vorraetig + ' von ' + namen.length + ' Zutaten sind vorrätig.';
+  /* Gruppierung: nach Gang (Standard) oder nach Lagerort (Punkt 11) */
+  let gruppen;
+  if (lagerAnsicht === 'gang'){
+    gruppen = GAENGE.map(gang => ({ titel: gangIcon(gang) + ' ' + gang, namen: namen.filter(n => gangFuer(n) === gang) }));
+  } else if (lagerAnsicht === 'orte'){
+    gruppen = LAGERORTE.map(o => ({ titel: o.icon + ' ' + o.name, namen: namen.filter(n => lagerortFuer(n) === o.id) }));
+  } else {
+    const ort = LAGERORTE.find(o => o.id === lagerAnsicht);
+    gruppen = ort ? [{ titel: ort.icon + ' ' + ort.name, namen: namen.filter(n => lagerortFuer(n) === ort.id) }] : [];
+  }
   let html = '';
   let treffer = 0;
-  GAENGE.forEach(gang => {
-    const gruppe = namen.filter(n => gangFuer(n) === gang && (!suche || n.includes(suche)));
+  gruppen.forEach(g => {
+    const gruppe = g.namen.filter(n => !suche || n.includes(suche));
     if (!gruppe.length) return;
     /* Vorrätige zuerst, leere Bestände ausgegraut ans Gruppenende */
     gruppe.sort((a, b) => ((lagerBestand(b) > 0) - (lagerBestand(a) > 0)) || a.localeCompare(b, 'de'));
-    html += `<div class="gang-gruppe"><h4>${gangIcon(gang)} ${gang}</h4>`;
+    html += `<div class="gang-gruppe"><h4>${g.titel}</h4>`;
     gruppe.forEach(n => { treffer++; html += lagerZeileHtml(n); });
     html += '</div>';
   });
@@ -2035,7 +3005,35 @@ function zeigeLager(){
     lagerSetzen(n, isNaN(wert) ? 0 : wert);
     zeigeLager();
   }));
+  box.querySelectorAll('[data-lager-mhd]').forEach(inp => inp.addEventListener('change', () => {
+    mhdSetzen(inp.dataset.lagerMhd, inp.value || null);
+    zeigeLager();
+  }));
+  box.querySelectorAll('[data-lager-mindest]').forEach(inp => inp.addEventListener('change', () => {
+    const wert = parseFloat(String(inp.value).replace(',', '.'));
+    mindestSetzen(inp.dataset.lagerMindest, isNaN(wert) ? 0 : wert);
+    zeigeLager();
+  }));
+  box.querySelectorAll('[data-lager-ort]').forEach(sel => sel.addEventListener('change', () => {
+    lagerortSetzen(sel.dataset.lagerOrt, sel.value);
+    zeigeLager();
+  }));
+  box.querySelectorAll('[data-lager-wegwerf]').forEach(b => b.addEventListener('click', () => {
+    const n = b.dataset.lagerWegwerf;
+    const bestand = lagerBestand(n);
+    const status = document.getElementById('lager-status');
+    if (!(bestand > 0)){ if (status) status.textContent = 'Kein Bestand vorhanden, der weggeworfen werden könnte.'; return; }
+    const eingabe = prompt('Wie viel von „' + lagerAnzeigeName(n) + '“ wurde weggeworfen? Angabe in ' + basisFamilie(n) + ' (Bestand: ' + bestand + ')', String(bestand));
+    if (eingabe === null) return;
+    const menge = parseFloat(String(eingabe).replace(',', '.'));
+    if (isNaN(menge) || menge <= 0){ alert('Bitte eine gültige Menge eingeben.'); return; }
+    const grund = prompt('Grund (optional, z. B. abgelaufen oder verschimmelt):', '') || '';
+    if (!wegwerfen(n, menge, grund)){ alert('Die Menge ist größer als der Bestand.'); return; }
+    zeigeLager(); zeigeListe(); zeigeBadge();
+    if (status) status.textContent = '🗑️ ' + lagerAnzeigeName(n) + ' wurde als weggeworfen vermerkt und vom Bestand abgezogen.';
+  }));
 }
+document.getElementById('lager-ansicht').addEventListener('change', e => { lagerAnsicht = e.target.value; zeigeLager(); });
 document.getElementById('lager-suche').addEventListener('input', e => { lagerSuche = e.target.value; zeigeLager(); });
 document.getElementById('lager-verbrauch').addEventListener('click', () => {
   /* Aktion (b): Bedarf der aktuell angezeigten Woche vom Bestand abziehen */
@@ -2060,11 +3058,23 @@ document.getElementById('detail-kochen').addEventListener('click', () => {
     return `<li><strong>${zahl(anz.menge)}${anz.einheit ? ' ' + esc(anz.einheit) : ''}</strong> ${esc(zz.name)}</li>`;
   }).join('');
   const schritte = (r.schritte || '').split('\n').map(s => s.trim()).filter(Boolean);
+  aktiveKochSchritte = schritte;
   document.getElementById('koch-titel').textContent = (r.icon || '🍽️') + ' ' + r.name;
   document.getElementById('koch-meta').textContent = detailPortionen + (detailPortionen === 1 ? ' Portion' : ' Portionen') + ' · ' + r.zeit + ' Minuten';
+  /* Zeitangaben in den Schritten werden antippbare Timer (Punkt 8),
+     dazu ein Vorlese-Knopf je Schritt. */
+  const schritteHtml = schritte.map((s, i) => {
+    const chips = findeZeiten(s).map(z =>
+      `<button type="button" class="timer-chip" data-timer="${z.sekunden}">⏱ ${esc(z.text)}</button>`).join('');
+    return `<li><span>${esc(s)}</span>${chips ? ' ' + chips : ''} <button type="button" class="koch-vorlesen-knopf" data-vorlesen="${i}" aria-label="Schritt vorlesen">🔊</button></li>`;
+  }).join('');
   document.getElementById('koch-inhalt').innerHTML =
     '<h3>Zutaten</h3><ul>' + zutaten + '</ul>' +
-    (schritte.length ? '<h3>Zubereitung</h3><ol>' + schritte.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : '');
+    (schritte.length ? '<h3>Zubereitung</h3><ol>' + schritteHtml + '</ol><p class="koch-hinweis">⏱ Tippe auf eine Zeitangabe, um einen Timer zu starten. 🔊 liest den Schritt vor.</p>' : '');
+  document.querySelectorAll('#koch-inhalt [data-timer]').forEach(chip =>
+    chip.addEventListener('click', () => timerKlick(chip)));
+  document.querySelectorAll('#koch-inhalt [data-vorlesen]').forEach(b =>
+    b.addEventListener('click', () => sprich(aktiveKochSchritte[Number(b.dataset.vorlesen)] || '')));
   kochRahmen.hidden = false;
   kochRahmen.scrollTop = 0;
   /* Bildschirm wach halten, solange gekocht wird (falls das Gerät es erlaubt) */
@@ -2074,9 +3084,76 @@ document.getElementById('detail-kochen').addEventListener('click', () => {
 });
 function schliesseKochmodus(){
   kochRahmen.hidden = true;
+  timerZustaende.forEach(iv => clearInterval(iv));
+  timerZustaende.clear();
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
   if (wachSperre){ wachSperre.release().catch(() => {}); wachSperre = null; }
 }
 document.getElementById('koch-schliessen').addEventListener('click', schliesseKochmodus);
+/* ---------- Koch-Timer & Vorlesen (Punkt 8) ---------- */
+let aktiveKochSchritte = [];
+const timerZustaende = new Map();
+function timerSignal(){
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]); } catch (e) {}
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctxA = new AC();
+    [0, 0.3, 0.6].forEach(versatz => {
+      const o = ctxA.createOscillator(), g = ctxA.createGain();
+      o.connect(g); g.connect(ctxA.destination);
+      o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.12;
+      o.start(ctxA.currentTime + versatz); o.stop(ctxA.currentTime + versatz + 0.2);
+    });
+  } catch (e) {}
+}
+function timerKlick(chip){
+  if (timerZustaende.has(chip)){
+    clearInterval(timerZustaende.get(chip));
+    timerZustaende.delete(chip);
+    chip.classList.remove('laeuft');
+    chip.textContent = chip.dataset.original;
+    return;
+  }
+  let rest = Number(chip.dataset.timer) || 0;
+  if (!chip.dataset.original) chip.dataset.original = chip.textContent;
+  chip.classList.add('laeuft');
+  const anzeigen = () => { chip.textContent = '⏱ ' + Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0') + ' – tippen zum Stoppen'; };
+  anzeigen();
+  const iv = setInterval(() => {
+    rest--;
+    if (rest <= 0){
+      clearInterval(iv);
+      timerZustaende.delete(chip);
+      chip.classList.remove('laeuft');
+      chip.classList.add('fertig');
+      chip.textContent = '⏰ Zeit um!';
+      timerSignal();
+      setTimeout(() => { chip.textContent = chip.dataset.original; chip.classList.remove('fertig'); }, 5000);
+      return;
+    }
+    anzeigen();
+  }, 1000);
+  timerZustaende.set(chip, iv);
+}
+function sprich(text){
+  try {
+    if (!('speechSynthesis' in window) || !text) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'de-DE';
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+document.getElementById('koch-vorlesen').addEventListener('click', () => {
+  const r = rezept(detailId); if (!r) return;
+  sprich(r.name + '. Zutaten: ' + r.zutaten.map(zz => zz.name).join(', ') + '. Zubereitung: ' + aktiveKochSchritte.join('. '));
+});
+document.getElementById('koch-gekocht').addEventListener('click', e => {
+  if (!detailId) return;
+  rezeptMetaSetzen(detailId, { zuletztGekocht: heuteIso() });
+  e.target.textContent = '✓ Als gekocht vermerkt';
+});
 
 /* ---------- Rezept-Import (Text einfügen) ---------- */
 const importRahmen = document.getElementById('import-rahmen');
@@ -2128,13 +3205,100 @@ function importAuswerten(){
   });
 }
 document.getElementById('import-auswerten').addEventListener('click', importAuswerten);
+/* Rezept-Import per Link (Punkt 6): schema.org/Recipe (JSON-LD) lesen.
+   Ehrliche Grenze: Die meisten Rezeptseiten verbieten den Abruf aus
+   fremden Apps heraus (CORS) – dann klare Meldung und nahtloser
+   Wechsel zum Text-Einfügen. Bewusst KEINE Proxy-Dienste. */
+document.getElementById('import-link-laden').addEventListener('click', async () => {
+  const urlFeld = document.getElementById('import-url');
+  const info = document.getElementById('import-link-info');
+  const url = urlFeld.value.trim();
+  if (!/^https?:\/\//i.test(url)){ info.textContent = 'Bitte einen gültigen Link einfügen (beginnt mit https://).'; return; }
+  info.textContent = '⏳ Seite wird geladen …';
+  let html = null;
+  try {
+    const antwort = await fetch(url);
+    if (!antwort.ok) throw new Error('HTTP ' + antwort.status);
+    html = await antwort.text();
+  } catch (e) {
+    info.textContent = '⚠️ Die Seite konnte nicht geladen werden. Die meisten Rezeptseiten blockieren den direkten Abruf aus anderen Apps (CORS-Schutz) – das ist kein Fehler bei dir. Kopiere das Rezept stattdessen als Text und füge es unten ein.';
+    document.getElementById('import-text').focus();
+    return;
+  }
+  const gefunden = extrahiereJsonLdRezept(html);
+  if (!gefunden || !gefunden.name){
+    info.textContent = '⚠️ Die Seite wurde geladen, enthält aber keine maschinenlesbaren Rezeptdaten (schema.org/Recipe). Bitte füge das Rezept stattdessen als Text unten ein.';
+    document.getElementById('import-text').focus();
+    return;
+  }
+  importRahmen.hidden = true;
+  oeffneFormular(null, {
+    name: gefunden.name, kategorie: 'Hauptgericht',
+    zeit: gefunden.zeit || 30, portionen: gefunden.portionen || 2,
+    zutaten: gefunden.zutaten.length ? gefunden.zutaten : [null, null, null],
+    schritte: gefunden.schritte || ''
+  });
+});
 
 /* ---------- Einstellungen ---------- */
 function zeigeEinstellungen(){
   const start = wochenstart();
   document.getElementById('ws-montag').classList.toggle('aktiv', start === 'montag');
   document.getElementById('ws-sonntag').classList.toggle('aktiv', start === 'sonntag');
+  const ern = daten.einstellungen.ernaehrung || 'alle';
+  document.getElementById('ern-alle').classList.toggle('aktiv', ern === 'alle');
+  document.getElementById('ern-vegetarisch').classList.toggle('aktiv', ern === 'vegetarisch');
+  document.getElementById('ern-vegan').classList.toggle('aktiv', ern === 'vegan');
 }
+function setzeErnaehrung(wert){
+  daten.einstellungen.ernaehrung = wert;
+  speichern(); zeigeEinstellungen();
+}
+document.getElementById('ern-alle').addEventListener('click', () => setzeErnaehrung('alle'));
+document.getElementById('ern-vegetarisch').addEventListener('click', () => setzeErnaehrung('vegetarisch'));
+document.getElementById('ern-vegan').addEventListener('click', () => setzeErnaehrung('vegan'));
+/* Gemeinsamer Daten-Import für Backup-Datei und Export-Code:
+   übernimmt Rezepte/Pläne plus Lager und Lager-Meta (Punkte 1–18). */
+function datenImportieren(geparst){
+  daten = normalisieren(geparst);
+  if (geparst.lager && typeof geparst.lager === 'object'){
+    try { localStorage.setItem(LAGER_KEY, JSON.stringify(geparst.lager)); } catch (e) {}
+    lager = lagerLaden();
+  }
+  if (geparst.lagerMeta && typeof geparst.lagerMeta === 'object'){
+    lagerMeta = {
+      mhd: geparst.lagerMeta.mhd || {}, mindest: geparst.lagerMeta.mindest || {},
+      ort: geparst.lagerMeta.ort || {},
+      weggeworfen: Array.isArray(geparst.lagerMeta.weggeworfen) ? geparst.lagerMeta.weggeworfen : []
+    };
+    lagerMetaSpeichern();
+  }
+  wochenVersatz = 0;
+  speichern();
+  zeigePlaner(); zeigeFilter(); zeigeRezepte(); zeigeListe(); zeigeBadge(); zeigeEinstellungen(); zeigeLager();
+}
+/* Daten teilen per Export-Code (Punkt 14) */
+document.getElementById('code-erstellen').addEventListener('click', () => {
+  const ausgabe = document.getElementById('code-ausgabe');
+  ausgabe.value = exportCodeErstellen();
+  ausgabe.hidden = false;
+  document.getElementById('code-kopieren').hidden = false;
+  document.getElementById('code-info').textContent = 'Code erstellt. Kopiere ihn und füge ihn in der anderen Installation unter „Code importieren“ ein. Achtung: Der Code enthält deinen kompletten Datenstand.';
+});
+document.getElementById('code-kopieren').addEventListener('click', async () => {
+  const ausgabe = document.getElementById('code-ausgabe');
+  const info = document.getElementById('code-info');
+  try { await navigator.clipboard.writeText(ausgabe.value); info.textContent = '✓ Code in die Zwischenablage kopiert.'; }
+  catch (e) { ausgabe.hidden = false; ausgabe.select(); info.textContent = 'Bitte den Code im Feld von Hand markieren und kopieren.'; }
+});
+document.getElementById('code-import').addEventListener('click', () => {
+  const info = document.getElementById('code-info');
+  const obj = exportCodeLesen(document.getElementById('code-eingabe').value);
+  if (!obj){ info.textContent = '⚠️ Der Code konnte nicht gelesen werden – bitte vollständig und unverändert einfügen.'; return; }
+  if (!confirm('Daten per Code importieren? Dein aktueller Stand (Rezepte, Pläne, Listen, Lager) wird durch den Code ersetzt.')) return;
+  datenImportieren(obj);
+  info.textContent = '✓ Daten aus dem Code wurden übernommen.';
+});
 function setzeWochenstart(wert){
   daten.einstellungen.wochenstart = wert;
   speichern(); zeigeEinstellungen(); zeigePlaner(); zeigeListe(); zeigeBadge();
@@ -2142,7 +3306,7 @@ function setzeWochenstart(wert){
 document.getElementById('ws-montag').addEventListener('click', () => setzeWochenstart('montag'));
 document.getElementById('ws-sonntag').addEventListener('click', () => setzeWochenstart('sonntag'));
 document.getElementById('backup-export').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify({ ...daten, lager }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ ...daten, lager, lagerMeta }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -2163,14 +3327,7 @@ document.getElementById('backup-datei').addEventListener('change', e => {
       geparst.rezepte.every(r => r && typeof r.id === 'string' && typeof r.name === 'string' && Array.isArray(r.zutaten));
     if (!gueltig){ alert('Das ist kein gültiges Mise-Backup (Rezeptliste fehlt oder ist beschädigt).'); return; }
     if (!confirm('Backup importieren? Deine aktuellen Daten (Rezepte, Pläne, Listen) werden durch das Backup ersetzt.')) return;
-    daten = normalisieren(geparst);
-    if (geparst.lager && typeof geparst.lager === 'object'){
-      try { localStorage.setItem(LAGER_KEY, JSON.stringify(geparst.lager)); } catch (e) {}
-      lager = lagerLaden();
-    }
-    wochenVersatz = 0;
-    speichern();
-    zeigePlaner(); zeigeFilter(); zeigeRezepte(); zeigeListe(); zeigeBadge(); zeigeEinstellungen();
+    datenImportieren(geparst);
     alert('Backup wurde importiert.');
   };
   leser.readAsText(datei);
@@ -2180,7 +3337,9 @@ document.getElementById('daten-loeschen').addEventListener('click', () => {
   if (!confirm('Bist du ganz sicher? Das lässt sich nicht rückgängig machen (außer über ein vorher exportiertes Backup).')) return;
   localStorage.removeItem(SPEICHER_KEY);
   localStorage.removeItem(LAGER_KEY);
+  localStorage.removeItem(LAGER_META_KEY);
   lager = {};
+  lagerMeta = { mhd: {}, mindest: {}, ort: {}, weggeworfen: [] };
   daten = laden();
   wochenVersatz = 0;
   speichern();
@@ -2190,14 +3349,326 @@ document.getElementById('daten-loeschen').addEventListener('click', () => {
 });
 
 /* ---------- Sheets schließen ---------- */
-function schliesseAlle(){ pickerRahmen.hidden = true; detailRahmen.hidden = true; formularRahmen.hidden = true; importRahmen.hidden = true; }
+function schliesseAlle(){
+  pickerRahmen.hidden = true; detailRahmen.hidden = true; formularRahmen.hidden = true; importRahmen.hidden = true;
+  const br = document.getElementById('barcode-rahmen'); if (br) br.hidden = true;
+  const bn = document.getElementById('bon-rahmen'); if (bn) bn.hidden = true;
+  if (typeof stoppeBarcodeKamera === 'function') stoppeBarcodeKamera();
+}
 document.querySelectorAll('[data-schliessen]').forEach(b => b.addEventListener('click', schliesseAlle));
 [pickerRahmen, detailRahmen, formularRahmen, importRahmen].forEach(r => {
   r.addEventListener('click', e => { if (e.target === r) schliesseAlle(); });
 });
 
+
+/* ---------- Wochen-Vorlagen (Punkt 13) ---------- */
+function zeigeVorlagen(){
+  const box = document.getElementById('vorlagen-liste');
+  if (!box) return;
+  const vorlagen = daten.vorlagen || [];
+  box.innerHTML = vorlagen.length ? vorlagen.map((v, i) => `
+    <div class="vorlage-zeile">
+      <span class="vorlage-name">📋 ${esc(v.name)} <span class="vorlage-meta">(${v.eintraege.length} Einträge)</span></span>
+      <span class="vorlage-knoepfe">
+        <button type="button" class="knopf sekundaer klein" data-vorlage-anwenden="${i}">Auf angezeigte Woche anwenden</button>
+        <button type="button" class="knopf gefahr dezent klein" data-vorlage-loeschen="${i}">Löschen</button>
+      </span>
+    </div>`).join('') : '<p class="auto-info">Noch keine Vorlage gespeichert.</p>';
+  box.querySelectorAll('[data-vorlage-anwenden]').forEach(b => b.addEventListener('click', () => {
+    const v = daten.vorlagen[Number(b.dataset.vorlageAnwenden)];
+    if (!v) return;
+    if (!confirm('Vorlage „' + v.name + '“ auf die angezeigte Woche anwenden? Der bisherige Plan dieser Woche wird ersetzt.')) return;
+    vorlageAnwenden(v.eintraege, angezeigteTage());
+    speichern(); zeigePlaner(); zeigeListe(); zeigeBadge();
+    document.getElementById('vorlagen-info').textContent = '✓ Vorlage „' + v.name + '“ wurde auf die angezeigte Woche angewendet.';
+  }));
+  box.querySelectorAll('[data-vorlage-loeschen]').forEach(b => b.addEventListener('click', () => {
+    const v = daten.vorlagen[Number(b.dataset.vorlageLoeschen)];
+    if (!v || !confirm('Vorlage „' + v.name + '“ wirklich löschen?')) return;
+    daten.vorlagen.splice(Number(b.dataset.vorlageLoeschen), 1);
+    speichern(); zeigeVorlagen();
+  }));
+}
+document.getElementById('vorlage-speichern').addEventListener('click', () => {
+  const info = document.getElementById('vorlagen-info');
+  const eintraege = vorlageAusWoche(angezeigteTage());
+  if (!eintraege.length){ info.textContent = 'Die angezeigte Woche ist leer – es gibt nichts als Vorlage zu speichern.'; return; }
+  const nameFeld = document.getElementById('vorlage-name');
+  const name = nameFeld.value.trim() || ('Vorlage ' + ((daten.vorlagen || []).length + 1));
+  daten.vorlagen = daten.vorlagen || [];
+  daten.vorlagen.push({ name, eintraege });
+  speichern(); nameFeld.value = ''; zeigeVorlagen();
+  info.textContent = '✓ Vorlage „' + name + '“ mit ' + eintraege.length + ' Einträgen gespeichert.';
+});
+
+/* ---------- Teilen (Punkt 14): Schnappschuss statt Live-Abgleich ---------- */
+async function teileText(text, titel){
+  if (navigator.share){
+    try { await navigator.share({ title: titel, text }); return 'geteilt'; }
+    catch (e) { if (e && e.name === 'AbortError') return 'abgebrochen'; }
+  }
+  try { await navigator.clipboard.writeText(text); return 'kopiert'; }
+  catch (e) { return 'fehlgeschlagen'; }
+}
+document.getElementById('plan-teilen').addEventListener('click', async () => {
+  const info = document.getElementById('vorlagen-info');
+  const erg = await teileText(teilenTextPlan(angezeigteTage()), 'Mein Wochenplan (Mise)');
+  if (erg === 'kopiert') info.textContent = '✓ Wochenplan in die Zwischenablage kopiert – du kannst ihn jetzt überall einfügen und weitergeben.';
+  else if (erg === 'fehlgeschlagen') info.textContent = 'Teilen wird auf diesem Gerät/Browser leider nicht unterstützt.';
+  else info.textContent = '';
+});
+document.getElementById('liste-teilen').addEventListener('click', async () => {
+  const status = document.getElementById('grundvorrat-status');
+  const woche = aktiveWoche();
+  const erledigtSet = new Set(Object.keys(woche.erledigt));
+  const text = teilenTextListe(sammleEinkauf(), angezeigteTage(), woche.manuell, erledigtSet);
+  const erg = await teileText(text, 'Meine Einkaufsliste (Mise)');
+  if (status) status.textContent = erg === 'kopiert' ? '✓ Einkaufsliste in die Zwischenablage kopiert.'
+    : (erg === 'fehlgeschlagen' ? 'Teilen wird auf diesem Gerät/Browser leider nicht unterstützt.' : '');
+});
+
+/* ---------- Grundvorrat ergänzen (Punkt 12) ---------- */
+document.getElementById('grundvorrat-knopf').addEventListener('click', () => {
+  const status = document.getElementById('grundvorrat-status');
+  const liste = grundvorratListe();
+  if (!liste.length){
+    status.textContent = 'Alle Mindestbestände sind erreicht – nichts zu ergänzen. (Mindestbestände pflegst du im Lager je Zutat.)';
+    return;
+  }
+  const woche = aktiveWoche();
+  let n = 0;
+  liste.forEach(p => {
+    const eintragName = 'Grundvorrat: ' + lagerAnzeigeName(p.name);
+    if (woche.manuell.some(m => m.name === eintragName)) return;
+    woche.manuell.push({
+      id: neueId(), name: eintragName,
+      menge: p.kauf ? (zahl(p.kauf.menge) + (p.kauf.einheit ? ' ' + p.kauf.einheit : '')) : '',
+      gang: gangFuer(p.name), erledigt: false
+    });
+    n++;
+  });
+  speichern(); zeigeListe(); zeigeBadge();
+  status.textContent = n
+    ? '✓ ' + n + ' Grundvorrat-Position' + (n === 1 ? '' : 'en') + ' auf die Liste gesetzt (Mindestbestand auffüllen).'
+    : 'Die Grundvorrat-Positionen stehen schon auf der Liste.';
+});
+
+/* ---------- Spracheingabe (Punkt 9) ---------- */
+function sprachKnopf(id, callback){
+  const knopf = document.getElementById(id);
+  if (!knopf) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ knopf.hidden = true; return; }
+  knopf.addEventListener('click', () => {
+    const rec = new SR();
+    rec.lang = 'de-DE';
+    rec.interimResults = false;
+    knopf.classList.add('hoert-zu');
+    rec.onresult = e => { knopf.classList.remove('hoert-zu'); callback(e.results[0][0].transcript); };
+    rec.onerror = () => knopf.classList.remove('hoert-zu');
+    rec.onend = () => knopf.classList.remove('hoert-zu');
+    try { rec.start(); } catch (e) { knopf.classList.remove('hoert-zu'); }
+  });
+}
+sprachKnopf('manuell-mic', text => {
+  const p = parseSprachEingabe(text);
+  if (!p) return;
+  if (p.menge) document.getElementById('manuell-menge').value = p.menge;
+  document.getElementById('manuell-name').value = p.name;
+  document.getElementById('manuell-name').focus();
+});
+sprachKnopf('lager-mic', text => {
+  const status = document.getElementById('lager-status');
+  const p = parseSprachEingabe(text);
+  if (!p){ if (status) status.textContent = '🎤 Nichts Verwertbares verstanden – bitte noch einmal versuchen.'; return; }
+  const vorschlag = zutatVorschlaege(p.name, 1)[0];
+  if (!vorschlag){ if (status) status.textContent = '🎤 „' + text + '“ – keine passende Zutat aus der Sammlung gefunden.'; return; }
+  let menge = null;
+  if (p.mengeZahl != null && p.einheit) menge = basisBetrag({ menge: p.mengeZahl, einheit: p.einheit, name: vorschlag });
+  else if (p.mengeZahl != null) menge = { menge: p.mengeZahl, familie: basisFamilie(vorschlag) };
+  if (!menge){ if (status) status.textContent = '🎤 Die Menge wurde nicht verstanden – bitte mit Einheit sprechen, z. B. „zwei Liter Milch“. '; return; }
+  lagerSetzen(vorschlag, lagerBestand(vorschlag) + menge.menge);
+  zeigeLager(); zeigeListe(); zeigeBadge();
+  const anz = anzeigeMenge(menge.menge, menge.familie);
+  if (status) status.textContent = '🎤 Verstanden: ' + zahl(anz.menge) + (anz.einheit ? ' ' + anz.einheit : '') + ' ' + lagerAnzeigeName(vorschlag) + ' zum Bestand addiert.';
+});
+
+/* ---------- Barcode-Scanner (Punkt 2) ---------- */
+const barcodeRahmen = document.getElementById('barcode-rahmen');
+let barcodeStream = null, barcodeLaeuft = false;
+function fuelleBarcodeZutaten(vorschlaege){
+  const sel = document.getElementById('barcode-zutat');
+  const alle = Object.keys(PREISE).slice().sort((a, b) => a.localeCompare(b, 'de'));
+  const vorn = (vorschlaege || []).filter(v => alle.includes(v));
+  const rest = alle.filter(n => !vorn.includes(n));
+  sel.innerHTML =
+    (vorn.length ? '<optgroup label="Vorschläge der App">' + vorn.map(n => `<option value="${esc(n)}">${esc(lagerAnzeigeName(n))}</option>`).join('') + '</optgroup>' : '') +
+    '<optgroup label="Alle Zutaten">' + rest.map(n => `<option value="${esc(n)}">${esc(lagerAnzeigeName(n))}</option>`).join('') + '</optgroup>';
+  if (vorn.length) sel.value = vorn[0];
+}
+function stoppeBarcodeKamera(){
+  barcodeLaeuft = false;
+  if (barcodeStream){ barcodeStream.getTracks().forEach(t => t.stop()); barcodeStream = null; }
+  const video = document.getElementById('barcode-video');
+  if (video) video.srcObject = null;
+}
+async function starteBarcodeKamera(){
+  const status = document.getElementById('barcode-status');
+  const video = document.getElementById('barcode-video');
+  if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    status.textContent = 'Der Kamera-Scan wird auf diesem Gerät/Browser nicht unterstützt – die EAN kannst du unten eintippen, das geht immer.';
+    video.hidden = true;
+    return;
+  }
+  try {
+    barcodeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = barcodeStream;
+    video.hidden = false;
+    await video.play();
+    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
+    barcodeLaeuft = true;
+    status.textContent = 'Kamera läuft – Barcode vor die Kamera halten …';
+    const scannen = async () => {
+      if (!barcodeLaeuft) return;
+      try {
+        const codes = await detector.detect(video);
+        if (codes && codes.length){
+          document.getElementById('barcode-ean').value = codes[0].rawValue;
+          status.textContent = '✓ Barcode erkannt: ' + codes[0].rawValue;
+          stoppeBarcodeKamera();
+          sucheBarcodeProdukt();
+          return;
+        }
+      } catch (e) { /* nächster Versuch */ }
+      if (barcodeLaeuft) setTimeout(scannen, 350);
+    };
+    scannen();
+  } catch (e) {
+    status.textContent = 'Die Kamera konnte nicht gestartet werden (Zugriff abgelehnt?). Die EAN kannst du unten eintippen.';
+    video.hidden = true;
+  }
+}
+async function sucheBarcodeProdukt(){
+  const ean = document.getElementById('barcode-ean').value.replace(/\D/g, '');
+  const status = document.getElementById('barcode-produkt');
+  if (ean.length < 8){ status.textContent = 'Bitte eine gültige EAN eingeben (mindestens 8 Ziffern).'; return; }
+  status.textContent = '⏳ Produkt wird bei Open Food Facts gesucht …';
+  try {
+    const antwort = await fetch('https://world.openfoodfacts.org/api/v2/product/' + ean + '.json?fields=product_name,product_name_de,brands,quantity');
+    const datenJson = await antwort.json();
+    if (!datenJson || datenJson.status !== 1 || !datenJson.product) throw new Error('nicht gefunden');
+    const p = datenJson.product;
+    const name = p.product_name_de || p.product_name || 'Unbekanntes Produkt';
+    status.textContent = 'Gefunden: ' + name + (p.brands ? ' (' + p.brands + ')' : '') + (p.quantity ? ' · ' + p.quantity : '') + ' – bitte unten die passende Zutat prüfen.';
+    fuelleBarcodeZutaten(zutatVorschlaege(name + ' ' + (p.brands || ''), 5));
+  } catch (e) {
+    status.textContent = '⚠️ Zu dieser EAN wurde kein Produkt gefunden (oder es besteht keine Verbindung). Du kannst die Zutat unten trotzdem selbst auswählen und buchen.';
+    fuelleBarcodeZutaten([]);
+  }
+}
+document.getElementById('barcode-oeffnen').addEventListener('click', () => {
+  fuelleBarcodeZutaten([]);
+  document.getElementById('barcode-ean').value = '';
+  document.getElementById('barcode-produkt').textContent = '';
+  document.getElementById('barcode-status').textContent = '';
+  document.getElementById('barcode-mhd').value = '';
+  barcodeRahmen.hidden = false;
+  starteBarcodeKamera();
+});
+barcodeRahmen.addEventListener('click', e => { if (e.target === barcodeRahmen) schliesseAlle(); });
+document.getElementById('barcode-suchen').addEventListener('click', sucheBarcodeProdukt);
+document.getElementById('barcode-buchen').addEventListener('click', () => {
+  const name = document.getElementById('barcode-zutat').value;
+  if (!name) return;
+  const anzahl = Math.max(1, parseInt(document.getElementById('barcode-anzahl').value, 10) || 1);
+  const pack = packungFuer(name);
+  lagerSetzen(name, lagerBestand(name) + anzahl * pack.m);
+  const mhd = document.getElementById('barcode-mhd').value;
+  if (mhd) mhdSetzen(name, mhd);
+  schliesseAlle(); zeigeLager(); zeigeListe(); zeigeBadge();
+  const status = document.getElementById('lager-status');
+  if (status) status.textContent = '✓ ' + anzahl + '× ' + pack.b + ' ' + lagerAnzeigeName(name) + ' ins Lager gebucht' + (mhd ? ' (MHD ' + mhd + ')' : '') + '.';
+});
+
+/* ---------- Kassenbon-Scan (Punkt 16, experimentell) ---------- */
+const bonRahmen = document.getElementById('bon-rahmen');
+let tesseractSkript = null, bonPositionen = [];
+function ladeTesseract(){
+  if (window.Tesseract) return Promise.resolve();
+  if (tesseractSkript) return tesseractSkript;
+  tesseractSkript = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Skript nicht ladbar'));
+    document.head.appendChild(s);
+  });
+  return tesseractSkript;
+}
+document.getElementById('bon-oeffnen').addEventListener('click', () => {
+  document.getElementById('bon-status').textContent = '';
+  document.getElementById('bon-ergebnis').innerHTML = '';
+  document.getElementById('bon-buchen').hidden = true;
+  bonRahmen.hidden = false;
+});
+bonRahmen.addEventListener('click', e => { if (e.target === bonRahmen) schliesseAlle(); });
+document.getElementById('bon-datei').addEventListener('change', async e => {
+  const datei = e.target.files[0];
+  e.target.value = '';
+  if (!datei) return;
+  const status = document.getElementById('bon-status');
+  const ergebnisBox = document.getElementById('bon-ergebnis');
+  ergebnisBox.innerHTML = '';
+  document.getElementById('bon-buchen').hidden = true;
+  try {
+    status.textContent = '⏳ Erkennungsdaten werden geladen (nur beim ersten Mal, ca. 10 MB) …';
+    await ladeTesseract();
+    status.textContent = '⏳ Bon wird gelesen …';
+    const erg = await Tesseract.recognize(datei, 'deu', {
+      logger: m => { if (m.status === 'recognizing text') status.textContent = '⏳ Bon wird gelesen … ' + Math.round((m.progress || 0) * 100) + ' %'; }
+    });
+    bonPositionen = bonZeilenZuordnen(erg.data.text);
+    if (!bonPositionen.length){
+      status.textContent = '⚠️ Auf dem Foto konnte kein verwertbarer Text erkannt werden. Tipp: Bon flach, gerade und gut beleuchtet fotografieren.';
+      return;
+    }
+    status.textContent = '✓ ' + bonPositionen.length + ' Zeilen erkannt. Bitte jede Zeile prüfen, die Zutat bei Bedarf korrigieren und dann buchen.';
+    const alle = Object.keys(PREISE).slice().sort((a, b) => a.localeCompare(b, 'de'));
+    ergebnisBox.innerHTML = bonPositionen.map((p, i) => {
+      const vorschlaege = [...new Set([p.zutat].concat(p.vorschlaege))].filter(Boolean);
+      const rest = alle.filter(n => !vorschlaege.includes(n));
+      return `<div class="bon-zeile">
+        <input type="checkbox" data-bon-check="${i}" ${p.zutat ? 'checked' : ''} aria-label="Zeile übernehmen">
+        <span class="bon-text">${esc(p.text)}${p.preis != null ? ' <span class="bon-preis">' + euro(p.preis) + '</span>' : ''}</span>
+        <select data-bon-zutat="${i}" aria-label="Zutat für diese Zeile">
+          <option value="">– keine Zutat –</option>
+          ${vorschlaege.map(n => `<option value="${esc(n)}"${n === p.zutat ? ' selected' : ''}>${esc(lagerAnzeigeName(n))} (Vorschlag)</option>`).join('')}
+          ${rest.map(n => `<option value="${esc(n)}">${esc(lagerAnzeigeName(n))}</option>`).join('')}
+        </select>
+      </div>`;
+    }).join('');
+    document.getElementById('bon-buchen').hidden = false;
+  } catch (fehler) {
+    status.textContent = '⚠️ Die Texterkennung konnte nicht gestartet werden – für die Erkennungsdaten ist eine Verbindung nötig. Bitte später erneut versuchen.';
+  }
+});
+document.getElementById('bon-buchen').addEventListener('click', () => {
+  let n = 0;
+  document.querySelectorAll('[data-bon-check]').forEach(cb => {
+    if (!cb.checked) return;
+    const sel = document.querySelector('[data-bon-zutat="' + cb.dataset.bonCheck + '"]');
+    const name = sel ? sel.value : '';
+    if (!name) return;
+    lagerSetzen(name, lagerBestand(name) + packungFuer(name).m);
+    n++;
+  });
+  schliesseAlle(); zeigeLager(); zeigeListe(); zeigeBadge();
+  const status = document.getElementById('lager-status');
+  if (status) status.textContent = n ? '✓ ' + n + ' Position' + (n === 1 ? '' : 'en') + ' vom Kassenbon ins Lager gebucht (je 1 Packung).' : 'Es war keine Position ausgewählt.';
+});
+
 /* ---------- Start ---------- */
-zeigePlaner(); zeigeFilter(); zeigeRezepte(); zeigeListe(); zeigeBadge(); wechsleView('planer');
+zeigePlaner(); zeigeFilter(); zeigeSonderfilter(); zeigeRezepte(); zeigeListe(); zeigeBadge(); wechsleView('planer');
 /* Aktuelle Angebote vom Server laden – bei Erfolg ersetzt die Datei die
    eingebaute Fallback-Kopie, bei Fehlern (offline) bleibt die Kopie aktiv. */
 if (typeof fetch === 'function'){
