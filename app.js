@@ -25,7 +25,8 @@ const ZUTAT_AUSNAHMEN = {
   'milchreis':'Trockenwaren','gemüsebrühe':'Trockenwaren','erdnussbutter':'Snacks & Süßes',
   'honig':'Snacks & Süßes','eisbergsalat':'Obst & Gemüse','frischkäse':'Milch & Käse',
   'paprikapulver':'Gewürze & Saucen','chiliflocken':'Gewürze & Saucen','chilipulver':'Gewürze & Saucen',
-  'kürbiskerne':'Trockenwaren','kürbiskern':'Trockenwaren','tortilla-chips':'Snacks & Süßes'
+  'kürbiskerne':'Trockenwaren','kürbiskern':'Trockenwaren','tortilla-chips':'Snacks & Süßes',
+  'gouda':'Milch & Käse','pizzateig':'Brot & Backwaren'
 };
 /* Reihenfolge ist wichtig: Die erste passende Gruppe gewinnt. Deshalb stehen
    frische Gruppen vor Gewürzen/Getränken (z. B. „Weintrauben“ vor „Wein“,
@@ -586,7 +587,13 @@ const PREISE = {
   'salami':{p:0.014,f:'g'}, 'schmelzkäse':{p:0.009,f:'g'}, 'schweinebraten':{p:0.012,f:'g'},
   'semmelknödel':{p:0.007,f:'g'}, 'spargel':{p:0.012,f:'g'}, 'speisestärke':{p:0.004,f:'g'},
   'tortellini':{p:0.008,f:'g'}, 'tortilla-chips':{p:0.008,f:'g'}, 'vanilleeis':{p:0.005,f:'g'},
-  'weißkohl':{p:0.0018,f:'g'}, 'wirsing':{p:0.0028,f:'g'}
+  'weißkohl':{p:0.0018,f:'g'}, 'wirsing':{p:0.0028,f:'g'},
+  /* Haushalts-Standard (nachträglich ergänzt): generische Nudeln und weitere
+     Alltags-Zutaten, die in einem normalen Haushalt erwartet werden. */
+  'nudeln':{p:0.0022,f:'g'}, 'bandnudeln':{p:0.003,f:'g'}, 'sonnenblumenöl':{p:0.0018,f:'ml'},
+  'cornflakes':{p:0.006,f:'g'}, 'tee':{p:0.06,f:'Stück'}, 'marmelade':{p:0.005,f:'g'},
+  'nutella':{p:0.008,f:'g'}, 'pizzateig':{p:0.003,f:'g'}, 'tk-gemüsemischung':{p:0.003,f:'g'},
+  'frischhefe':{p:0.0036,f:'g'}, 'gouda':{p:0.011,f:'g'}
 };
 /* Stückgewichte (Gramm pro Stück) – für Umrechnungen zwischen Stück- und
    Gewichtsangaben, z. B. wenn ein Angebot pro 500 g gilt, die Liste aber
@@ -931,7 +938,11 @@ const PACKUNGEN = {
   'basilikum': [1, 'Bund'], 'petersilie': [1, 'Bund'], 'dill': [1, 'Bund'], 'koriander': [1, 'Bund'],
   'blätterteig': [1, 'Packung'], 'gelatine': [1, 'Packung'], 'trockenhefe': [1, 'Packung'],
   'vanillezucker': [1, 'Packung'], 'vollkornbrot': [20, 'Packung'], 'weißbrot': [20, 'Packung'],
-  'thunfisch': [1, 'Dose'], 'knoblauch': [12, 'Knolle']
+  'thunfisch': [1, 'Dose'], 'knoblauch': [12, 'Knolle'],
+  'nudeln': [500, 'Packung'], 'bandnudeln': [500, 'Packung'], 'sonnenblumenöl': [1000, 'Flasche'],
+  'cornflakes': [500, 'Packung'], 'tee': [25, 'Packung'], 'marmelade': [450, 'Glas'],
+  'nutella': [450, 'Glas'], 'pizzateig': [400, 'Packung'], 'tk-gemüsemischung': [1000, 'Beutel'],
+  'frischhefe': [42, 'Würfel'], 'gouda': [200, 'Packung']
 };
 function packungFuer(name){
   const p = PACKUNGEN[String(name || '').toLowerCase()];
@@ -1129,7 +1140,11 @@ const NAEHRWERTE = {
   'salami':[350,22,28,1], 'schmelzkäse':[290,11,24,7], 'schweinebraten':[230,26,13,0],
   'semmelknödel':[160,5,3,28], 'spargel':[20,2.2,0.1,2], 'speisestärke':[381,0.3,0,87],
   'tortellini':[260,10,8,37], 'tortilla-chips':[480,7,21,63], 'vanilleeis':[207,3.5,11,24],
-  'weißkohl':[25,1.3,0.1,4], 'wirsing':[27,2,0.2,2.9]
+  'weißkohl':[25,1.3,0.1,4], 'wirsing':[27,2,0.2,2.9],
+  'nudeln':[352,12,1.5,72], 'bandnudeln':[352,12,1.5,72], 'sonnenblumenöl':[820,0,91,0],
+  'cornflakes':[380,7,1,84], 'tee':[2,0,0,0], 'marmelade':[250,0.5,0.2,60],
+  'nutella':[539,6.3,30.9,57.5], 'pizzateig':[270,8,3.5,50], 'tk-gemüsemischung':[55,3,0.5,9],
+  'frischhefe':[100,8,2,11], 'gouda':[356,25,27,0]
 };
 /* Nährwerte einer Zutat mit konkreter Menge/Einheit (über basisBetrag
    umgerechnet). g-/ml-Werte gelten je 100 Einheiten, Zähl-Einheiten je
@@ -1184,12 +1199,12 @@ function wochenNaehrwerte(){
    glutenhaltige Zutaten → nicht glutenfrei. Nur Orientierung,
    keine medizinische Garantie (in der App so beschriftet). */
 const NICHT_VEGETARISCH = new Set(['bratwurst','fleischwurst','garnelen','gemischtes hackfleisch','hähnchenbrust','hähnchenkeulen','kabeljau','kassler','kochschinken','lachsfilet','matjes','maultaschen','räucherlachs','rinderhack','rinderrouladen','rindfleisch','salami','schweinebraten','schweinefilet','schweineschnitzel','seelachsfilet','speck','thunfisch','tortellini','wiener würstchen','gelatine']);
-const NICHT_VEGAN_EXTRA = new Set(['butter','cheddar','bergkäse','ei','eier','feta','frischkäse','geriebener käse','griechischer joghurt','honig','magerquark','mascarpone','mayonnaise','milch','mozzarella','naturjoghurt','parmesan','ricotta','sahne','schmand','schmelzkäse','vanilleeis','blätterteig','rotwein','weißwein']);
+const NICHT_VEGAN_EXTRA = new Set(['butter','cheddar','bergkäse','ei','eier','feta','frischkäse','geriebener käse','griechischer joghurt','honig','magerquark','mascarpone','mayonnaise','milch','mozzarella','naturjoghurt','parmesan','ricotta','sahne','schmand','schmelzkäse','vanilleeis','blätterteig','rotwein','weißwein','gouda','nutella']);
 /* Weitere Kennzeichen (Runde 3, Verbesserung 29): Laktose und Nüsse,
    ebenfalls aus den Zutaten abgeleitet – Orientierung, keine Garantie. */
-const LAKTOSEHALTIG = new Set(['milch','butter','sahne','schmand','frischkäse','mozzarella','parmesan','geriebener käse','cheddar','bergkäse','feta','mascarpone','ricotta','griechischer joghurt','naturjoghurt','magerquark','schmelzkäse','vanilleeis','milchreis']);
-const NUSSHALTIG = new Set(['walnüsse','haselnüsse','mandeln','erdnüsse','erdnussbutter','pinienkerne','cashewkerne']);
-const GLUTENHALTIG = new Set(['mehl','spaghetti','penne','fusilli','makkaroni','tagliatelle','lasagneplatten','mie-nudeln','ramen-nudeln','suppennudeln','couscous','paniermehl','vollkornbrot','weißbrot','ciabatta','brötchen','fladenbrot','tortilla-wraps','blätterteig','gnocchi','maultaschen','tortellini','spätzle','semmelknödel','löffelbiskuits','sojasoße','bier','knuspermüsli','grieß']);
+const LAKTOSEHALTIG = new Set(['milch','butter','sahne','schmand','frischkäse','mozzarella','parmesan','geriebener käse','cheddar','bergkäse','feta','mascarpone','ricotta','griechischer joghurt','naturjoghurt','magerquark','schmelzkäse','vanilleeis','milchreis','gouda','nutella']);
+const NUSSHALTIG = new Set(['walnüsse','haselnüsse','mandeln','erdnüsse','erdnussbutter','pinienkerne','cashewkerne','nutella']);
+const GLUTENHALTIG = new Set(['mehl','spaghetti','penne','fusilli','makkaroni','tagliatelle','lasagneplatten','mie-nudeln','ramen-nudeln','suppennudeln','couscous','paniermehl','vollkornbrot','weißbrot','ciabatta','brötchen','fladenbrot','tortilla-wraps','blätterteig','gnocchi','maultaschen','tortellini','spätzle','semmelknödel','löffelbiskuits','sojasoße','bier','knuspermüsli','grieß','nudeln','bandnudeln','pizzateig','cornflakes']);
 function rezeptFlags(r){
   let vegetarisch = true, vegan = true, glutenfrei = true, laktosefrei = true, nussfrei = true;
   (r && r.zutaten ? r.zutaten : []).forEach(zz => {
@@ -1268,7 +1283,7 @@ const ORT_AUSNAHMEN = {
   'avocado':'vorrat', 'erbsen':'gefrierfach', 'garnelen':'gefrierfach',
   'vanilleeis':'gefrierfach', 'pommes frites':'gefrierfach', 'grüne bohnen':'gefrierfach'
 };
-const ORT_KUEHL_EXTRA = new Set(['gnocchi','tortellini','maultaschen','spätzle','semmelknödel','blätterteig','hummus','pesto','frischkäse']);
+const ORT_KUEHL_EXTRA = new Set(['gnocchi','tortellini','maultaschen','spätzle','semmelknödel','blätterteig','hummus','pesto','frischkäse','pizzateig']);
 function lagerortStandard(name){
   const n = (name || '').toLowerCase();
   if (ORT_AUSNAHMEN[n]) return ORT_AUSNAHMEN[n];
@@ -1343,8 +1358,15 @@ const ERSETZUNGEN = {
   'kochschinken':['speck'],
   'reis':['couscous','quinoa'],
   'couscous':['quinoa','reis'],
-  'spaghetti':['penne','fusilli'],
-  'penne':['fusilli','makkaroni'],
+  'spaghetti':['penne','fusilli','nudeln'],
+  'penne':['fusilli','makkaroni','nudeln'],
+  'nudeln':['spaghetti','penne','fusilli'],
+  'bandnudeln':['tagliatelle','nudeln'],
+  'tagliatelle':['bandnudeln','nudeln'],
+  'sonnenblumenöl':['pflanzenöl'],
+  'gouda':['geriebener käse'],
+  'frischhefe':['trockenhefe'],
+  'trockenhefe':['frischhefe'],
   'kartoffeln':['süßkartoffeln'],
   'tomatenmark':['passierte tomaten'],
   'passierte tomaten':['gehackte tomaten'],
@@ -1519,7 +1541,9 @@ const HALTBARKEIT_TAGE = {
   'mehl': 180, 'reis': 365, 'basmatireis': 365, 'spaghetti': 365, 'penne': 365,
   'haferflocken': 180, 'honig': 365, 'zucker': 365, 'salz': 365,
   'vollkornbrot': 5, 'weißbrot': 4, 'ciabatta': 2, 'fladenbrot': 3, 'brötchen': 2,
-  'kochschinken': 5, 'salami': 14, 'speck': 7, 'bratwurst': 3, 'wiener würstchen': 7
+  'kochschinken': 5, 'salami': 14, 'speck': 7, 'bratwurst': 3, 'wiener würstchen': 7,
+  'nudeln': 365, 'bandnudeln': 365, 'tee': 365, 'cornflakes': 120, 'marmelade': 180,
+  'nutella': 90, 'frischhefe': 14, 'gouda': 21, 'pizzateig': 5
 };
 function haltbarkeitTage(name){
   const n = (name || '').toLowerCase();
@@ -1813,8 +1837,47 @@ function parseSprachEingabe(text){
   const mengeText = mengeZahl !== null ? (String(mengeZahl).replace('.', ',') + (einheit ? ' ' + einheit : '')) : '';
   return { menge: mengeText, name: nameGross, mengeZahl, einheit };
 }
+/* Such-Aliasse: Wer „Nudeln“ sucht, meint auch Spaghetti & Co. Jede Gruppe
+   listet gleichbedeutende oder eng zusammengehörige Zutaten; eine Suche,
+   die ein Gruppenmitglied trifft (exakt oder als Wortanfang), findet alle
+   Mitglieder der Gruppe. Genutzt in Lager-, Rezept- und Picker-Suche. */
+const ZUTAT_ALIAS_GRUPPEN = [
+  ['nudeln','spaghetti','penne','fusilli','makkaroni','tagliatelle','bandnudeln','lasagneplatten','mie-nudeln','ramen-nudeln','reisnudeln','suppennudeln'],
+  ['möhren','karotten','karotte'],
+  ['hackfleisch','gemischtes hackfleisch','rinderhack'],
+  ['käse','geriebener käse','gouda','parmesan','mozzarella','cheddar','bergkäse','schmelzkäse','feta'],
+  ['joghurt','naturjoghurt','griechischer joghurt'],
+  ['quark','magerquark'],
+  ['hefe','trockenhefe','frischhefe'],
+  ['pflanzenöl','sonnenblumenöl','olivenöl'],
+  ['brühe','gemüsebrühe'],
+  ['curry','currypulver'],
+  ['zwiebeln','zwiebel','rote zwiebel'],
+  ['äpfel','apfel'],
+  ['zitronen','zitrone'],
+  ['bohnen','kidneybohnen','weiße bohnen','grüne bohnen'],
+  ['linsen','rote linsen','braune linsen'],
+  ['schokolade','zartbitterschokolade'],
+  ['brot','vollkornbrot','weißbrot'],
+  ['essig','balsamico-essig']
+];
+function aliasGruppeFuer(suche){
+  const s = (suche || '').toLowerCase().trim();
+  if (s.length < 3) return null;
+  return ZUTAT_ALIAS_GRUPPEN.find(g => g.some(w => w === s || w.startsWith(s) || s.startsWith(w))) || null;
+}
+/* Trefferprüfung für Zutaten-Suchfelder: Teilwort wie bisher, zusätzlich
+   finden Alias-Gruppen ihre Mitglieder (Suche „Nudeln“ → auch Spaghetti). */
+function zutatSuchTreffer(name, suche){
+  const n = (name || '').toLowerCase(), s = (suche || '').toLowerCase().trim();
+  if (!s) return true;
+  if (n.includes(s)) return true;
+  const g = aliasGruppeFuer(s);
+  return !!g && g.includes(n);
+}
+
 /* Zutaten-Vorschläge zu einem Produkt- oder Suchtext (Punkt 2 & 16):
-   Token-Abgleich gegen die 194 Zutaten, beste Treffer zuerst. */
+   Token-Abgleich gegen alle Zutaten des Katalogs, beste Treffer zuerst. */
 function zutatScore(produktText, zutatName){
   const text = ' ' + (produktText || '').toLowerCase() + ' ';
   const teile = (zutatName || '').toLowerCase().split(/[\s-]+/).filter(t => t.length >= 3);
@@ -2671,10 +2734,10 @@ function zeigePlaner(){
       const eintrag = planEintrag(tag.datum, slot.id);
       const r = eintrag ? rezept(eintrag.rezeptId) : null;
       if (r){
-        return `<button type="button" class="slot" data-datum="${datumText(tag.datum)}" data-slot="${slot.id}">
+        return `<button type="button" class="slot slot-geplant" data-datum="${datumText(tag.datum)}" data-slot="${slot.id}" title="Antippen: Rezept mit Zutaten und Zubereitung ansehen">
           <span class="slot-name">${slot.name}${slot.uhrzeit ? ' · ' + slot.uhrzeit : ''}</span>
           <span class="slot-gericht">${esc(r.icon || '🍽️')} ${esc(r.name)}</span>
-          <span class="slot-meta">${eintrag.portionen} Port. · ${r.zeit} Min.</span>
+          <span class="slot-meta">${eintrag.portionen} Port. · ${r.zeit} Min. · <span class="slot-hinweis">Zubereitung ›</span></span>
         </button>`;
       }
       return `<button type="button" class="slot" data-datum="${datumText(tag.datum)}" data-slot="${slot.id}">
@@ -2689,7 +2752,14 @@ function zeigePlaner(){
     </div>`;
   }).join('');
   planRaster.querySelectorAll('.slot').forEach(s => {
-    s.addEventListener('click', () => oeffnePicker(datumVonText(s.dataset.datum), s.dataset.slot));
+    s.addEventListener('click', () => {
+      const eintrag = planEintrag(datumVonText(s.dataset.datum), s.dataset.slot);
+      /* Belegter Slot: Detail mit Zutaten + Zubereitung öffnen (Ändern/
+         Entfernen geht von dort über „Im Planer ändern oder entfernen“).
+         Leerer Slot: wie bisher die Gericht-Auswahl (Picker). */
+      if (eintrag && rezept(eintrag.rezeptId)) oeffneDetailAusPlaner(s.dataset.datum, s.dataset.slot, eintrag);
+      else oeffnePicker(datumVonText(s.dataset.datum), s.dataset.slot);
+    });
   });
 }
 document.getElementById('woche-zurueck').addEventListener('click', () => { wochenVersatz--; zeigePlaner(); zeigeListe(); zeigeBadge(); });
@@ -2786,7 +2856,7 @@ function zeigePickerListe(filter){
   const liste = document.getElementById('picker-liste');
   const f = (filter || '').toLowerCase();
   const treffer = daten.rezepte.filter(r =>
-    !f || r.name.toLowerCase().includes(f) || r.zutaten.some(zz => zz.name.toLowerCase().includes(f)));
+    !f || r.name.toLowerCase().includes(f) || r.zutaten.some(zz => zutatSuchTreffer(zz.name, f)));
   liste.innerHTML = treffer.length
     ? treffer.map(r => `<button type="button" class="picker-eintrag" data-id="${r.id}">
         ${r.foto ? '<img class="rezept-foto" src="' + r.foto + '" alt="">' : '<span class="rezept-icon">' + esc(r.icon || KATEGORIE_ICONS[r.kategorie] || '🍽️') + '</span>'}
@@ -2858,7 +2928,7 @@ function zeigeRezepte(){
   let treffer = daten.rezepte.filter(r =>
     !r.archiviert &&
     (rezeptFilterKat === 'Alle' || r.kategorie === rezeptFilterKat) &&
-    (!f || r.name.toLowerCase().includes(f) || r.zutaten.some(zz => zz.name.toLowerCase().includes(f))) &&
+    (!f || r.name.toLowerCase().includes(f) || r.zutaten.some(zz => zutatSuchTreffer(zz.name, f))) &&
     (!rezeptNurFav || rezeptMeta(r.id).fav) &&
     rezeptDiaetOk(r, rezeptDiaet));
   /* Resteküche (Punkt 26): nur Rezepte aus den vorgegebenen Zutaten */
@@ -2939,11 +3009,26 @@ document.getElementById('reste-aus').addEventListener('click', () => {
 
 /* ---------- Rezept-Detail ---------- */
 let detailId = null, detailPortionen = 2;
+/* Plan-Kontext, wenn das Detail per Tipp auf ein geplantes Gericht im
+   Wochenplaner geöffnet wurde: { datum:'JJJJ-MM-TT', slotId }. Nur dann
+   zeigt das Detail den Weg zurück in den Picker (ändern/entfernen). */
+let detailPlanKontext = null;
 const detailRahmen = document.getElementById('detail-rahmen');
 function oeffneDetail(id){
   const r = rezept(id); if (!r) return;
+  detailPlanKontext = null;
   detailId = id; detailPortionen = r.portionen;
   zeigeDetail(); detailRahmen.hidden = false;
+}
+/* Klick auf ein eingeplantes Gericht im Wochenplaner: Detail mit den
+   Portionen des Plan-Eintrags öffnen (Zutaten + Zubereitung). */
+function oeffneDetailAusPlaner(datumTextWert, slotId, eintrag){
+  const r = eintrag ? rezept(eintrag.rezeptId) : null;
+  if (!r) return;
+  oeffneDetail(r.id);
+  detailPlanKontext = { datum: datumTextWert, slotId };
+  detailPortionen = eintrag.portionen;
+  zeigeDetail();
 }
 function zeigeDetail(){
   const r = rezept(detailId); if (!r) return;
@@ -2998,8 +3083,21 @@ function zeigeDetail(){
         <textarea id="d-notiz" rows="2" maxlength="300" placeholder="z. B. Nächstes Mal weniger Salz …">${esc(meta.notiz || '')}</textarea>
       </label>
     </div>`;
+  /* Plan-Kontext anzeigen, wenn das Detail aus dem Wochenplaner kam:
+     welcher Tag/Slot, plus Knopf zurück in den Picker (dort lässt sich
+     das Gericht ändern, entfernen oder die Portionenzahl anpassen). */
+  let planBox = '';
+  if (detailPlanKontext){
+    const slot = aktiveSlots().find(s => s.id === detailPlanKontext.slotId);
+    const tagDatum = datumVonText(detailPlanKontext.datum);
+    planBox = `<div class="plan-kontext-box">
+      <span>📅 Geplant: ${TAGE[tagesIndex(tagDatum)]}, ${tagDatum.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}${slot ? ' · ' + esc(slot.name) : ''}</span>
+      <button type="button" class="knopf sekundaer klein" id="d-plan-aendern">✏️ Im Planer ändern oder entfernen</button>
+    </div>`;
+  }
   document.getElementById('detail-inhalt').innerHTML = `
     ${r.foto ? '<img class="rezept-foto-gross" src="' + r.foto + '" alt="Foto von ' + esc(r.name) + '">' : ''}
+    ${planBox}
     <div class="detail-meta">
       <span>${esc(r.kategorie)}</span><span>⏱ ${r.zeit} Minuten</span>
       <span>👥 <button type="button" class="mini-knopf" id="d-weniger" aria-label="Weniger Portionen">−</button> ${detailPortionen} Portionen <button type="button" class="mini-knopf" id="d-mehr" aria-label="Mehr Portionen">+</button></span>
@@ -3012,7 +3110,7 @@ function zeigeDetail(){
     ${nwZeile}
     ${lagerZeile}
     <h3>Zutaten</h3><ul>${zutaten}</ul>
-    ${schritte.length ? '<h3>Zubereitung</h3><ol>' + schritte.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : ''}`;
+    ${schritte.length ? '<h3>Zubereitung</h3><ol class="zubereitung">' + schritte.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : '<h3>Zubereitung</h3><p class="kosten-hinweis">Für dieses Rezept ist noch keine Zubereitung hinterlegt – über „Bearbeiten“ kannst du sie ergänzen.</p>'}`;
   document.getElementById('d-mehr').addEventListener('click', () => { detailPortionen = Math.min(24, detailPortionen + 1); zeigeDetail(); });
   document.getElementById('d-weniger').addEventListener('click', () => { detailPortionen = Math.max(1, detailPortionen - 1); zeigeDetail(); });
   document.querySelectorAll('#detail-inhalt [data-preset]').forEach(b => b.addEventListener('click', () => { detailPortionen = Number(b.dataset.preset); zeigeDetail(); }));
@@ -3025,6 +3123,12 @@ function zeigeDetail(){
   if (notizFeld) notizFeld.addEventListener('change', () => { rezeptMetaSetzen(detailId, { notiz: notizFeld.value.trim() }); });
   const archivKnopf = document.getElementById('detail-archivieren');
   if (archivKnopf) archivKnopf.textContent = r.archiviert ? '↩ Wiederherstellen' : '📦 Archivieren';
+  const planKnopf = document.getElementById('d-plan-aendern');
+  if (planKnopf) planKnopf.addEventListener('click', () => {
+    const k = detailPlanKontext; detailPlanKontext = null;
+    detailRahmen.hidden = true;
+    if (k) oeffnePicker(datumVonText(k.datum), k.slotId);
+  });
 }
 document.getElementById('detail-gekocht').addEventListener('click', () => {
   if (!detailId) return;
@@ -3527,7 +3631,7 @@ function zeigeLager(){
   let html = '';
   let treffer = 0;
   gruppen.forEach(g => {
-    const gruppe = g.namen.filter(n => !suche || n.includes(suche));
+    const gruppe = g.namen.filter(n => zutatSuchTreffer(n, suche));
     if (!gruppe.length) return;
     /* Vorrätige zuerst, leere Bestände ausgegraut ans Gruppenende */
     gruppe.sort((a, b) => ((lagerBestand(b) > 0) - (lagerBestand(a) > 0)) || a.localeCompare(b, 'de'));
@@ -4034,6 +4138,7 @@ document.getElementById('daten-loeschen').addEventListener('click', () => {
 
 /* ---------- Sheets schließen ---------- */
 function schliesseAlle(){
+  detailPlanKontext = null;
   pickerRahmen.hidden = true; detailRahmen.hidden = true; formularRahmen.hidden = true; importRahmen.hidden = true;
   const vr = document.getElementById('vorschau-rahmen'); if (vr) vr.hidden = true; vorschauCallback = null;
   const br = document.getElementById('barcode-rahmen'); if (br) br.hidden = true;
