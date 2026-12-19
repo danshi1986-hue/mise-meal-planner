@@ -115,7 +115,7 @@ const BEISPIEL_REZEPTE = [
     schritte:'Mehl, Milch, Eier und Zucker zu einem glatten Teig verrühren und 10 Minuten ruhen lassen.\nEtwas Butter in einer Pfanne erhitzen und aus dem Teig nacheinander dünne Pfannkuchen backen.\nMit Apfelmus servieren.' },
   { id:'b10', name:'Tomaten-Mozzarella-Brote', kategorie:'Snack', zeit:10, portionen:2, icon:'🍅',
     zutaten:[ z(1,'Stück','Ciabatta'), z(2,'Stück','Tomaten'), z(125,'g','Mozzarella'), z(1,'Bund','Basilikum'), z(1,'EL','Olivenöl'), z(1,'Prise','Salz') ],
-    schritte:'Ciabatta in Scheiben schneiden und kurz toasten.\nTomaten und Mozzarella in Scheiben schneiden und abwechselnd auf die Brote legen.\nMit Basilikum, Olivenöl und Salz vollenden.' },
+    schritte:'Ciabatta in Scheiben schneiden und in einer trockenen Pfanne oder im Backofen kurz rösten.\nTomaten und Mozzarella in Scheiben schneiden und abwechselnd auf die Brote legen.\nMit Basilikum, Olivenöl und Salz vollenden.' },
   { id:'b11', name:'Gemüse-Wraps mit Frischkäse', kategorie:'Snack', zeit:15, portionen:2, icon:'🌯',
     zutaten:[ z(4,'Stück','Tortilla-Wraps'), z(100,'g','Frischkäse'), z(1,'Stück','Paprika'), z(0.5,'Stück','Gurke'), z(100,'g','Eisbergsalat') ],
     schritte:'Paprika und Gurke in feine Streifen, Salat in Stücke schneiden.\nWraps dünn mit Frischkäse bestreichen.\nGemüse darauf verteilen, Seiten einschlagen und fest aufrollen.' },
@@ -127,7 +127,7 @@ const BEISPIEL_REZEPTE = [
     schritte:'Joghurt auf zwei Schüsseln verteilen.\nBanane in Scheiben schneiden und mit den Blaubeeren darauf anrichten.\nKnuspermüsli darüberstreuen und mit Honig beträufeln.' },
   { id:'b14', name:'Avocado-Brot mit Ei', kategorie:'Frühstück', zeit:15, portionen:2, icon:'🥑',
     zutaten:[ z(4,'Scheiben','Vollkornbrot'), z(1,'Stück','Avocado'), z(2,'Stück','Eier'), z(0.5,'Stück','Zitrone'), z(1,'Prise','Salz'), z(1,'Prise','Chiliflocken') ],
-    schritte:'Die Eier in kochendem Wasser etwa 7 Minuten wachsweich garen, abschrecken und pellen.\nAvocado mit einer Gabel zerdrücken, mit Zitronensaft und Salz würzen.\nBrot toasten, mit Avocado bestreichen und je ein halbiertes Ei darauflegen. Mit Chiliflocken bestreuen.' },
+    schritte:'Die Eier in kochendem Wasser etwa 7 Minuten wachsweich garen, abschrecken und pellen.\nAvocado mit einer Gabel zerdrücken, mit Zitronensaft und Salz würzen.\nBrot in einer trockenen Pfanne oder im Backofen rösten, mit Avocado bestreichen und je ein halbiertes Ei darauflegen. Mit Chiliflocken bestreuen.' },
   { id:'b15', name:'Bircher Müsli', kategorie:'Frühstück', zeit:15, portionen:4, icon:'🍎',
     zutaten:[ z(150,'g','Haferflocken'), z(250,'ml','Milch'), z(200,'g','Naturjoghurt'), z(2,'Stück','Äpfel'), z(30,'g','Haselnüsse'), z(2,'EL','Honig'), z(0.5,'Stück','Zitrone') ],
     schritte:'Haferflocken mit Milch und Joghurt verrühren und mindestens 30 Minuten, besser über Nacht, quellen lassen.\nÄpfel grob reiben und mit Zitronensaft beträufeln.\nApfel, gehackte Haselnüsse und Honig unter das Müsli rühren.' },
@@ -1068,83 +1068,85 @@ function wochenverbrauchAbziehen(artikelListe){
 
 
 /* ---------- Erweiterungspaket Runde 2 (Punkte 1–18) ---------- */
-/* Nährwerte je Zutat: [kcal, Eiweiß (g), Fett (g), Kohlenhydrate (g)].
+/* Nährwerte je Zutat: [kcal, Eiweiß (g), Fett (g), Kohlenhydrate (g),
+   Eisen (mg)]. Das Eisen kam mit dem Plasmaspende-Fokus dazu (Dezember
+   2026): Chanti spendet Plasma, deshalb zählen Eisen und Eiweiß extra.
    Bei g-/ml-Zutaten je 100 g bzw. 100 ml, bei Zähl-Einheiten (Stück,
    Bund, Dose, Packung, Scheiben, Zehen) je Einheit. Standard-
    Referenzwerte in der Größenordnung des Bundeslebensmittelschlüssels
    (BLS) bzw. von Open Food Facts, gerundet – in der App durchgehend
    als Richtwerte/Schätzung gekennzeichnet, keine Laborwerte. */
 const NAEHRWERTE = {
-  'apfel':[95,0.5,0.3,25], 'äpfel':[95,0.5,0.3,25], 'apfelmus':[50,0.3,0.1,12],
-  'avocado':[250,3,23,9], 'backpulver':[170,0,0,42], 'balsamico-essig':[88,0.5,0,15],
-  'banane':[115,1.4,0.4,28], 'basilikum':[6,0.8,0.1,0.6], 'basmatireis':[350,7,1,78],
-  'beeren':[35,1,0.4,7], 'birne':[90,0.6,0.2,22], 'blattspinat':[23,2.9,0.4,1.4],
-  'blaubeeren':[46,0.7,0.6,7.4], 'bratwurst':[283,12,25,1], 'braune linsen':[310,23,1.5,42],
-  'brokkoli':[34,3.5,0.4,2.7], 'butter':[741,0.7,82,0.1], 'champignons':[22,3.1,0.3,0.6],
-  'cheddar':[416,25,34,0.1], 'chiasamen':[486,17,31,42], 'chili':[6,0.3,0.1,1],
-  'chiliflocken':[300,12,17,25], 'ciabatta':[330,9,2,70], 'couscous':[353,12,1.5,72],
-  'currypulver':[325,14,14,26], 'datteln':[282,2.5,0.4,67], 'ei':[78,6.3,5.3,0.6],
-  'eier':[78,6.3,5.3,0.6], 'eisbergsalat':[14,0.9,0.2,1.8], 'erbsen':[81,5,0.4,14],
-  'erdnussbutter':[590,25,50,20], 'erdnüsse':[567,26,49,16], 'essig':[20,0.1,0,0.6],
-  'feta':[264,14,21,0.7], 'frischkäse':[250,7,23,3], 'frühlingszwiebeln':[5,0.3,0,1],
-  'fusilli':[352,12,1.5,72], 'gehackte tomaten':[18,0.9,0.2,3], 'gelatine':[30,7,0,0],
-  'gemischtes hackfleisch':[245,24,16,0], 'gemüsebrühe':[5,0.3,0.1,0.6],
-  'geriebener käse':[380,24,30,0.5], 'gnocchi':[150,4,1,30], 'griechischer joghurt':[110,8,6,4],
-  'grieß':[340,10,1,72], 'gurke':[45,2,0.6,6], 'haferflocken':[372,13.5,7,59],
-  'hähnchenbrust':[110,23,2,0], 'haselnüsse':[628,15,61,17], 'honig':[425,0.5,0,115],
-  'hummus':[166,8,10,14], 'ingwer':[80,1.8,0.8,18], 'kaffee':[2,0.3,0,0.2],
-  'kakao':[340,20,11,25], 'kapern':[23,2.4,0.9,1.7], 'karotte':[41,0.9,0.2,6.8],
-  'karotten':[41,0.9,0.2,6.8], 'kartoffeln':[77,2,0.1,17], 'kichererbsen':[164,9,2.6,27],
-  'kidneybohnen':[125,8,0.6,20], 'kirschen':[63,1.1,0.2,16], 'kirschtomaten':[18,0.9,0.2,2.6],
-  'knoblauch':[7,0.3,0,1.5], 'knuspermüsli':[450,8,18,62], 'kochschinken':[107,19,3,1],
-  'kokosmilch':[185,1.8,18,2.7], 'kokosraspel':[660,6.9,65,7], 'kreuzkümmel':[375,18,22,33],
-  'kürbis':[26,1,0.1,6.5], 'kürbiskerne':[559,30,49,11], 'lachsfilet':[208,20,13,0],
-  'lasagneplatten':[355,12,1.5,72], 'lauch':[110,2.7,0.5,25], 'limette':[18,0.4,0.1,5],
-  'löffelbiskuits':[390,7,3,83], 'magerquark':[67,12,0.3,4.1], 'mais':[100,3,1.4,19],
-  'makkaroni':[352,12,1.5,72], 'mascarpone':[417,4.5,42,4.5], 'maultaschen':[180,8,7,21],
-  'mayonnaise':[660,1,72,1.5], 'mehl':[364,10,1,76], 'mie-nudeln':[350,11,1.5,73],
-  'milch':[64,3.3,3.5,4.8], 'milchreis':[350,6.5,0.6,78], 'mozzarella':[260,19,20,1],
-  'muskat':[500,6,36,40], 'naturjoghurt':[61,3.5,3.3,4.7], 'oliven':[130,1,13,3],
-  'olivenöl':[820,0,91,0], 'oregano':[265,9,4,26], 'paniermehl':[350,13,2,70],
-  'paprika':[50,1.6,0.5,10], 'paprikapulver':[280,14,13,35], 'parmesan':[431,38,29,0.1],
-  'passierte tomaten':[18,0.9,0.2,3], 'penne':[352,12,1.5,72], 'pesto':[470,5,45,7],
-  'petersilie':[9,0.9,0.1,1], 'pflanzenöl':[820,0,91,0], 'puderzucker':[400,0,0,100],
-  'quinoa':[368,14,6,64], 'ramen-nudeln':[450,9,18,62], 'reis':[360,6.7,0.6,79],
-  'reisnudeln':[350,3.5,1,80], 'ricotta':[174,11,13,3], 'rinderhack':[240,26,15,0],
-  'rindfleisch':[250,26,15,0], 'risottoreis':[360,6.5,0.5,79], 'römersalat':[42,3,0.8,5],
-  'rote bete':[43,1.6,0.2,10], 'rote linsen':[330,24,1.5,50], 'rote zwiebel':[48,1.3,0.1,11],
-  'rotwein':[83,0.1,0,2.6], 'rucola':[25,2.6,0.7,2.1], 'sahne':[290,2.4,30,3.1],
-  'salz':[0,0,0,0], 'sauerkraut':[19,1.5,0.2,2.2], 'schmand':[235,3,24,3],
-  'schnittlauch':[30,3.3,0.7,1.9], 'schweinefilet':[147,22,6,0], 'schweineschnitzel':[300,39,15,0],
-  'seelachsfilet':[80,17,1,0], 'sellerie':[48,2.4,0.6,7], 'senf':[105,6,3.8,6],
-  'sojasoße':[55,8,0.6,5], 'spaghetti':[352,12,1.5,72], 'spätzle':[160,5.5,3,27],
-  'speck':[330,13,30,0], 'suppennudeln':[352,12,1.5,72], 'süßkartoffeln':[86,1.6,0.1,20],
-  'tagliatelle':[352,12,1.5,72], 'tahini':[590,17,53,12], 'thunfisch':[185,38,2.5,0],
-  'tomaten':[22,1,0.2,3], 'tomatenmark':[82,4.3,0.5,13], 'tortilla-wraps':[190,4,4,33],
-  'trockenhefe':[23,3,0.6,3], 'vanillezucker':[30,0,0,7.5],
-  'vollkornbrot':[105,3.5,1.5,19], 'walnüsse':[654,15,65,14], 'weißbrot':[62,2.2,0.8,12],
-  'weiße bohnen':[125,8,0.6,20], 'weißwein':[82,0.1,0,2.6], 'wiener würstchen':[140,6.5,12,1],
-  'zartbitterschokolade':[540,5.5,31,58], 'zimt':[250,4,1,50], 'zitrone':[35,1.3,0.4,3.5],
-  'zitronen':[35,1.3,0.4,3.5], 'zucchini':[34,2.4,0.4,4], 'zucker':[400,0,0,100],
-  'zwiebel':[44,1.2,0.1,10], 'zwiebeln':[40,1.1,0.1,9],
-  'ananas':[50,0.5,0.1,13], 'aubergine':[75,3,0.5,9], 'bergkäse':[380,27,30,0.1],
-  'bier':[43,0.5,0,3.6], 'blätterteig':[630,7,37,66], 'blumenkohl':[25,2.5,0.3,2.3],
-  'brötchen':[150,5,2,30], 'dill':[8,0.8,0.1,1], 'feldsalat':[21,1.8,0.4,0.7],
-  'fleischwurst':[280,12,25,1], 'fladenbrot':[260,8,2,52], 'garnelen':[99,24,0.3,0.2],
-  'gewürzgurken':[20,1,0.1,4], 'grüne bohnen':[31,1.8,0.2,5], 'hähnchenkeulen':[180,26,8,0],
-  'kabeljau':[82,18,0.7,0], 'kassler':[150,20,7,0.5], 'ketchup':[112,1.2,0.1,26],
-  'koriander':[6,0.6,0.1,0.8], 'kümmel':[330,20,15,35], 'mandeln':[579,21,50,22],
-  'mango':[120,1.6,0.8,25], 'matjes':[205,14,16,0], 'orange':[70,1.3,0.2,13],
-  'pfeffer':[250,10,3,40], 'pommes frites':[290,3.2,14,39], 'räucherlachs':[130,19,6,0],
-  'rinderrouladen':[330,42,17,0], 'rosinen':[299,3.1,0.5,79], 'rotkohl':[29,1.5,0.2,3.5],
-  'salami':[350,22,28,1], 'schmelzkäse':[290,11,24,7], 'schweinebraten':[230,26,13,0],
-  'semmelknödel':[160,5,3,28], 'spargel':[20,2.2,0.1,2], 'speisestärke':[381,0.3,0,87],
-  'tortellini':[260,10,8,37], 'tortilla-chips':[480,7,21,63], 'vanilleeis':[207,3.5,11,24],
-  'weißkohl':[25,1.3,0.1,4], 'wirsing':[27,2,0.2,2.9],
-  'nudeln':[352,12,1.5,72], 'bandnudeln':[352,12,1.5,72], 'sonnenblumenöl':[820,0,91,0],
-  'cornflakes':[380,7,1,84], 'tee':[2,0,0,0], 'marmelade':[250,0.5,0.2,60],
-  'nutella':[539,6.3,30.9,57.5], 'pizzateig':[270,8,3.5,50], 'tk-gemüsemischung':[55,3,0.5,9],
-  'frischhefe':[100,8,2,11], 'gouda':[356,25,27,0]
+  'apfel':[95,0.5,0.3,25,0.2], 'äpfel':[95,0.5,0.3,25,0.2], 'apfelmus':[50,0.3,0.1,12,0.2],
+  'avocado':[250,3,23,9,0.6], 'backpulver':[170,0,0,42,0], 'balsamico-essig':[88,0.5,0,15,0.5],
+  'banane':[115,1.4,0.4,28,0.3], 'basilikum':[6,0.8,0.1,0.6,3.2], 'basmatireis':[350,7,1,78,0.9],
+  'beeren':[35,1,0.4,7,0.4], 'birne':[90,0.6,0.2,22,0.2], 'blattspinat':[23,2.9,0.4,1.4,3.5],
+  'blaubeeren':[46,0.7,0.6,7.4,0.3], 'bratwurst':[283,12,25,1,1], 'braune linsen':[310,23,1.5,42,7],
+  'brokkoli':[34,3.5,0.4,2.7,0.9], 'butter':[741,0.7,82,0.1,0.05], 'champignons':[22,3.1,0.3,0.6,0.5],
+  'cheddar':[416,25,34,0.1,0.7], 'chiasamen':[486,17,31,42,7.7], 'chili':[6,0.3,0.1,1,0.2],
+  'chiliflocken':[300,12,17,25,6], 'ciabatta':[330,9,2,70,1.8], 'couscous':[353,12,1.5,72,1],
+  'currypulver':[325,14,14,26,12], 'datteln':[282,2.5,0.4,67,1], 'ei':[78,6.3,5.3,0.6,1],
+  'eier':[78,6.3,5.3,0.6,1], 'eisbergsalat':[14,0.9,0.2,1.8,0.4], 'erbsen':[81,5,0.4,14,1.5],
+  'erdnussbutter':[590,25,50,20,1.9], 'erdnüsse':[567,26,49,16,4.6], 'essig':[20,0.1,0,0.6,0.1],
+  'feta':[264,14,21,0.7,0.7], 'frischkäse':[250,7,23,3,0.2], 'frühlingszwiebeln':[5,0.3,0,1,0.1],
+  'fusilli':[352,12,1.5,72,1.5], 'gehackte tomaten':[18,0.9,0.2,3,0.5], 'gelatine':[30,7,0,0,0.2],
+  'gemischtes hackfleisch':[245,24,16,0,2.2], 'gemüsebrühe':[5,0.3,0.1,0.6,0.1],
+  'geriebener käse':[380,24,30,0.5,0.3], 'gnocchi':[150,4,1,30,0.6], 'griechischer joghurt':[110,8,6,4,0.1],
+  'grieß':[340,10,1,72,1], 'gurke':[45,2,0.6,6,0.3], 'haferflocken':[372,13.5,7,59,4.6],
+  'hähnchenbrust':[110,23,2,0,0.7], 'haselnüsse':[628,15,61,17,4.7], 'honig':[425,0.5,0,115,0.4],
+  'hummus':[166,8,10,14,2.4], 'ingwer':[80,1.8,0.8,18,0.6], 'kaffee':[2,0.3,0,0.2,0.1],
+  'kakao':[340,20,11,25,12], 'kapern':[23,2.4,0.9,1.7,1.7], 'karotte':[41,0.9,0.2,6.8,0.3],
+  'karotten':[41,0.9,0.2,6.8,0.3], 'kartoffeln':[77,2,0.1,17,0.8], 'kichererbsen':[164,9,2.6,27,2.9],
+  'kidneybohnen':[125,8,0.6,20,2], 'kirschen':[63,1.1,0.2,16,0.4], 'kirschtomaten':[18,0.9,0.2,2.6,0.3],
+  'knoblauch':[7,0.3,0,1.5,0.1], 'knuspermüsli':[450,8,18,62,2.5], 'kochschinken':[107,19,3,1,1],
+  'kokosmilch':[185,1.8,18,2.7,0.5], 'kokosraspel':[660,6.9,65,7,3.5], 'kreuzkümmel':[375,18,22,33,66],
+  'kürbis':[26,1,0.1,6.5,0.8], 'kürbiskerne':[559,30,49,11,12], 'lachsfilet':[208,20,13,0,0.4],
+  'lasagneplatten':[355,12,1.5,72,1.5], 'lauch':[110,2.7,0.5,25,1], 'limette':[18,0.4,0.1,5,0.1],
+  'löffelbiskuits':[390,7,3,83,0.8], 'magerquark':[67,12,0.3,4.1,0.1], 'mais':[100,3,1.4,19,0.5],
+  'makkaroni':[352,12,1.5,72,1.5], 'mascarpone':[417,4.5,42,4.5,0.1], 'maultaschen':[180,8,7,21,1.2],
+  'mayonnaise':[660,1,72,1.5,0.2], 'mehl':[364,10,1,76,1.2], 'mie-nudeln':[350,11,1.5,73,1.5],
+  'milch':[64,3.3,3.5,4.8,0.05], 'milchreis':[350,6.5,0.6,78,0.9], 'mozzarella':[260,19,20,1,0.2],
+  'muskat':[500,6,36,40,3], 'naturjoghurt':[61,3.5,3.3,4.7,0.1], 'oliven':[130,1,13,3,1.5],
+  'olivenöl':[820,0,91,0,0], 'oregano':[265,9,4,26,36], 'paniermehl':[350,13,2,70,1.5],
+  'paprika':[50,1.6,0.5,10,0.5], 'paprikapulver':[280,14,13,35,21], 'parmesan':[431,38,29,0.1,0.8],
+  'passierte tomaten':[18,0.9,0.2,3,0.5], 'penne':[352,12,1.5,72,1.5], 'pesto':[470,5,45,7,1],
+  'petersilie':[9,0.9,0.1,1,6], 'pflanzenöl':[820,0,91,0,0], 'puderzucker':[400,0,0,100,0],
+  'quinoa':[368,14,6,64,4.6], 'ramen-nudeln':[450,9,18,62,1], 'reis':[360,6.7,0.6,79,0.9],
+  'reisnudeln':[350,3.5,1,80,0.4], 'ricotta':[174,11,13,3,0.4], 'rinderhack':[240,26,15,0,2.6],
+  'rindfleisch':[250,26,15,0,2.8], 'risottoreis':[360,6.5,0.5,79,0.9], 'römersalat':[42,3,0.8,5,1],
+  'rote bete':[43,1.6,0.2,10,0.9], 'rote linsen':[330,24,1.5,50,7.5], 'rote zwiebel':[48,1.3,0.1,11,0.2],
+  'rotwein':[83,0.1,0,2.6,0.9], 'rucola':[25,2.6,0.7,2.1,1.5], 'sahne':[290,2.4,30,3.1,0.1],
+  'salz':[0,0,0,0,0], 'sauerkraut':[19,1.5,0.2,2.2,0.5], 'schmand':[235,3,24,3,0.1],
+  'schnittlauch':[30,3.3,0.7,1.9,1.6], 'schweinefilet':[147,22,6,0,1], 'schweineschnitzel':[300,39,15,0,1.2],
+  'seelachsfilet':[80,17,1,0,0.4], 'sellerie':[48,2.4,0.6,7,0.4], 'senf':[105,6,3.8,6,1.5],
+  'sojasoße':[55,8,0.6,5,1.8], 'spaghetti':[352,12,1.5,72,1.5], 'spätzle':[160,5.5,3,27,0.8],
+  'speck':[330,13,30,0,0.8], 'suppennudeln':[352,12,1.5,72,1.5], 'süßkartoffeln':[86,1.6,0.1,20,0.6],
+  'tagliatelle':[352,12,1.5,72,1.5], 'tahini':[590,17,53,12,9], 'thunfisch':[185,38,2.5,0,1.2],
+  'tomaten':[22,1,0.2,3,0.3], 'tomatenmark':[82,4.3,0.5,13,2.5], 'tortilla-wraps':[190,4,4,33,1.2],
+  'trockenhefe':[23,3,0.6,3,0.3], 'vanillezucker':[30,0,0,7.5,0],
+  'vollkornbrot':[105,3.5,1.5,19,0.9], 'walnüsse':[654,15,65,14,2.9], 'weißbrot':[62,2.2,0.8,12,0.3],
+  'weiße bohnen':[125,8,0.6,20,2], 'weißwein':[82,0.1,0,2.6,0.6], 'wiener würstchen':[140,6.5,12,1,0.6],
+  'zartbitterschokolade':[540,5.5,31,58,4], 'zimt':[250,4,1,50,8], 'zitrone':[35,1.3,0.4,3.5,0.2],
+  'zitronen':[35,1.3,0.4,3.5,0.2], 'zucchini':[34,2.4,0.4,4,0.4], 'zucker':[400,0,0,100,0],
+  'zwiebel':[44,1.2,0.1,10,0.2], 'zwiebeln':[40,1.1,0.1,9,0.2],
+  'ananas':[50,0.5,0.1,13,0.3], 'aubergine':[75,3,0.5,9,0.2], 'bergkäse':[380,27,30,0.1,0.3],
+  'bier':[43,0.5,0,3.6,0], 'blätterteig':[630,7,37,66,1], 'blumenkohl':[25,2.5,0.3,2.3,0.5],
+  'brötchen':[150,5,2,30,1], 'dill':[8,0.8,0.1,1,5], 'feldsalat':[21,1.8,0.4,0.7,2],
+  'fleischwurst':[280,12,25,1,1.2], 'fladenbrot':[260,8,2,52,1.4], 'garnelen':[99,24,0.3,0.2,0.6],
+  'gewürzgurken':[20,1,0.1,4,0.2], 'grüne bohnen':[31,1.8,0.2,5,1], 'hähnchenkeulen':[180,26,8,0,1],
+  'kabeljau':[82,18,0.7,0,0.4], 'kassler':[150,20,7,0.5,1], 'ketchup':[112,1.2,0.1,26,0.3],
+  'koriander':[6,0.6,0.1,0.8,1.8], 'kümmel':[330,20,15,35,16], 'mandeln':[579,21,50,22,4.1],
+  'mango':[120,1.6,0.8,25,0.3], 'matjes':[205,14,16,0,0.9], 'orange':[70,1.3,0.2,13,0.2],
+  'pfeffer':[250,10,3,40,10], 'pommes frites':[290,3.2,14,39,0.8], 'räucherlachs':[130,19,6,0,0.4],
+  'rinderrouladen':[330,42,17,0,2.8], 'rosinen':[299,3.1,0.5,79,2], 'rotkohl':[29,1.5,0.2,3.5,0.5],
+  'salami':[350,22,28,1,1.5], 'schmelzkäse':[290,11,24,7,0.3], 'schweinebraten':[230,26,13,0,1],
+  'semmelknödel':[160,5,3,28,0.7], 'spargel':[20,2.2,0.1,2,1.1], 'speisestärke':[381,0.3,0,87,0.1],
+  'tortellini':[260,10,8,37,1.2], 'tortilla-chips':[480,7,21,63,1], 'vanilleeis':[207,3.5,11,24,0.2],
+  'weißkohl':[25,1.3,0.1,4,0.4], 'wirsing':[27,2,0.2,2.9,0.4],
+  'nudeln':[352,12,1.5,72,1.5], 'bandnudeln':[352,12,1.5,72,1.5], 'sonnenblumenöl':[820,0,91,0,0],
+  'cornflakes':[380,7,1,84,2.5], 'tee':[2,0,0,0,0], 'marmelade':[250,0.5,0.2,60,0.3],
+  'nutella':[539,6.3,30.9,57.5,1.5], 'pizzateig':[270,8,3.5,50,1], 'tk-gemüsemischung':[55,3,0.5,9,0.7],
+  'frischhefe':[100,8,2,11,1.5], 'gouda':[356,25,27,0,0.2]
 };
 /* Nährwerte einer Zutat mit konkreter Menge/Einheit (über basisBetrag
    umgerechnet). g-/ml-Werte gelten je 100 Einheiten, Zähl-Einheiten je
@@ -1156,7 +1158,7 @@ function naehrwerteZutat(zz){
   const b = basisBetrag(zz);
   if (!b) return null;
   const faktor = (b.familie === 'g' || b.familie === 'ml') ? b.menge / 100 : b.menge;
-  return { kcal: w[0] * faktor, eiweiss: w[1] * faktor, fett: w[2] * faktor, kh: w[3] * faktor };
+  return { kcal: w[0] * faktor, eiweiss: w[1] * faktor, fett: w[2] * faktor, kh: w[3] * faktor, eisen: (w[4] || 0) * faktor };
 }
 /* Nährwert-Summe eines Rezepts für eine Ziel-Portionszahl.
    null, wenn eine Zutat keinen Wert hat. */
@@ -1164,19 +1166,19 @@ function naehrwerteRezept(r, zielPortionen){
   if (!r || !Array.isArray(r.zutaten) || !r.portionen) return null;
   const ziel = zielPortionen || r.portionen;
   const faktor = ziel / r.portionen;
-  const summe = { kcal: 0, eiweiss: 0, fett: 0, kh: 0 };
+  const summe = { kcal: 0, eiweiss: 0, fett: 0, kh: 0, eisen: 0 };
   for (const zz of r.zutaten){
     if (zz.menge == null) continue;
     const n = naehrwerteZutat({ menge: zz.menge * faktor, einheit: zz.einheit, name: zz.name });
     if (!n) return null;
-    summe.kcal += n.kcal; summe.eiweiss += n.eiweiss; summe.fett += n.fett; summe.kh += n.kh;
+    summe.kcal += n.kcal; summe.eiweiss += n.eiweiss; summe.fett += n.fett; summe.kh += n.kh; summe.eisen += n.eisen;
   }
   return summe;
 }
 /* Nährwert-Summe der angezeigten Woche (alle geplanten Gerichte mit den
    geplanten Portionen). */
 function wochenNaehrwerte(){
-  const summe = { kcal: 0, eiweiss: 0, fett: 0, kh: 0 };
+  const summe = { kcal: 0, eiweiss: 0, fett: 0, kh: 0, eisen: 0 };
   let gerichte = 0;
   angezeigteTage().forEach(tag => {
     aktiveSlots().forEach(slot => {
@@ -1186,7 +1188,7 @@ function wochenNaehrwerte(){
       if (!r) return;
       const n = naehrwerteRezept(r, eintrag.portionen);
       if (!n) return;
-      summe.kcal += n.kcal; summe.eiweiss += n.eiweiss; summe.fett += n.fett; summe.kh += n.kh;
+      summe.kcal += n.kcal; summe.eiweiss += n.eiweiss; summe.fett += n.fett; summe.kh += n.kh; summe.eisen += n.eisen;
       gerichte++;
     });
   });
@@ -1632,6 +1634,54 @@ function planKalorienProTag(eintraege){
   }
   return Math.round(summe / 7);
 }
+
+/* Nährwert-Summen eines Plans pro Tag: Kalorien, Eiweiß und Eisen
+   (Plasmaspende-Fokus). null, sobald ein Gericht nicht berechenbar ist. */
+function planNaehrwerteProTag(eintraege){
+  const summe = { kcal: 0, eiweiss: 0, eisen: 0 };
+  for (const e of (eintraege || [])){
+    const r = rezept(e.rezeptId);
+    if (!r) return null;
+    const nw = naehrwerteRezept(r, e.portionen);
+    if (!nw) return null;
+    summe.kcal += nw.kcal; summe.eiweiss += nw.eiweiss; summe.eisen += nw.eisen;
+  }
+  return {
+    kcal: Math.round(summe.kcal / 7),
+    eiweiss: Math.round(summe.eiweiss / 7),
+    eisen: Math.round((summe.eisen / 7) * 10) / 10
+  };
+}
+
+/* ---------- Eisen-/Eiweiß-Bonus des Auto-Planers (Plasmaspende-Fokus) ----------
+   Gerichte mit viel Eisen und Eiweiß je Portion bekommen einen
+   deutlichen Wertungs-Bonus (als €-Abzug vom Score, gedeckelt):
+   Eisen bis 6 mg/Portion → bis 0,25 €, Eiweiß bis 30 g/Portion → bis
+   0,25 €. Vitamin-C-reiche Zutaten im selben Gericht geben 0,10 €
+   extra, wenn das Gericht nennenswert Eisen liefert (Vitamin C fördert
+   die Eisenaufnahme – einfacher Bonus, keine Medizin). Der Bonus ist
+   eine Wertung, keine Sperre: Ein deutlich teureres Gericht gewinnt
+   dadurch nicht gegen ein viel günstigeres. */
+const VITAMIN_C_REICH = new Set(['paprika','zitrone','zitronen','limette','orange','ananas','mango',
+  'brokkoli','blumenkohl','petersilie','beeren','blaubeeren','rotkohl','weißkohl','wirsing',
+  'feldsalat','grüne bohnen','sauerkraut','rote bete','kirschen','kartoffeln']);
+function nahrungsWerteProPortion(r, personen){
+  const nw = naehrwerteRezept(r, personen);
+  if (!nw || !personen) return null;
+  return { eisen: nw.eisen / personen, eiweiss: nw.eiweiss / personen, kcal: nw.kcal / personen };
+}
+function nahrungsBonusFuer(r, personen){
+  const w = nahrungsWerteProPortion(r, personen);
+  if (!w) return { bonus: 0, eisen: 0, eiweiss: 0, vitaminC: false };
+  let bonus = Math.min(w.eisen, 6) / 6 * 0.25 + Math.min(w.eiweiss, 30) / 30 * 0.25;
+  const vitaminC = (r.zutaten || []).some(zz => VITAMIN_C_REICH.has((zz.name || '').toLowerCase()));
+  if (vitaminC && w.eisen >= 0.8) bonus += 0.10;
+  return { bonus: Math.min(bonus, 0.60), eisen: w.eisen, eiweiss: w.eiweiss, vitaminC };
+}
+/* Obergrenze aller Score-Abzüge je Portion (Nahrung + MHD + Kalorien +
+   Saison + Favorit) – begrenzt, wie weit der Plan vom rechnerisch
+   günstigsten Plan abweichen darf. */
+const PLANER_BONUS_MAX = 0.95;
 
 /* ---------- Rezept-Meta: Favoriten, Sterne, Notiz, zuletzt gekocht (Punkt 7) ----------
    Liegt in daten.rezeptMeta[rezeptId] und wandert mit ins Backup. */
@@ -2101,10 +2151,14 @@ function budgetUebersicht(){
   const nw = wochenNaehrwerte();
   const ziel = kalorienZiel();
   const kalorienProTag = nw ? Math.round(nw.kcal / 7) : 0;
+  /* Plasmaspende-Fokus: Ø Eiweiß und Ø Eisen pro Tag (Orientierung). */
+  const eiweissProTag = nw ? Math.round(nw.eiweiss / 7) : 0;
+  const eisenProTag = nw ? Math.round((nw.eisen / 7) * 10) / 10 : 0;
   return { budget, gesamt, richtwertGesamt: wv.richtwert, ersparnis: wv.ersparnis, rest,
     ueberschritten: rest < -0.005, treffer: wv.treffer, unbekannt: wv.unbekannt, artikel: wk.artikel,
     kassenpreis: wk.effektiv, kassenRichtwert: wk.richtwert, imLager: wk.imLager,
     kalorien: nw ? Math.round(nw.kcal) : 0, kalorienProTag,
+    eiweissProTag, eisenProTag,
     kalorienZiel: ziel,
     kalorienImZiel: (ziel && nw) ? (kalorienProTag >= ziel.min && kalorienProTag <= ziel.max) : null };
 }
@@ -2160,41 +2214,43 @@ function listeGruppieren(artikel, tage, manuell){
 /* ---------- Auto-Planer (Teil 2) ---------- */
 /* Erstellt einen Wochenplan aus den vorhandenen Rezepten: Frühstück,
    Mittag- und Abendessen für jeden Tag, Portionen = Personenanzahl.
-   Auswahl-Prioritäten (seit mise-v9):
-   1. ANGEBOTS-GERICHTE ZUERST: Jedes Rezept wird nach seinen
-      Angebots-Treffern bewertet (Anzahl der Zutaten mit gültigem,
-      günstigerem Angebot in der angezeigten Woche, gewichtet mit der
-      Ersparnis pro Portion: angebotWert = Treffer + Ersparnis).
-      Plätze werden vorrangig mit den Gerichten mit den besten
-      Angebots-Werten gefüllt.
-   2. AUFFÜLLEN NACH ABWECHSLUNG: Die restlichen Plätze werden NICHT
-      nach dem günstigsten Preis gefüllt, sondern nach maximaler
-      Abwechslung – es gewinnt jeweils das Gericht, das in dieser
-      Woche bisher am seltensten vorkam (möglichst viele verschiedene
-      Rezepte). Der Preis spielt bei der Auswahl keine Rolle mehr.
-   3. BUDGET BLEIBT OBERGRENZE: Sprengt die so gewählte Woche das
-      Budget, werden schrittweise die teuersten Einträge durch
-      günstigere ersetzt (Angebots-Gerichte werden dabei möglichst
-      geschont), bis das Budget eingehalten ist – nie still über
-      Budget, wenn die günstigste Woche ins Budget passt.
-   Regeln wie bisher: Ein deterministischer Zufalls-Faktor pro Rezept
-   wird aus dem Startdatum der angezeigten Woche geseedet – gleiche
-   Woche ergibt bei erneutem Klicken denselben Plan, die Folgewoche
-   einen sichtbar anderen (Rotation über die Zufalls-Gleichstände).
-   Abendessen sind nur Hauptgerichte, Mittag ist Hauptgericht, Suppe
-   oder Salat (Muster 2× Hauptgericht, 3× Suppe, 2× Salat, je Woche
-   neu gemischt – Suppe/Salat also leicht bevorzugt). Kein Gericht
-   kommt öfter als 2× pro Woche vor (Frühstück ebenfalls max. 2×;
-   nur bei sehr kleiner Rezept-Auswahl wird der Deckel gelockert),
-   Mittag und Abend am selben Tag sind nie identisch. Alle Bewertungen
-   rechnen pro Portion und hängen nicht von der Personenzahl ab.
-   Ehrlichkeit: Reicht das Budget selbst für die günstigste sinnvolle
-   Woche nicht, wird exakt diese günstigste Variante geplant und das
-   Ergebnis mit ueberBudget=true und mindestKosten markiert. */
+   Auswahl-Regeln (seit mise-v14, von Chanti so angeordnet):
+   1. SO BILLIG WIE MÖGLICH: Der Planer minimiert die Gesamtkosten der
+      Woche. Maßgeblich ist der Verbrauchswert MIT wirksamen Angeboten
+      (Richtwert minus Angebots-Ersparnis je Portion). Angebote wirken
+      also über den Preis – nicht mehr über eine eigene Vorrang-Liste.
+   2. WIEDERHOLUNGEN ERLAUBT: Dasselbe Gericht darf beliebig oft
+      vorkommen, auch mehrfach pro Woche und an aufeinanderfolgenden
+      Tagen (auch Mittag = Abend ist möglich). Die früheren
+      Abwechslungs-Regeln (Höchstens-2×-Deckel, Mittag-Muster,
+      Wochen-Rotation) sind entfallen.
+   3. WERTUNGEN (Boni als €-Abzug vom Score, gesamt gedeckelt auf
+      PLANER_BONUS_MAX je Portion – sie kippen die Auswahl nur, wenn
+      der Preis in ihrer Reichweite liegt):
+      · Eisen-/Eiweiß-Bonus (Plasmaspende-Fokus): bis 0,60 €, plus
+        0,10 € für Vitamin-C-reiche Zutaten bei eisenhaltigen
+        Gerichten (siehe nahrungsBonusFuer).
+      · MHD-Bonus: Gerichte mit bald ablaufenden Lager-Zutaten
+        (≤ 5 Tage oder abgelaufen) bekommen 0,08 € je Zutat, max. 0,16 €.
+      · Kalorien-Ziel (falls eingestellt): bis 0,12 €.
+      · Saison: 0,02 € je Saison-Zutat, max. 0,04 €.
+      · Favoriten/gute Bewertungen: klein; schlecht bewertete Gerichte
+        bekommen 0,05 € Aufschlag.
+   4. BUDGET BLEIBT HARTE OBERGRENZE: Sprengt die Score-Auswahl das
+      Budget, wird schrittweise auf die jeweils günstigsten Gerichte
+      getauscht, bis es passt. Reicht das Budget nicht einmal für die
+      rechnerisch günstigste Woche, wird genau diese geplant und mit
+      ueberBudget=true und mindestKosten ehrlich markiert.
+   Mahlzeiten-Logik wie bisher: Frühstück = Frühstücks-Gerichte,
+   Mittag = Hauptgericht/Suppe/Salat, Abend = nur Hauptgerichte.
+   Alle Bewertungen rechnen pro Portion und hängen nicht von der
+   Personenzahl ab; die Auswahl ist deterministisch (Wochen-Seed nur
+   noch als Gleichstands-Entscheider). */
 /* Weiche Kalorien-Wertung (Runde 3, Verbesserung 30): Ist ein
    Kalorien-Zielbereich eingestellt, bekommen Gerichte, deren
    Kalorien je Mahlzeit nahe an einem Drittel des Tagesziels liegen,
-   einen kleinen Bonus (max. 0,3). Das Budget bleibt die harte Grenze. */
+   einen kleinen Bonus (max. 0,3 Rohpunkte). Das Budget bleibt die
+   harte Grenze. */
 function kalorienBonusFuer(x, personen){
   const ziel = kalorienZiel();
   if (!ziel) return 0;
@@ -2206,7 +2262,8 @@ function kalorienBonusFuer(x, personen){
   return Math.max(0, 0.3 - abstand * 0.3);
 }
 function autoPlanGenerieren(tage, budget, personen){
-  /* Deterministischer Zufall aus dem Wochenstart (kein Math.random) */
+  /* Deterministischer Zufall aus dem Wochenstart (kein Math.random) –
+     nur noch Gleichstands-Entscheider, keine Rotation mehr. */
   const start = tage && tage.length ? tage[0].datum : new Date();
   const seed = start.getFullYear() + '-' + String(start.getMonth() + 1).padStart(2, '0') +
     '-' + String(start.getDate()).padStart(2, '0');
@@ -2224,7 +2281,7 @@ function autoPlanGenerieren(tage, budget, personen){
     if (r.archiviert) return;
     const kosten = rezeptKosten(r, personen);
     if (kosten == null) return;
-    const eintrag = { r, kosten, kostenPP: kosten / personen, zufall: zufall(r.id), quote: 0, treffer: 0, ersparnisPP: 0, angebotWert: 0, mhdTreffer: 0, mhdWert: 0, saisonTreffer: 0, prioWert: 0, plusWert: 0, schlecht: false };
+    const eintrag = { r, kosten, kostenPP: kosten / personen, zufall: zufall(r.id), quote: 0, treffer: 0, ersparnisPP: 0, angebotWert: 0, effektivPP: 0, mhdTreffer: 0, saisonTreffer: 0, eisenPP: 0, eiweissPP: 0, nahrungsBonus: 0, score: 0, schlecht: false };
     if (r.kategorie === 'Frühstück') frueh.push(eintrag);
     else if (['Hauptgericht','Suppe','Salat'].includes(r.kategorie)){
       mittagAlle.push(eintrag);
@@ -2243,53 +2300,15 @@ function autoPlanGenerieren(tage, budget, personen){
     if (ff.length && fm.length && fa.length){ frueh = ff; mittagAlle = fm; abend = fa; }
     else dietFallback = true;
   }
-  if (!frueh.length || !mittagAlle.length) return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true, dietFallback };
+  if (!frueh.length || !mittagAlle.length || !abend.length)
+    return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true, dietFallback };
 
-  /* Günstigste sinnvolle Woche (bisheriges Verfahren, unverändert):
-     Grundlage für mindestKosten und Rückfall bei zu knappem Budget. */
-  function guenstigsteVariante(){
-    const fruehSort = frueh.slice().sort((a, b) => a.kosten - b.kosten);
-    const hauptSort = mittagAlle.slice().sort((a, b) => a.kosten - b.kosten);
-    const nutzungFrueh = new Map(), nutzungHaupt = new Map();
-    function waehle(liste, nutzung, deckel, verbotenId){
-      let bester = null, besterScore = Infinity;
-      liste.forEach(k => {
-        const n = nutzung.get(k.r.id) || 0;
-        if (n >= deckel || k.r.id === verbotenId) return;
-        const score = k.kosten * (1 + 0.6 * n);
-        if (score < besterScore){ besterScore = score; bester = k; }
-      });
-      if (!bester) bester = liste.find(k => k.r.id !== verbotenId) || liste[0];
-      nutzung.set(bester.r.id, (nutzung.get(bester.r.id) || 0) + 1);
-      return bester;
-    }
-    const eintraege = [];
-    let kosten = 0;
-    tage.forEach(tag => {
-      const f = waehle(fruehSort, nutzungFrueh, 2, null);
-      eintraege.push({ datum: tag.datum, slotId: 'fruehstueck', rezeptId: f.r.id, portionen: personen });
-      kosten += f.kosten;
-      const m = waehle(hauptSort, nutzungHaupt, 2, null);
-      eintraege.push({ datum: tag.datum, slotId: 'mittag', rezeptId: m.r.id, portionen: personen });
-      kosten += m.kosten;
-      const a = waehle(hauptSort, nutzungHaupt, 2, m.r.id);
-      eintraege.push({ datum: tag.datum, slotId: 'abend', rezeptId: a.r.id, portionen: personen });
-      kosten += a.kosten;
-    });
-    return { eintraege, kosten };
-  }
-  const guenstigste = guenstigsteVariante();
-  if (!abend.length || budget < guenstigste.kosten - 1e-9){
-    return { eintraege: guenstigste.eintraege, kosten: guenstigste.kosten,
-      ueberBudget: guenstigste.kosten > budget, mindestKosten: guenstigste.kosten, unvollstaendig: false, dietFallback };
-  }
   /* Angebots-Bewertung je Rezept (pro Portion, personenunabhängig):
      Richtwert gegen bestes aktives Angebot je Zutat.
      treffer     = Anzahl der Zutaten mit gültigem, günstigerem Angebot
      ersparnisPP = absolute Ersparnis pro Portion in €
-     angebotWert = treffer + ersparnisPP (Trefferzahl, gewichtet mit
-                   der Ersparnis) – danach wird ausgewählt.
-     quote       = relative Ersparnis (nur noch Anzeige-/Schutzgröße). */
+     effektivPP  = Verbrauchswert pro Portion MIT Angeboten – die
+                   Preisgröße, die der Planer minimiert. */
   const aktiveAngebote = angeboteAktiv(tage);
   frueh.concat(mittagAlle).forEach(x => {
     let richtwert = 0, effektiv = 0, treffer = 0;
@@ -2312,14 +2331,12 @@ function autoPlanGenerieren(tage, budget, personen){
     x.ersparnisPP = Math.max(0, richtwert - effektiv);
     x.angebotWert = treffer + x.ersparnisPP;
     x.quote = richtwert > 0 ? Math.max(0, (richtwert - effektiv) / richtwert) : 0;
+    x.effektivPP = Math.max(0, x.kostenPP - x.ersparnisPP);
   });
 
-  /* Prioritäts-Wert (Punkte 1, 7, 10): Angebote wie bisher, dazu ein
-     starker Bonus für Gerichte mit bald ablaufenden Lager-Zutaten
-     (MHD ≤ 5 Tage oder schon abgelaufen, auf Angebots-Niveau: 1,5 je
-     Zutat), ein kleiner Saison-Bonus (0,2 je Saison-Zutat) und der
-     Favoriten-/Bewertungs-Bonus als plusWert (Fein-Sortierung).
-     prioWert ersetzt angebotWert in der Auswahl der Priorität 1. */
+  /* Wertungen: MHD (bald ablaufende Lager-Zutaten verwerten), Saison,
+     Eisen/Eiweiß (Plasmaspende-Fokus), Kalorien-Ziel, Favoriten.
+     Daraus der Score: effektivPP minus gedeckelte Abzüge. */
   const planMonat = start.getMonth() + 1;
   frueh.concat(mittagAlle).forEach(x => {
     let mhdTreffer = 0;
@@ -2329,139 +2346,110 @@ function autoPlanGenerieren(tage, budget, personen){
       if (st && st.status !== 'ok') mhdTreffer++;
     });
     x.mhdTreffer = mhdTreffer;
-    /* Gewichtung ausbalanciert (Runde 3, Fehler 7): MHD-Bonus jetzt auf
-       Angebots-Niveau (1,2 je Zutat statt 1,5), die Stapelung ist
-       gedeckelt – MHD höchstens 2,4 gesamt, Saison höchstens 0,6. So
-       kann eine einzelne alte Zutat keine echten Angebote mehr
-       verdrängen. Die Aufschlüsselung zeigt die Erfolgsmeldung. */
-    x.mhdWert = Math.min(mhdTreffer * 1.2, 2.4);
     x.saisonTreffer = saisonTreffer(x.r, planMonat);
-    x.prioWert = x.angebotWert + x.mhdWert + Math.min(x.saisonTreffer * 0.2, 0.6);
-    x.plusWert = favoritenBonus(x.r.id) + kalorienBonusFuer(x, personen);
+    const nb = nahrungsBonusFuer(x.r, personen);
+    x.nahrungsBonus = nb.bonus; x.eisenPP = nb.eisen; x.eiweissPP = nb.eiweiss;
     x.schlecht = schlechtBewertet(x.r.id);
+    let abzug = nb.bonus
+      + Math.min(mhdTreffer, 2) * 0.08
+      + kalorienBonusFuer(x, personen) * 0.4
+      + Math.min(x.saisonTreffer, 2) * 0.02
+      + favoritenBonus(x.r.id) * 0.04;
+    if (x.schlecht) abzug -= 0.05;
+    x.score = x.effektivPP - Math.min(abzug, PLANER_BONUS_MAX);
   });
 
-  /* Mittag-Muster der Woche: Suppe/Salat leicht bevorzugt, Reihenfolge
-     deterministisch aus dem Wochenstart gemischt. */
-  const mittagMuster = ['Hauptgericht','Hauptgericht','Suppe','Suppe','Suppe','Salat','Salat']
-    .map((kategorie, i) => ({ kategorie, z: zufall('mittag-muster-' + i) }))
-    .sort((a, b) => a.z - b.z)
-    .map(x => x.kategorie);
-
-  /* Auswahl pro Platz in zwei Prioritäten:
-     1) Angebots-Gerichte zuerst: Unter den wählbaren Kandidaten mit
-        mindestens einem Angebots-Treffer gewinnt der höchste
-        angebotWert; Gleichstand entscheidet der Wochen-Zufall
-        (Rotation von Woche zu Woche).
-     2) Auffüllen nach Abwechslung: Sonst gewinnt der Kandidat mit der
-        bisher geringsten Nutzung in dieser Woche (möglichst viele
-        verschiedene Rezepte); Gleichstand wieder über den Zufall.
-     Der Preis spielt bei der Auswahl KEINE Rolle – durchgesetzt wird
-     er nur über die Budget-Obergrenze (Verbilligen weiter unten).
-     Deckel wie bisher: kein Gericht öfter als 2× pro Woche; nur bei
-     sehr kleiner Rezept-Auswahl wird der Deckel gelockert, das
-     Tages-Verbot (Mittag ≠ Abend) bleibt immer bestehen. */
-  function waehleVariante(liste, nutzung, verbotenId){
-    let pool = liste.filter(x => (nutzung.get(x.r.id) || 0) < 2 && x.r.id !== verbotenId);
-    if (!pool.length) pool = liste.filter(x => x.r.id !== verbotenId);
-    if (!pool.length) pool = liste;
-    /* Priorität 1: Gerichte mit Angebots- ODER MHD-Treffer (bald
-       ablaufender Lagerbestand zählt wie ein Angebot, Punkt 1) –
-       Auswahl nach prioWert, dann Favoriten-Bonus, dann Zufall. */
-    const mitPrio = pool.filter(x => x.treffer > 0 || (x.mhdTreffer || 0) > 0);
-    let bester;
-    if (mitPrio.length){
-      bester = mitPrio.slice().sort((a, b) =>
-        (b.prioWert - a.prioWert) || (b.plusWert - a.plusWert) || (b.zufall - a.zufall))[0];
-    } else {
-      /* Priorität 2 (Abwechslung): schlecht bewertete Gerichte (≤ 2
-         Sterne, Punkt 7) zählen eine Nutzung extra und kommen so
-         seltener dran; Favoriten-Bonus bricht Gleichstände. */
-      const nutzEff = x => (nutzung.get(x.r.id) || 0) + (x.schlecht ? 1 : 0);
-      bester = pool.slice().sort((a, b) =>
-        (nutzEff(a) - nutzEff(b)) || (b.plusWert - a.plusWert) || (b.zufall - a.zufall))[0];
-    }
-    nutzung.set(bester.r.id, (nutzung.get(bester.r.id) || 0) + 1);
-    return bester;
+  /* Rechnerisch günstigste Woche: pro Platz das Gericht mit dem
+     kleinsten Verbrauchswert (mit Angeboten), ohne jede Wertung und
+     ohne Wiederholungs-Deckel. Grundlage für mindestKosten und für
+     den ehrlichen Rückfall bei zu knappem Budget. */
+  function guenstigsteVariante(){
+    const minAus = liste => liste.slice().sort((a, b) =>
+      (a.effektivPP - b.effektivPP) || (b.zufall - a.zufall))[0];
+    const f = minAus(frueh), m = minAus(mittagAlle), a = minAus(abend);
+    const eintraege = [];
+    let kosten = 0;
+    tage.forEach(tag => {
+      eintraege.push({ datum: tag.datum, slotId: 'fruehstueck', rezeptId: f.r.id, portionen: personen });
+      kosten += f.effektivPP * personen;
+      eintraege.push({ datum: tag.datum, slotId: 'mittag', rezeptId: m.r.id, portionen: personen });
+      kosten += m.effektivPP * personen;
+      eintraege.push({ datum: tag.datum, slotId: 'abend', rezeptId: a.r.id, portionen: personen });
+      kosten += a.effektivPP * personen;
+    });
+    return { eintraege, kosten };
   }
-  const nutzungFrueh = new Map(), nutzungHaupt = new Map();
+  const guenstigste = guenstigsteVariante();
+  if (budget < guenstigste.kosten - 1e-9){
+    const nwG = planNaehrwerteProTag(guenstigste.eintraege);
+    return { eintraege: guenstigste.eintraege, kosten: guenstigste.kosten,
+      ueberBudget: true, mindestKosten: guenstigste.kosten, unvollstaendig: false, dietFallback,
+      kalorienProTag: nwG ? nwG.kcal : null,
+      eiweissProTag: nwG ? nwG.eiweiss : null, eisenProTag: nwG ? nwG.eisen : null };
+  }
+
+  /* Auswahl: pro Platz das Gericht mit dem kleinsten Score
+     (günstigster Verbrauchswert, Wertungen als Abzug). Wiederholungen
+     sind ausdrücklich erlaubt – kein Deckel, kein Tages-Verbot. */
+  function waehleBilligste(liste){
+    return liste.slice().sort((a, b) =>
+      (a.score - b.score) || (a.effektivPP - b.effektivPP) || (b.zufall - a.zufall))[0];
+  }
   const auswahl = [];
-  tage.forEach((tag, i) => {
-    const f = waehleVariante(frueh, nutzungFrueh, null);
-    auswahl.push({ datum: tag.datum, slotId: 'fruehstueck', x: f });
-    let mittagListe = mittagAlle.filter(x => x.r.kategorie === mittagMuster[i % mittagMuster.length]);
-    if (!mittagListe.length) mittagListe = mittagAlle;
-    const m = waehleVariante(mittagListe, nutzungHaupt, null);
-    auswahl.push({ datum: tag.datum, slotId: 'mittag', x: m });
-    const a = waehleVariante(abend, nutzungHaupt, m.r.id);
-    auswahl.push({ datum: tag.datum, slotId: 'abend', x: a });
+  tage.forEach(tag => {
+    auswahl.push({ datum: tag.datum, slotId: 'fruehstueck', x: waehleBilligste(frueh) });
+    auswahl.push({ datum: tag.datum, slotId: 'mittag', x: waehleBilligste(mittagAlle) });
+    auswahl.push({ datum: tag.datum, slotId: 'abend', x: waehleBilligste(abend) });
   });
-  let kosten = auswahl.reduce((summe, p) => summe + p.x.kosten, 0);
+  let kosten = auswahl.reduce((summe, p) => summe + p.x.effektivPP * personen, 0);
 
-  /* Schrittweise verbilligen, bis das Budget (die einzige
-     Kosten-Obergrenze) passt: jeweils den Tausch mit der größten
-     Ersparnis wählen; Angebots-Gerichte werden geschont,
-     Wiederholungen leicht bestraft. Zuerst bleibt die
-     Mittag-Kategorie erhalten, danach darf Mittag frei wechseln. */
-  function verbillige(ziel, mittagFrei){
-    for (let schritt = 0; schritt < 80 && kosten > ziel + 1e-9; schritt++){
-      const nutzungF = new Map(), nutzungH = new Map();
-      auswahl.forEach(p => {
-        const map = p.slotId === 'fruehstueck' ? nutzungF : nutzungH;
-        map.set(p.x.r.id, (map.get(p.x.r.id) || 0) + 1);
-      });
-      let besterTausch = null;
-      auswahl.forEach(p => {
-        let kandidaten;
-        if (p.slotId === 'fruehstueck') kandidaten = frueh;
-        else if (p.slotId === 'abend') kandidaten = abend;
-        else kandidaten = mittagFrei ? mittagAlle : mittagAlle.filter(x => x.r.kategorie === p.x.r.kategorie);
-        const anderes = p.slotId === 'fruehstueck' ? null : auswahl.find(q =>
-          q !== p && q.slotId !== 'fruehstueck' && q.datum.getTime() === p.datum.getTime());
-        kandidaten.forEach(y => {
-          if (y.r.id === p.x.r.id) return;
-          if (anderes && y.r.id === anderes.x.r.id) return;
-          const n = (p.slotId === 'fruehstueck' ? nutzungF : nutzungH).get(y.r.id) || 0;
-          if (n >= 2) return;
-          const ersparnisPP = p.x.kostenPP - y.kostenPP;
-          if (ersparnisPP <= 0) return;
-          let wert = ersparnisPP / (1 + n * 0.5);
-          if (p.x.treffer > 0 || (p.x.mhdTreffer || 0) > 0) wert *= 0.45; /* Angebots-/MHD-Gericht möglichst behalten */
-          if (y.treffer > 0 || (y.mhdTreffer || 0) > 0) wert *= 1.3;   /* Ersatz mit Angebots-/MHD-Treffer bevorzugen */
-          if (!besterTausch || wert > besterTausch.wert + 1e-12){
-            besterTausch = { p, y, ersparnis: ersparnisPP * personen, wert };
-          }
-        });
-      });
-      if (!besterTausch) break;
-      kosten -= besterTausch.ersparnis;
-      besterTausch.p.x = besterTausch.y;
-    }
+  /* Budget ist die harte Obergrenze: Sprengt die Score-Auswahl das
+     Budget (nur über die Wertungs-Spielräume möglich), wird schritt-
+     weise der Eintrag mit der größten Ersparnis auf das günstigste
+     Gericht seines Platzes getauscht, bis das Budget passt. Die
+     günstigste Woche liegt an dieser Stelle garantiert im Budget. */
+  for (let schritt = 0; schritt < 40 && kosten > budget + 1e-9; schritt++){
+    let besterTausch = null;
+    auswahl.forEach(p => {
+      const liste = p.slotId === 'fruehstueck' ? frueh : p.slotId === 'abend' ? abend : mittagAlle;
+      const minK = liste.reduce((m, y) => (y.effektivPP < m.effektivPP ? y : m), liste[0]);
+      if (!minK || minK.r.id === p.x.r.id) return;
+      const ersparnis = (p.x.effektivPP - minK.effektivPP) * personen;
+      if (ersparnis <= 0) return;
+      if (!besterTausch || ersparnis > besterTausch.ersparnis)
+        besterTausch = { p, y: minK, ersparnis };
+    });
+    if (!besterTausch) break;
+    kosten -= besterTausch.ersparnis;
+    besterTausch.p.x = besterTausch.y;
   }
-  verbillige(budget, false);
-  if (kosten > budget + 1e-9) verbillige(budget, true);
   if (kosten > budget + 1e-9){
-    /* Selbst die verbilligte Variante sprengt das Budget (nur bei sehr
-       kleiner Rezept-Auswahl denkbar): ehrlich zur günstigsten Woche,
-       die an dieser Stelle garantiert ins Budget passt. */
+    /* Sicherheitsnetz (rechnerisch nicht erreichbar): ehrlich die
+       günstigste Woche zurückgeben statt still über Budget zu planen. */
+    const nwG = planNaehrwerteProTag(guenstigste.eintraege);
     return { eintraege: guenstigste.eintraege, kosten: guenstigste.kosten,
       ueberBudget: false, mindestKosten: guenstigste.kosten, unvollstaendig: false, dietFallback,
-      kalorienProTag: planKalorienProTag(guenstigste.eintraege) };
+      kalorienProTag: nwG ? nwG.kcal : null,
+      eiweissProTag: nwG ? nwG.eiweiss : null, eisenProTag: nwG ? nwG.eisen : null };
   }
   const eintraegeFertig = auswahl.map(p => ({ datum: p.datum, slotId: p.slotId, rezeptId: p.x.r.id, portionen: personen }));
-  const kpt = planKalorienProTag(eintraegeFertig);
+  const nwP = planNaehrwerteProTag(eintraegeFertig);
+  const kpt = nwP ? nwP.kcal : planKalorienProTag(eintraegeFertig);
   const zielAktiv = kalorienZiel();
   return {
     eintraege: eintraegeFertig,
     kosten, ueberBudget: false, mindestKosten: guenstigste.kosten, unvollstaendig: false, dietFallback,
-    /* Aufschlüsselung der Boni für die Erfolgsmeldung (Punkt 23) */
+    /* Aufschlüsselung der Wertungen für die Erfolgsmeldung */
     statistik: {
       angebot: auswahl.filter(p => p.x.treffer > 0).length,
       mhd: auswahl.filter(p => (p.x.mhdTreffer || 0) > 0).length,
       saison: auswahl.filter(p => (p.x.saisonTreffer || 0) > 0).length,
-      favoriten: auswahl.filter(p => favoritenBonus(p.x.r.id) > 0).length
+      favoriten: auswahl.filter(p => favoritenBonus(p.x.r.id) > 0).length,
+      eisen: auswahl.filter(p => (p.x.nahrungsBonus || 0) >= 0.25).length
     },
     kalorienProTag: kpt,
+    eiweissProTag: nwP ? nwP.eiweiss : null,
+    eisenProTag: nwP ? nwP.eisen : null,
     kalorienImZiel: (zielAktiv && kpt != null) ? (kpt >= zielAktiv.min && kpt <= zielAktiv.max) : null
   };
 }
@@ -2517,9 +2505,16 @@ function normalisieren(d){
   d.einstellungen.kalorienZiel = (kz && typeof kz === 'object')
     ? { min: Math.max(0, Math.round(Number(kz.min) || 0)), max: Math.max(0, Math.round(Number(kz.max) || 0)) }
     : { min: 0, max: 0 };
-  /* Auto-Planer: Budget pro Woche (Standard 100 €) und Personen (Standard 2, 1–8) */
+  /* Auto-Planer: Budget pro Woche (Standard 100 €) und Personen (Standard 1, 1–8).
+     Die App ist nur für Chanti (1 Person): Die Personen-Einstellung wird
+     einmalig auf 1 gesetzt (ausdrücklicher Wunsch, mise-v14); danach
+     bleibt eine bewusst geänderte Auswahl als Option bestehen. */
   if (typeof d.einstellungen.budget !== 'number' || !(d.einstellungen.budget > 0)) d.einstellungen.budget = 100;
-  d.einstellungen.personen = Math.min(8, Math.max(1, Math.round(Number(d.einstellungen.personen) || 2)));
+  d.einstellungen.personen = Math.min(8, Math.max(1, Math.round(Number(d.einstellungen.personen) || 1)));
+  if (!d.einstellungen.personenStandard1){
+    d.einstellungen.personen = 1;
+    d.einstellungen.personenStandard1 = true;
+  }
   if (d.seedVersion !== SEED_VERSION){
     const vorhanden = new Set(d.rezepte.map(r => r.id));
     if (!Array.isArray(d.entferntePresets)){
@@ -2685,6 +2680,13 @@ function zeigeBudgetUebersicht(){
     ? '<div class="budget-zeile"><span>Kalorien der geplanten Gerichte</span><strong>ca. ' + b.kalorien.toLocaleString('de-DE') + ' kcal diese Woche (≈ ' + b.kalorienProTag.toLocaleString('de-DE') + ' kcal/Tag)</strong></div>' +
       (b.kalorienZiel ? '<div class="budget-zeile"><span>Kalorien-Ziel: ' + b.kalorienZiel.min.toLocaleString('de-DE') + '–' + b.kalorienZiel.max.toLocaleString('de-DE') + ' kcal/Tag</span><strong>' + (b.kalorienImZiel ? '✓ im Zielbereich' : 'außerhalb des Zielbereichs') + '</strong></div>' : '')
     : '';
+  /* Plasmaspende-Fokus: Eiweiß und Eisen im Tagesdurchschnitt, mit
+     ehrlicher Orientierung statt medizinischer Aussage. */
+  const nahrZeile = b.kalorien
+    ? '<div class="budget-zeile"><span>Eiweiß (Plasmaspende-Fokus)</span><strong>Ø ca. ' + b.eiweissProTag.toLocaleString('de-DE') + ' g pro Tag</strong></div>' +
+      '<div class="budget-zeile"><span>Eisen (Plasmaspende-Fokus)</span><strong>Ø ca. ' + String(b.eisenProTag).replace('.', ',') + ' mg pro Tag</strong></div>' +
+      '<p class="budget-hinweis">Orientierung (keine medizinische Beratung): Eisen-Richtwert für Männer ca. 10 mg/Tag (DGE), Eiweiß ca. 0,8–1,2 g je kg Körpergewicht und Tag. Alle Nährwerte sind Richtwerte/Schätzungen.</p>'
+    : '';
   box.innerHTML =
     '<h4>💰 Budget-Übersicht dieser Woche</h4>' +
     '<div class="budget-zeile"><span>Budget</span><strong>' + euro(b.budget) + '</strong></div>' +
@@ -2692,6 +2694,7 @@ function zeigeBudgetUebersicht(){
     '<div class="budget-zeile"><span>Ersparnis durch Angebote (auf den Verbrauch)</span><strong>ca. ' + euro(b.ersparnis) + '</strong></div>' +
     '<div class="budget-zeile"><span>Kassenpreis inkl. Packungen (abzgl. Lagerbestand)</span><strong>ca. ' + euro(b.kassenpreis) + '</strong></div>' +
     kalZeile +
+    nahrZeile +
     restZeile +
     '<p class="budget-hinweis">Zwei Beträge, zwei Bedeutungen: Der <strong>Verbrauchswert</strong> ist das, was die geplanten Gerichte an Zutaten verbrauchen – dagegen wird dein Budget geprüft. Der <strong>Kassenpreis</strong> ist das, was du an der Kasse zahlst: Es werden ganze Packungen gekauft und dein Lagerbestand abgezogen. Er ist meist höher als der Verbrauchswert, weil Reste als Vorrat für die nächsten Wochen bleiben – die erste Woche ist dadurch teurer (Vorratsaufbau). Richtwerte/Schätzung – keine echten Ladenpreise.' +
     (b.unbekannt ? ' ' + b.unbekannt + ' Posten ohne Richtwert sind nicht eingerechnet.' : '') + '</p>';
@@ -2807,12 +2810,15 @@ document.getElementById('auto-plan').addEventListener('click', () => {
       ' wären als Verbrauchswert also mindestens ca. ' + euro(erg.mindestKosten) + ' nötig statt der eingestellten ' + euro(budget) + '.';
   } else {
     info.textContent = '✅ Plan erstellt für ' + personen + (personen === 1 ? ' Person' : ' Personen') +
-      '. Verbrauchswert: ca. ' + euro(bu.gesamt) + ' von ' + euro(budget) + ' Budget (Richtwerte/Schätzung' +
+      '. Gesamtkosten (Verbrauchswert mit Angeboten): ca. ' + euro(erg.kosten) + ' von ' + euro(budget) + ' Budget (Richtwerte/Schätzung' +
       (bu.ersparnis > 0.005 ? ', aktuelle Angebote eingerechnet' : '') +
-      '). An der Kasse wären es ca. ' + euro(bu.kassenpreis) + ' (ganze Packungen – der Rest bleibt als Vorrat). Abwechslung und Angebote der Woche sind berücksichtigt – nächste Woche rotiert der Plan.';
+      '). An der Kasse wären es ca. ' + euro(bu.kassenpreis) + ' (ganze Packungen – der Rest bleibt als Vorrat).' +
+      (erg.eiweissProTag != null ? ' Ø Eiweiß: ca. ' + erg.eiweissProTag + ' g/Tag · Ø Eisen: ca. ' + String(erg.eisenProTag).replace('.', ',') + ' mg/Tag (Richtwerte – Orientierung: Eisen ca. 10 mg/Tag für Männer, DGE).' : '') +
+      ' Der Planer hat die günstigsten Gerichte gewählt – Wiederholungen sind möglich und gewollt.';
   }
   if (erg.statistik){
     const s = erg.statistik, teile = [];
+    if (s.eisen) teile.push(s.eisen + '× eisen-/eiweißreich');
     if (s.angebot) teile.push(s.angebot + '× Angebot');
     if (s.mhd) teile.push(s.mhd + '× läuft bald ab');
     if (s.saison) teile.push(s.saison + '× Saison');
@@ -2866,7 +2872,9 @@ function zeigePickerListe(filter){
   liste.querySelectorAll('.picker-eintrag').forEach(b => {
     b.addEventListener('click', () => {
       const r = rezept(b.dataset.id);
-      setzePlanEintrag(pickerDatum, pickerSlot, { rezeptId: r.id, portionen: r.portionen });
+      /* Neue Einträge starten mit der Personen-Einstellung (Standard 1 –
+         die App ist nur für Chanti); anpassen geht im Picker wie bisher. */
+      setzePlanEintrag(pickerDatum, pickerSlot, { rezeptId: r.id, portionen: daten.einstellungen.personen || 1 });
       speichern(); schliesseAlle(); zeigePlaner(); zeigeBadge();
     });
   });
@@ -3008,7 +3016,7 @@ document.getElementById('reste-aus').addEventListener('click', () => {
 });
 
 /* ---------- Rezept-Detail ---------- */
-let detailId = null, detailPortionen = 2;
+let detailId = null, detailPortionen = 1;
 /* Plan-Kontext, wenn das Detail per Tipp auf ein geplantes Gericht im
    Wochenplaner geöffnet wurde: { datum:'JJJJ-MM-TT', slotId }. Nur dann
    zeigt das Detail den Weg zurück in den Picker (ändern/entfernen). */
@@ -3017,7 +3025,9 @@ const detailRahmen = document.getElementById('detail-rahmen');
 function oeffneDetail(id){
   const r = rezept(id); if (!r) return;
   detailPlanKontext = null;
-  detailId = id; detailPortionen = r.portionen;
+  /* Die App ist nur für Chanti: Die Detailansicht startet immer mit
+     1 Portion (hoch-/runterstellen geht wie bisher). */
+  detailId = id; detailPortionen = 1;
   zeigeDetail(); detailRahmen.hidden = false;
 }
 /* Klick auf ein eingeplantes Gericht im Wochenplaner: Detail mit den
@@ -3063,7 +3073,7 @@ function zeigeDetail(){
   const saisonZutaten = r.zutaten.filter(zz => hatSaison(zz.name, new Date().getMonth() + 1)).map(zz => zz.name);
   const nw = naehrwerteRezept(r, detailPortionen);
   const nwZeile = nw
-    ? `<p class="kosten-zeile">🔥 Nährwerte: ca. ${Math.round(nw.kcal / detailPortionen)} kcal pro Portion · Eiweiß ca. ${Math.round(nw.eiweiss / detailPortionen)} g · Fett ca. ${Math.round(nw.fett / detailPortionen)} g · Kohlenhydrate ca. ${Math.round(nw.kh / detailPortionen)} g <span class="kosten-hinweis">(Richtwerte aus Standard-Nährwerttabellen, z. B. Bundeslebensmittelschlüssel – Schätzung, keine Laborwerte)</span></p>`
+    ? `<p class="kosten-zeile">🔥 Nährwerte: ca. ${Math.round(nw.kcal / detailPortionen)} kcal pro Portion · Eiweiß ca. ${Math.round(nw.eiweiss / detailPortionen)} g · Eisen ca. ${Math.round((nw.eisen / detailPortionen) * 10) / 10} mg · Fett ca. ${Math.round(nw.fett / detailPortionen)} g · Kohlenhydrate ca. ${Math.round(nw.kh / detailPortionen)} g <span class="kosten-hinweis">(Richtwerte aus Standard-Nährwerttabellen, z. B. Bundeslebensmittelschlüssel – Schätzung, keine Laborwerte. Eisen und Eiweiß zählen wegen deiner Plasmaspenden extra.)</span></p>`
     : '';
   const deckung = lagerAbdeckung(r, detailPortionen);
   const lagerZeile = `<p class="kosten-zeile">🗄️ Lager-Abdeckung (für ${detailPortionen} Portionen): Du hast ${deckung.vorhanden} von ${deckung.gesamt} Zutaten` +
