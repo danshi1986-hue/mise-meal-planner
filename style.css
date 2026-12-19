@@ -236,3 +236,51 @@ main{max-width:640px;margin:0 auto;padding:14px 14px 8px}
 @media (min-width:560px){
   .slot .slot-name{flex-basis:110px}
 }
+/* Wochen-Navigation im Planer */
+.wochen-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.wochen-label{flex:1;text-align:center;display:flex;flex-direction:column;gap:1px;min-width:0}
+.wochen-label strong{font-size:15.5px}
+.wochen-label span{color:var(--gedaempft);font-size:12px}
+/* Portions-Presets in der Detailansicht */
+.preset-zeile{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 4px}
+.preset-label{font-size:13px;color:var(--gedaempft)}
+.chip.preset{padding:5px 12px;font-size:13.5px}
+/* Import */
+.import-knopf{margin-top:12px}
+#import-text{
+  width:100%;padding:11px 12px;border:1px solid var(--rand);border-radius:12px;
+  font-size:14.5px;background:var(--flaeche);color:var(--text);font-family:inherit;resize:vertical;
+}
+/* Einstellungen */
+.einstellung-karte{
+  background:var(--flaeche);border:1px solid var(--rand);border-radius:var(--radius);
+  box-shadow:var(--schatten);padding:14px 15px;margin-bottom:12px;
+}
+.einstellung-karte h3{margin:0 0 5px;font-size:15.5px}
+.einstellung-karte p{margin:0 0 11px;color:var(--gedaempft);font-size:13.5px;line-height:1.5}
+.einstellung-karte.gefahr-zone{border-color:#f2c7c5}
+.segment{display:flex;border:1px solid var(--rand);border-radius:11px;overflow:hidden}
+.segment button{
+  flex:1;padding:10px;background:var(--flaeche);border:none;font-size:14.5px;cursor:pointer;color:var(--gedaempft);
+}
+.segment button.aktiv{background:var(--akzent);color:#fff;font-weight:700}
+.einstellung-knoepfe{display:flex;gap:9px;flex-wrap:wrap}
+/* Kochmodus: dunkles Vollbild */
+.koch-rahmen{
+  position:fixed;inset:0;z-index:60;background:#1d130a;color:#fdf6ec;
+  overflow-y:auto;padding:20px 18px 40px;
+}
+.koch-kopf{
+  max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+}
+.koch-kopf h2{margin:0;font-size:26px;line-height:1.25}
+.koch-kopf p{margin:5px 0 0;color:#d8c3a5;font-size:15px}
+.koch-schliessen{
+  background:#e8930c;color:#fff;border:none;border-radius:999px;padding:10px 17px;
+  font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.koch-inhalt{max-width:640px;margin:8px auto 0}
+.koch-inhalt h3{font-size:19px;margin:24px 0 10px;color:#f7a91c}
+.koch-inhalt ul,.koch-inhalt ol{margin:0;padding-left:24px;line-height:1.75;font-size:18.5px}
+.koch-inhalt li{margin-bottom:7px}
+.koch-inhalt strong{color:#ffd98a}

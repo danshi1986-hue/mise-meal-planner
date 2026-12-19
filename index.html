@@ -30,6 +30,12 @@
   <!-- PLANER -->
   <section id="view-planer" class="view aktiv">
     <p class="intro">Tippe auf ein Feld, um ein Gericht einzuplanen. Portionen kannst du danach direkt im Feld anpassen – die Einkaufsliste rechnet automatisch mit.</p>
+    <div class="wochen-nav">
+      <button type="button" class="knopf sekundaer klein" id="woche-zurueck">‹ Vorige</button>
+      <div class="wochen-label"><strong id="wochen-titel">Diese Woche</strong><span id="wochen-zeitraum"></span></div>
+      <button type="button" class="knopf sekundaer klein" id="woche-heute" hidden>Heute</button>
+      <button type="button" class="knopf sekundaer klein" id="woche-vor">Nächste ›</button>
+    </div>
     <div id="plan-raster"></div>
   </section>
 
@@ -39,6 +45,7 @@
       <input type="search" id="rezept-suche" placeholder="Rezept oder Zutat suchen …" aria-label="Rezepte suchen">
     </div>
     <div class="filter-zeile" id="rezept-filter"></div>
+    <button type="button" class="knopf sekundaer import-knopf" id="import-oeffnen">📥 Rezept aus Text importieren</button>
     <div id="rezept-liste"></div>
     <p class="leer-text" id="rezept-leer" hidden>Keine Rezepte gefunden. Lege mit dem Plus-Knopf dein erstes Rezept an.</p>
   </section>
@@ -57,6 +64,32 @@
     </div>
     <button class="knopf gefahr dezent" id="abgehakte-loeschen" type="button">Abgehakte Einträge löschen</button>
   </section>
+
+  <!-- EINSTELLUNGEN -->
+  <section id="view-einstellungen" class="view">
+    <div class="einstellung-karte">
+      <h3>Wochenstart</h3>
+      <p>Mit welchem Tag beginnt deine Woche im Planer?</p>
+      <div class="segment">
+        <button type="button" id="ws-montag">Montag</button>
+        <button type="button" id="ws-sonntag">Sonntag</button>
+      </div>
+    </div>
+    <div class="einstellung-karte">
+      <h3>Backup</h3>
+      <p>Sichere alle Rezepte, Pläne und Listen als Datei – oder spiele ein früheres Backup wieder ein.</p>
+      <div class="einstellung-knoepfe">
+        <button type="button" class="knopf primaer" id="backup-export">Backup exportieren</button>
+        <button type="button" class="knopf sekundaer" id="backup-import-knopf">Backup importieren</button>
+        <input type="file" id="backup-datei" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <div class="einstellung-karte gefahr-zone">
+      <h3>Alle Daten löschen</h3>
+      <p>Entfernt alle eigenen Rezepte, Pläne und Listen von diesem Gerät. Die App startet danach mit den mitgelieferten Rezepten neu.</p>
+      <button type="button" class="knopf gefahr" id="daten-loeschen">Alle Daten löschen</button>
+    </div>
+  </section>
 </main>
 
 <button class="fab" id="fab" type="button" aria-label="Neues Rezept anlegen" hidden>+</button>
@@ -65,6 +98,7 @@
   <button type="button" class="nav-knopf aktiv" data-view="planer"><span class="nav-icon">🗓️</span><span>Planer</span></button>
   <button type="button" class="nav-knopf" data-view="rezepte"><span class="nav-icon">📖</span><span>Rezepte</span></button>
   <button type="button" class="nav-knopf" data-view="liste"><span class="nav-icon">🛒</span><span>Einkaufsliste</span><span class="nav-badge" id="listen-badge" hidden>0</span></button>
+  <button type="button" class="nav-knopf" data-view="einstellungen"><span class="nav-icon">⚙️</span><span>Einstellungen</span></button>
 </nav>
 
 <!-- Blatt: Gericht für ein Planfeld wählen -->
@@ -102,6 +136,7 @@
     </div>
     <div id="detail-inhalt"></div>
     <div class="detail-akten">
+      <button type="button" class="knopf primaer" id="detail-kochen">🍳 Kochmodus</button>
       <button type="button" class="knopf sekundaer" id="detail-bearbeiten">Bearbeiten</button>
       <button type="button" class="knopf gefahr dezent" id="detail-loeschen">Rezept löschen</button>
     </div>
@@ -148,6 +183,31 @@
       <button type="submit" class="knopf primaer gross-knopf">Speichern</button>
     </form>
   </div>
+</div>
+
+<!-- Blatt: Rezept aus Text importieren -->
+<div class="sheet-rahmen" id="import-rahmen" hidden>
+  <div class="sheet gross">
+    <div class="sheet-kopf">
+      <h2>Rezept importieren</h2>
+      <button type="button" class="schliessen" data-schliessen aria-label="Schließen">✕</button>
+    </div>
+    <p class="intro">Kopiere ein Rezept (z. B. von einer Webseite) und füge den Text hier ein. Die App erkennt Name, Zutaten und Zubereitung automatisch – das ist eine einfache Heuristik, bitte prüfe alles im nächsten Schritt und korrigiere es bei Bedarf, bevor du speicherst.</p>
+    <textarea id="import-text" rows="12" placeholder="Rezepttext hier einfügen …"></textarea>
+    <button type="button" class="knopf primaer gross-knopf" id="import-auswerten">Auswerten &amp; ins Formular übernehmen</button>
+  </div>
+</div>
+
+<!-- Kochmodus: dunkler Vollbild-Modus -->
+<div class="koch-rahmen" id="koch-rahmen" hidden>
+  <div class="koch-kopf">
+    <div>
+      <h2 id="koch-titel">Rezept</h2>
+      <p id="koch-meta"></p>
+    </div>
+    <button type="button" class="koch-schliessen" id="koch-schliessen">Fertig ✕</button>
+  </div>
+  <div class="koch-inhalt" id="koch-inhalt"></div>
 </div>
 
 <footer class="fuss">

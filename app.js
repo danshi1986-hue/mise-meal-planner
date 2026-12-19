@@ -9,7 +9,7 @@ const SLOTS = [
   { id:'abend',       name:'Abendessen' },
   { id:'snack',       name:'Snack' }
 ];
-const GAENGE = ['Obst & Gemüse','Fleisch & Fisch','Kühlregal','Trockenwaren','Sonstiges'];
+const GAENGE = ['Obst & Gemüse','Fleisch & Fisch','Milch & Käse','Brot & Backwaren','Tiefkühl','Gewürze & Saucen','Getränke','Snacks & Süßes','Haushalt','Trockenwaren','Sonstiges'];
 const EINHEITEN = ['','g','kg','ml','l','Stück','EL','TL','Prise','Dose','Packung','Scheiben','Bund','Zehen'];
 const SPEICHER_KEY = 'mise-daten-v1';
 /* Seed-Version der mitgelieferten Rezepte: Bei Erhöhung werden neue Preset-Rezepte
@@ -19,22 +19,32 @@ const ALT_PRESET_IDS = ['b1','b2','b3','b4','b5','b6','b7','b8','b9','b10','b11'
 
 /* Zutaten bestimmten Gängen zuordnen (eigene Zuordnung) */
 const ZUTAT_AUSNAHMEN = {
-  'passierte tomaten':'Trockenwaren','gemüsebrühe':'Trockenwaren','olivenöl':'Trockenwaren',
-  'sojasoße':'Trockenwaren','oliven':'Trockenwaren','apfelmus':'Trockenwaren','honig':'Trockenwaren',
+  'passierte tomaten':'Trockenwaren','gehackte tomaten':'Trockenwaren','tomatenmark':'Trockenwaren',
   'kokosmilch':'Trockenwaren','kichererbsen':'Trockenwaren','kidneybohnen':'Trockenwaren',
-  'weiße bohnen':'Trockenwaren','gehackte tomaten':'Trockenwaren','tomatenmark':'Trockenwaren',
-  'pesto':'Trockenwaren','kapern':'Trockenwaren','mais':'Trockenwaren','fischsoße':'Trockenwaren',
-  'erdnussbutter':'Trockenwaren','milchreis':'Trockenwaren'
+  'weiße bohnen':'Trockenwaren','mais':'Trockenwaren','oliven':'Trockenwaren','apfelmus':'Trockenwaren',
+  'milchreis':'Trockenwaren','gemüsebrühe':'Trockenwaren','erdnussbutter':'Snacks & Süßes',
+  'honig':'Snacks & Süßes','eisbergsalat':'Obst & Gemüse','frischkäse':'Milch & Käse',
+  'paprikapulver':'Gewürze & Saucen','chiliflocken':'Gewürze & Saucen','chilipulver':'Gewürze & Saucen',
+  'kürbiskerne':'Trockenwaren','kürbiskern':'Trockenwaren'
 };
+/* Reihenfolge ist wichtig: Die erste passende Gruppe gewinnt. Deshalb stehen
+   frische Gruppen vor Gewürzen/Getränken (z. B. „Weintrauben“ vor „Wein“,
+   „Weinessig“ wird über „Essig“ bei den Gewürzen gefangen, nicht bei Getränken). */
 const GANG_REGELN = [
-  ['Obst & Gemüse', ['apfel','äpfel','banane','tomate','gurke','paprika','zucchini','kartoffel','zwiebel','karotte','möhre','brokkoli','salat','zitrone','knoblauch','basilikum','schnittlauch','petersilie','avocado','spinat','lauch','sellerie','ingwer','champignon','pilz','erbse','bohne','kürbis','aubergine','radieschen','feldsalat','rucola','birne','orange','beere','traube','melone','kiwi','mango','pfirsich','chili','limette','feige','fenchel','pastinake','rote bete','weißkohl','rotkohl','chinakohl','wirsing','grünkohl','rosenkohl','blumenkohl','kohlrabi','rettich','schalotte','mangold','kresse','dill','koriander','minze','artischocke','kirsche','sprossen','pak choi','zuckerschote','edamame']],
+  ['Obst & Gemüse', ['apfel','äpfel','banane','tomate','gurke','paprika','zucchini','kartoffel','zwiebel','karotte','möhre','brokkoli','salat','zitrone','knoblauch','basilikum','schnittlauch','petersilie','avocado','spinat','lauch','sellerie','ingwer','champignon','pilz','erbse','bohne','kürbis','aubergine','radieschen','feldsalat','rucola','birne','orange','beere','traube','melone','kiwi','mango','pfirsich','chili','limette','feige','fenchel','pastinake','rote bete','weißkohl','rotkohl','chinakohl','wirsing','grünkohl','rosenkohl','blumenkohl','kohlrabi','rettich','schalotte','mangold','kresse','dill','koriander','minze','artischocke','kirsche','sprossen','pak choi','zuckerschote','edamame','frühlingszwiebel','stangensellerie','heidelbeere','granatapfel','zwiebel']],
   ['Fleisch & Fisch', ['hähnchen','huhn','rind','schwein','hack','wurst','schinken','speck','lachs','fisch','thunfisch','garnele','pute','schnitzel','fleisch','forelle','kabeljau','seelachs','bratwurst','würst','salami','leberwurst','lamm','kalb','chorizo','pancetta','muschel','matjes','hering','zander','dorade','sardine','sardelle']],
-  ['Kühlregal', ['milch','käse','feta','mozzarella','parmesan','joghurt','butter','eier','eigelb','eiweiß','frischkäse','sahne','quark','skyr','mascarpone','hüttenkäse','schmand','crème','ricotta','halloumi','tofu','pecorino','camembert','cheddar','hummus','mayonnaise','gnocchi','maultasche']],
-  ['Trockenwaren', ['mehl','zucker','salz','pfeffer','reis','nudel','spaghetti','penne','haferflocke','linse','brot','baguette','ciabatta','wrap','öl','essig','zimt','paprikapulver','brühe','couscous','bulgur','quinoa','backpulver','stärke','paniermehl','müsli','cornflakes','kaffee','tee','kakao','hefe','vanille','curry','kreuzkümmel','muskat','oregano','thymian','lasagne','tagliatelle','fusilli','rigatoni','farfalle','cannelloni','makkaroni','spätzle','senf','sirup','mandel','walnuss','haselnuss','nüsse','pinienkern','sonnenblumenkern','kürbiskern','sesam','erdnuss','rosine','dattel','kokos','leinsamen','chiasamen','nori','tahini','harissa','wein','balsamico','schokolade','gelatine','grieß','sauerkraut','löffelbiskuit']]
+  ['Tiefkühl', ['tiefkühl','gefroren','tk-','fischstäbchen','speiseeis','vanilleeis','schokoeis','eiscreme','tiefkühlpizza']],
+  ['Milch & Käse', ['milch','käse','feta','mozzarella','parmesan','joghurt','butter','eier','eigelb','eiweiß','frischkäse','sahne','quark','skyr','mascarpone','hüttenkäse','schmand','crème','ricotta','halloumi','tofu','pecorino','camembert','cheddar','hummus','gnocchi','maultasche','tortellini','rahm','buttermilch','kefir']],
+  ['Brot & Backwaren', ['brot','brötchen','baguette','ciabatta','toast','wrap','tortilla','croissant','pita','fladenbrot','brezel','knäckebrot','zwieback','pumpernickel','semmel','focaccia','laugengebäck']],
+  ['Gewürze & Saucen', ['salz','pfeffer','zimt','paprikapulver','curry','kreuzkümmel','muskat','oregano','thymian','gewürz','senf','essig','balsamico','olivenöl','sonnenblumenöl','rapsöl','öl','sojasoße','fischsoße','ketchup','mayonnaise','pesto','kapern','harissa','brühe','chiliflocken','chilipulver','cayenne','kurkuma','kardamom','lorbeer','majoran','tahini','sriracha','tabasco','meerrettich','wasabi','miso','worcester']],
+  ['Getränke', ['wein','bier','saft','sekt','prosecco','cola','limonade','wasser','kaffee','tee','espresso','schnaps','likör','whisky','wodka','gin','aperol','eistee','kombucha']],
+  ['Snacks & Süßes', ['schokolade','kuvertüre','keks','chips','gummibär','bonbon','marmelade','konfitüre','nutella','nougat','ahornsirup','sirup','löffelbiskuit','waffel','popcorn','fruchtgummi','lakritz','schokoriegel','müsliriegel']],
+  ['Haushalt', ['küchenpapier','spülmittel','alufolie','frischhaltefolie','backpapier','müllbeutel','serviette','kerze','waschmittel','putzmittel','schwamm','geschirrspül','toilettenpapier','taschentücher','batterie','glühbirne','hundefutter','katzenfutter']],
+  ['Trockenwaren', ['mehl','zucker','reis','nudel','spaghetti','penne','haferflocke','linse','couscous','bulgur','quinoa','backpulver','stärke','paniermehl','müsli','cornflakes','kakao','hefe','vanille','lasagne','tagliatelle','fusilli','rigatoni','farfalle','cannelloni','makkaroni','spätzle','mandel','walnuss','haselnuss','nüsse','pinienkern','sonnenblumenkern','kürbiskern','sesam','erdnuss','rosine','dattel','kokos','leinsamen','chiasamen','nori','gelatine','grieß','sauerkraut','polenta','hirse']]
 ];
 function gangFuer(name){
   const n = (name || '').toLowerCase().trim();
-  if (n === 'ei' || n.startsWith('ei ')) return 'Kühlregal';
+  if (n === 'ei' || n.startsWith('ei ')) return 'Milch & Käse';
   if (ZUTAT_AUSNAHMEN[n]) return ZUTAT_AUSNAHMEN[n];
   for (const [gang, woerter] of GANG_REGELN){
     if (woerter.some(w => n.includes(w))) return gang;
@@ -295,7 +305,11 @@ const BEISPIEL_REZEPTE = [
 const KATEGORIE_ICONS = { 'Frühstück':'🍳', 'Hauptgericht':'🍽️', 'Suppe':'🍲', 'Salat':'🥗', 'Snack':'🥪', 'Dessert':'🍰' };
 
 /* ---------- Zustand ---------- */
+/* Der Plan wird pro Kalenderwoche gespeichert: daten.wochen['2026-W52'] =
+   { plan:{}, erledigt:{}, manuell:[] }. So bleiben alte Wochen einsehbar und
+   Häkchen der Einkaufsliste hängen an der konkreten Woche statt für immer. */
 let daten = laden();
+let wochenVersatz = 0; // 0 = aktuelle Woche, -1 = letzte, +1 = nächste …
 function laden(){
   try {
     const roh = localStorage.getItem(SPEICHER_KEY);
@@ -304,10 +318,24 @@ function laden(){
       if (d && Array.isArray(d.rezepte)) return normalisieren(d);
     }
   } catch(e){ /* defekte Daten ignorieren */ }
-  return normalisieren({ rezepte: JSON.parse(JSON.stringify(BEISPIEL_REZEPTE)), plan:{}, manuell:[], erledigt:{}, seedVersion: SEED_VERSION, entferntePresets: [] });
+  return normalisieren({ rezepte: JSON.parse(JSON.stringify(BEISPIEL_REZEPTE)), wochen:{}, seedVersion: SEED_VERSION, entferntePresets: [], einstellungen:{ wochenstart:'montag' } });
 }
+function leereWoche(){ return { plan:{}, erledigt:{}, manuell:[] }; }
 function normalisieren(d){
-  d.plan = d.plan || {}; d.manuell = d.manuell || []; d.erledigt = d.erledigt || {};
+  d.rezepte = Array.isArray(d.rezepte) ? d.rezepte : [];
+  /* Migration: altes Format (ein flacher Plan ohne Wochenbezug) in die
+     aktuelle Woche übernehmen – Plan, Häkchen und manuelle Einträge bleiben. */
+  if (!d.wochen || typeof d.wochen !== 'object' || Array.isArray(d.wochen)){
+    d.wochen = {};
+    d.wochen[isoKey(new Date())] = { plan: d.plan || {}, erledigt: d.erledigt || {}, manuell: d.manuell || [] };
+  }
+  Object.values(d.wochen).forEach(w => {
+    if (!w || typeof w !== 'object'){ return; }
+    w.plan = w.plan || {}; w.erledigt = w.erledigt || {}; w.manuell = Array.isArray(w.manuell) ? w.manuell : [];
+  });
+  delete d.plan; delete d.erledigt; delete d.manuell;
+  if (!d.einstellungen || typeof d.einstellungen !== 'object') d.einstellungen = { wochenstart:'montag' };
+  if (d.einstellungen.wochenstart !== 'sonntag') d.einstellungen.wochenstart = 'montag';
   if (d.seedVersion !== SEED_VERSION){
     const vorhanden = new Set(d.rezepte.map(r => r.id));
     if (!Array.isArray(d.entferntePresets)){
@@ -347,16 +375,64 @@ function anzeigeMenge(menge, einheit){
   if (einheit === 'ml' && menge >= 1000) return { menge: menge / 1000, einheit: 'l' };
   return { menge, einheit };
 }
-function wochenDaten(){
+/* ---------- Wochen-Logik (ISO-Kalenderwochen, Montag = Wochenanfang) ---------- */
+function tagesIndex(datum){ return (datum.getDay() + 6) % 7; } // Montag = 0 … Sonntag = 6
+function montagVon(datum){
+  const d = new Date(datum.getFullYear(), datum.getMonth(), datum.getDate());
+  d.setDate(d.getDate() - tagesIndex(d));
+  return d;
+}
+/* ISO-8601-Wochenschlüssel, z. B. '2026-W52' (Jahr + Kalenderwoche) */
+function isoKey(datum){
+  const donnerstag = montagVon(datum); donnerstag.setDate(donnerstag.getDate() + 3);
+  const jahr = donnerstag.getFullYear();
+  const jan4 = new Date(jahr, 0, 4);
+  const ersterDonnerstag = montagVon(jan4); ersterDonnerstag.setDate(ersterDonnerstag.getDate() + 3);
+  const kw = 1 + Math.round((donnerstag - ersterDonnerstag) / 604800000);
+  return jahr + '-W' + String(kw).padStart(2, '0');
+}
+function wochenstart(){ return daten.einstellungen && daten.einstellungen.wochenstart === 'sonntag' ? 'sonntag' : 'montag'; }
+function angezeigterMontag(){
+  const m = montagVon(new Date());
+  m.setDate(m.getDate() + wochenVersatz * 7);
+  return m;
+}
+function wochenObjekt(key){
+  if (!daten.wochen[key]) daten.wochen[key] = leereWoche();
+  const w = daten.wochen[key];
+  w.plan = w.plan || {}; w.erledigt = w.erledigt || {}; w.manuell = Array.isArray(w.manuell) ? w.manuell : [];
+  return w;
+}
+/* Die angezeigte Woche (für Häkchen und manuelle Einträge maßgeblich) */
+function aktiveWochenId(){ return isoKey(angezeigterMontag()); }
+function aktiveWoche(){ return wochenObjekt(aktiveWochenId()); }
+/* Die 7 Tage der angezeigten Woche – Reihenfolge je nach Wochenstart-Einstellung.
+   Bei Sonntagsstart beginnt die Anzeige am Sonntag vor dem Montag. */
+function angezeigteTage(){
+  const start = angezeigterMontag();
+  if (wochenstart() === 'sonntag') start.setDate(start.getDate() - 1);
   const heute = new Date(); heute.setHours(0,0,0,0);
-  const wochentag = (heute.getDay() + 6) % 7; // Montag = 0
-  const montag = new Date(heute); montag.setDate(heute.getDate() - wochentag);
-  return TAGE.map((name, i) => {
-    const d = new Date(montag); d.setDate(montag.getDate() + i);
-    return { name, datum: d, istHeute: d.getTime() === heute.getTime() };
-  });
+  const tage = [];
+  for (let i = 0; i < 7; i++){
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    tage.push({ name: TAGE[tagesIndex(d)], datum: d, istHeute: d.getTime() === heute.getTime() });
+  }
+  return tage;
 }
 function planKey(tagIdx, slotId){ return tagIdx + '-' + slotId; }
+/* Plan-Zugriff über das konkrete Datum – funktioniert auch, wenn die angezeigte
+   Woche (Sonntagsstart) zwei gespeicherte ISO-Wochen berührt. */
+function planEintrag(datum, slotId){
+  const w = daten.wochen[isoKey(datum)];
+  if (!w || !w.plan) return undefined;
+  return w.plan[planKey(tagesIndex(datum), slotId)];
+}
+function setzePlanEintrag(datum, slotId, eintrag){
+  const w = wochenObjekt(isoKey(datum));
+  const key = planKey(tagesIndex(datum), slotId);
+  if (eintrag) w.plan[key] = eintrag; else delete w.plan[key];
+  return w.plan[key];
+}
 
 /* ---------- Navigation ---------- */
 let aktiveView = 'planer';
@@ -374,32 +450,51 @@ function wechsleView(view){
   if (view === 'planer'){ kopfUntertitel.textContent = 'Deine Woche auf einen Blick'; kopfAktion.hidden = false; kopfAktion.textContent = 'Woche leeren'; }
   if (view === 'rezepte'){ kopfUntertitel.textContent = 'Deine Rezept-Sammlung'; kopfAktion.hidden = true; }
   if (view === 'liste'){ kopfUntertitel.textContent = 'Alles für deinen Einkauf'; kopfAktion.hidden = false; kopfAktion.textContent = 'Häkchen zurücksetzen'; }
+  if (view === 'einstellungen'){ kopfUntertitel.textContent = 'Einstellungen & deine Daten'; kopfAktion.hidden = true; zeigeEinstellungen(); }
   window.scrollTo({ top: 0 });
 }
 kopfAktion.addEventListener('click', () => {
   if (aktiveView === 'planer'){
-    if (Object.keys(daten.plan).length && confirm('Den ganzen Wochenplan leeren?')){ daten.plan = {}; speichern(); zeigePlaner(); zeigeBadge(); }
+    const tage = angezeigteTage();
+    const hatEintraege = tage.some(t => SLOTS.some(s => planEintrag(t.datum, s.id)));
+    if (hatEintraege && confirm('Den Plan dieser Woche leeren? Auch die Häkchen der Einkaufsliste werden zurückgesetzt.')){
+      tage.forEach(t => SLOTS.forEach(s => setzePlanEintrag(t.datum, s.id, null)));
+      const w = aktiveWoche();
+      w.erledigt = {}; w.manuell.forEach(m => m.erledigt = false);
+      speichern(); zeigePlaner(); zeigeListe(); zeigeBadge();
+    }
   } else if (aktiveView === 'liste'){
-    daten.erledigt = {}; daten.manuell.forEach(m => m.erledigt = false); speichern(); zeigeListe();
+    const w = aktiveWoche();
+    w.erledigt = {}; w.manuell.forEach(m => m.erledigt = false); speichern(); zeigeListe(); zeigeBadge();
   }
 });
 
 /* ---------- Planer ---------- */
 const planRaster = document.getElementById('plan-raster');
+function datumText(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function datumVonText(t){ const teile = t.split('-').map(Number); return new Date(teile[0], teile[1] - 1, teile[2]); }
 function zeigePlaner(){
-  const woche = wochenDaten();
-  planRaster.innerHTML = woche.map((tag, ti) => {
+  const tage = angezeigteTage();
+  const kw = aktiveWochenId().split('-W')[1];
+  const erster = tage[0].datum, letzter = tage[6].datum;
+  const zeitraum = erster.toLocaleDateString('de-DE', { day:'numeric', month:'short' }) + ' – ' +
+    letzter.toLocaleDateString('de-DE', { day:'numeric', month:'short', year:'numeric' });
+  document.getElementById('wochen-titel').textContent =
+    wochenVersatz === 0 ? 'Diese Woche' : wochenVersatz === -1 ? 'Letzte Woche' : wochenVersatz === 1 ? 'Nächste Woche' : 'Kalenderwoche ' + Number(kw);
+  document.getElementById('wochen-zeitraum').textContent = 'KW ' + Number(kw) + ' · ' + zeitraum;
+  document.getElementById('woche-heute').hidden = wochenVersatz === 0;
+  planRaster.innerHTML = tage.map(tag => {
     const slots = SLOTS.map(slot => {
-      const eintrag = daten.plan[planKey(ti, slot.id)];
+      const eintrag = planEintrag(tag.datum, slot.id);
       const r = eintrag ? rezept(eintrag.rezeptId) : null;
       if (r){
-        return `<button type="button" class="slot" data-tag="${ti}" data-slot="${slot.id}">
+        return `<button type="button" class="slot" data-datum="${datumText(tag.datum)}" data-slot="${slot.id}">
           <span class="slot-name">${slot.name}</span>
           <span class="slot-gericht">${esc(r.icon || '🍽️')} ${esc(r.name)}</span>
           <span class="slot-meta">${eintrag.portionen} Port. · ${r.zeit} Min.</span>
         </button>`;
       }
-      return `<button type="button" class="slot" data-tag="${ti}" data-slot="${slot.id}">
+      return `<button type="button" class="slot" data-datum="${datumText(tag.datum)}" data-slot="${slot.id}">
         <span class="slot-name">${slot.name}</span>
         <span class="slot-gericht leer">Noch nichts geplant</span>
         <span class="slot-plus">+</span>
@@ -411,23 +506,28 @@ function zeigePlaner(){
     </div>`;
   }).join('');
   planRaster.querySelectorAll('.slot').forEach(s => {
-    s.addEventListener('click', () => oeffnePicker(Number(s.dataset.tag), s.dataset.slot));
+    s.addEventListener('click', () => oeffnePicker(datumVonText(s.dataset.datum), s.dataset.slot));
   });
 }
+document.getElementById('woche-zurueck').addEventListener('click', () => { wochenVersatz--; zeigePlaner(); zeigeListe(); zeigeBadge(); });
+document.getElementById('woche-vor').addEventListener('click', () => { wochenVersatz++; zeigePlaner(); zeigeListe(); zeigeBadge(); });
+document.getElementById('woche-heute').addEventListener('click', () => { wochenVersatz = 0; zeigePlaner(); zeigeListe(); zeigeBadge(); });
 
 /* ---------- Picker (Gericht wählen) ---------- */
-let pickerTag = 0, pickerSlot = 'mittag';
+let pickerDatum = new Date(), pickerSlot = 'mittag';
 const pickerRahmen = document.getElementById('picker-rahmen');
-function oeffnePicker(tagIdx, slotId){
-  pickerTag = tagIdx; pickerSlot = slotId;
+function oeffnePicker(datum, slotId){
+  pickerDatum = new Date(datum.getFullYear(), datum.getMonth(), datum.getDate());
+  pickerSlot = slotId;
   const slot = SLOTS.find(s => s.id === slotId);
-  document.getElementById('picker-titel').textContent = TAGE[tagIdx] + ' · ' + slot.name;
+  document.getElementById('picker-titel').textContent =
+    TAGE[tagesIndex(pickerDatum)] + ', ' + pickerDatum.toLocaleDateString('de-DE', { day:'numeric', month:'long' }) + ' · ' + slot.name;
   document.getElementById('picker-suche').value = '';
   aktualisierePickerAktuell();
   zeigePickerListe('');
   pickerRahmen.hidden = false;
 }
-function pickerEintrag(){ return daten.plan[planKey(pickerTag, pickerSlot)]; }
+function pickerEintrag(){ return planEintrag(pickerDatum, pickerSlot); }
 function aktualisierePickerAktuell(){
   const box = document.getElementById('picker-aktuell');
   const e = pickerEintrag();
@@ -452,14 +552,14 @@ function zeigePickerListe(filter){
   liste.querySelectorAll('.picker-eintrag').forEach(b => {
     b.addEventListener('click', () => {
       const r = rezept(b.dataset.id);
-      daten.plan[planKey(pickerTag, pickerSlot)] = { rezeptId: r.id, portionen: r.portionen };
+      setzePlanEintrag(pickerDatum, pickerSlot, { rezeptId: r.id, portionen: r.portionen });
       speichern(); schliesseAlle(); zeigePlaner(); zeigeBadge();
     });
   });
 }
 document.getElementById('picker-suche').addEventListener('input', e => zeigePickerListe(e.target.value));
 document.getElementById('picker-entfernen').addEventListener('click', () => {
-  delete daten.plan[planKey(pickerTag, pickerSlot)];
+  setzePlanEintrag(pickerDatum, pickerSlot, null);
   speichern(); schliesseAlle(); zeigePlaner(); zeigeBadge();
 });
 document.getElementById('portion-mehr').addEventListener('click', () => aenderePortionen(1));
@@ -508,19 +608,27 @@ function zeigeDetail(){
   document.getElementById('detail-titel').textContent = (r.icon || '🍽️') + ' ' + r.name;
   const faktor = detailPortionen / r.portionen;
   const zutaten = r.zutaten.map(zz => {
-    const menge = zz.menge == null ? '' : zahl(zz.menge * faktor);
-    return `<li>${menge ? '<strong>' + menge + (zz.einheit ? ' ' + esc(zz.einheit) : '') + '</strong> ' : ''}${esc(zz.name)}</li>`;
+    if (zz.menge == null) return `<li>${esc(zz.name)}</li>`;
+    /* Wie in der Einkaufsliste: erst auf g/ml normalisieren, dann wieder
+       hübsch anzeigen (1000 ml → 1 l, 1200 ml → 1,2 l, 1000 g → 1 kg) */
+    const norm = normEinheit(zz.menge * faktor, zz.einheit || '');
+    const anz = anzeigeMenge(norm.menge, norm.einheit);
+    return `<li><strong>${zahl(anz.menge)}${anz.einheit ? ' ' + esc(anz.einheit) : ''}</strong> ${esc(zz.name)}</li>`;
   }).join('');
   const schritte = (r.schritte || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const presets = [1, 2, 4, 6, 8].map(n =>
+    `<button type="button" class="chip preset${n === detailPortionen ? ' aktiv' : ''}" data-preset="${n}">${n}</button>`).join('');
   document.getElementById('detail-inhalt').innerHTML = `
     <div class="detail-meta">
       <span>${esc(r.kategorie)}</span><span>⏱ ${r.zeit} Minuten</span>
       <span>👥 <button type="button" class="mini-knopf" id="d-weniger" aria-label="Weniger Portionen">−</button> ${detailPortionen} Portionen <button type="button" class="mini-knopf" id="d-mehr" aria-label="Mehr Portionen">+</button></span>
     </div>
+    <div class="preset-zeile"><span class="preset-label">Portionen:</span>${presets}</div>
     <h3>Zutaten</h3><ul>${zutaten}</ul>
     ${schritte.length ? '<h3>Zubereitung</h3><ol>' + schritte.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : ''}`;
   document.getElementById('d-mehr').addEventListener('click', () => { detailPortionen = Math.min(24, detailPortionen + 1); zeigeDetail(); });
   document.getElementById('d-weniger').addEventListener('click', () => { detailPortionen = Math.max(1, detailPortionen - 1); zeigeDetail(); });
+  document.querySelectorAll('#detail-inhalt [data-preset]').forEach(b => b.addEventListener('click', () => { detailPortionen = Number(b.dataset.preset); zeigeDetail(); }));
 }
 document.getElementById('detail-bearbeiten').addEventListener('click', () => { detailRahmen.hidden = true; oeffneFormular(detailId); });
 document.getElementById('detail-loeschen').addEventListener('click', () => {
@@ -531,7 +639,9 @@ document.getElementById('detail-loeschen').addEventListener('click', () => {
   if (BEISPIEL_REZEPTE.some(p => p.id === detailId) && !daten.entferntePresets.includes(detailId)){
     daten.entferntePresets.push(detailId);
   }
-  Object.keys(daten.plan).forEach(k => { if (daten.plan[k].rezeptId === detailId) delete daten.plan[k]; });
+  Object.values(daten.wochen).forEach(w => {
+    Object.keys(w.plan).forEach(k => { if (w.plan[k].rezeptId === detailId) delete w.plan[k]; });
+  });
   speichern(); detailRahmen.hidden = true; zeigeRezepte(); zeigeFilter(); zeigePlaner(); zeigeBadge();
 });
 
@@ -548,9 +658,9 @@ function zutatZeile(zz){
     <button type="button" class="z-weg" aria-label="Zutat entfernen">✕</button>
   </div>`;
 }
-function oeffneFormular(id){
+function oeffneFormular(id, vorbefuellt){
   formularId = id;
-  const r = id ? rezept(id) : null;
+  const r = id ? rezept(id) : (vorbefuellt || null);
   document.getElementById('formular-titel').textContent = r ? 'Rezept bearbeiten' : 'Neues Rezept';
   document.getElementById('f-name').value = r ? r.name : '';
   document.getElementById('f-kategorie').value = r ? r.kategorie : 'Hauptgericht';
@@ -584,13 +694,15 @@ document.getElementById('rezept-form').addEventListener('submit', e => {
   });
   if (!zutaten.length){ alert('Bitte mindestens eine Zutat eintragen.'); return; }
   const kategorie = document.getElementById('f-kategorie').value;
+  const bisher = formularId ? rezept(formularId) : null;
   const datenObj = {
     name, kategorie,
     zeit: Math.max(1, parseInt(document.getElementById('f-zeit').value, 10) || 30),
     portionen: Math.max(1, parseInt(document.getElementById('f-portionen').value, 10) || 2),
     zutaten,
     schritte: document.getElementById('f-schritte').value.trim(),
-    icon: KATEGORIE_ICONS[kategorie] || '🍽️'
+    /* Beim Bearbeiten bleibt das vorhandene Icon erhalten */
+    icon: bisher && bisher.icon ? bisher.icon : (KATEGORIE_ICONS[kategorie] || '🍽️')
   };
   if (formularId){
     Object.assign(rezept(formularId), datenObj);
@@ -604,7 +716,14 @@ document.getElementById('rezept-form').addEventListener('submit', e => {
 /* ---------- Einkaufsliste ---------- */
 function sammleEinkauf(){
   const sammlung = new Map();
-  Object.values(daten.plan).forEach(eintrag => {
+  const planEintraege = [];
+  angezeigteTage().forEach(tag => {
+    SLOTS.forEach(slot => {
+      const eintrag = planEintrag(tag.datum, slot.id);
+      if (eintrag) planEintraege.push(eintrag);
+    });
+  });
+  planEintraege.forEach(eintrag => {
     const r = rezept(eintrag.rezeptId); if (!r) return;
     const faktor = eintrag.portionen / r.portionen;
     r.zutaten.forEach(zz => {
@@ -623,9 +742,10 @@ function sammleEinkauf(){
 }
 function zeigeListe(){
   const inhalt = document.getElementById('einkaufs-inhalt');
+  const woche = aktiveWoche();
   const artikel = sammleEinkauf();
-  const gesamt = artikel.length + daten.manuell.length;
-  const offen = artikel.filter(a => !daten.erledigt[autoKey(a)]).length + daten.manuell.filter(m => !m.erledigt).length;
+  const gesamt = artikel.length + woche.manuell.length;
+  const offen = artikel.filter(a => !woche.erledigt[autoKey(a)]).length + woche.manuell.filter(m => !m.erledigt).length;
   if (!gesamt){
     inhalt.innerHTML = '<p class="leer-text">Deine Liste ist leer.<br>Plane Gerichte im Wochenplaner oder füge unten selbst etwas hinzu.</p>';
     zeigeBadge(); return;
@@ -633,14 +753,14 @@ function zeigeListe(){
   let html = `<p class="liste-fortschritt">${gesamt - offen} von ${gesamt} Artikeln abgehakt</p>`;
   GAENGE.forEach(gang => {
     const gruppe = artikel.filter(a => a.gang === gang);
-    const manuelle = daten.manuell.filter(m => m.gang === gang);
+    const manuelle = woche.manuell.filter(m => m.gang === gang);
     if (!gruppe.length && !manuelle.length) return;
     html += `<div class="gang-gruppe"><h3>${gangIcon(gang)} ${gang}</h3>`;
     gruppe.sort((a, b) => a.name.localeCompare(b.name, 'de')).forEach(a => {
       const key = autoKey(a);
       const anzeige = a.menge == null ? null : anzeigeMenge(a.menge, a.einheit);
-      html += `<label class="eintrag${daten.erledigt[key] ? ' fertig' : ''}">
-        <input type="checkbox" data-auto="${esc(key)}"${daten.erledigt[key] ? ' checked' : ''}>
+      html += `<label class="eintrag${woche.erledigt[key] ? ' fertig' : ''}">
+        <input type="checkbox" data-auto="${esc(key)}"${woche.erledigt[key] ? ' checked' : ''}>
         <span class="e-text">${anzeige ? '<span class="e-menge">' + zahl(anzeige.menge) + (anzeige.einheit ? ' ' + esc(anzeige.einheit) : '') + '</span> ' : ''}${esc(a.name)}</span>
       </label>`;
     });
@@ -655,46 +775,186 @@ function zeigeListe(){
   });
   inhalt.innerHTML = html;
   inhalt.querySelectorAll('input[data-auto]').forEach(cb => cb.addEventListener('change', () => {
-    if (cb.checked) daten.erledigt[cb.dataset.auto] = true; else delete daten.erledigt[cb.dataset.auto];
-    speichern(); zeigeListe();
+    const w = aktiveWoche();
+    if (cb.checked) w.erledigt[cb.dataset.auto] = true; else delete w.erledigt[cb.dataset.auto];
+    speichern(); zeigeListe(); zeigeBadge();
   }));
   inhalt.querySelectorAll('input[data-manuell]').forEach(cb => cb.addEventListener('change', () => {
-    const m = daten.manuell.find(x => x.id === cb.dataset.manuell);
-    if (m){ m.erledigt = cb.checked; speichern(); zeigeListe(); }
+    const m = aktiveWoche().manuell.find(x => x.id === cb.dataset.manuell);
+    if (m){ m.erledigt = cb.checked; speichern(); zeigeListe(); zeigeBadge(); }
   }));
   inhalt.querySelectorAll('[data-loeschen]').forEach(b => b.addEventListener('click', () => {
-    daten.manuell = daten.manuell.filter(x => x.id !== b.dataset.loeschen);
-    speichern(); zeigeListe();
+    const w = aktiveWoche();
+    w.manuell = w.manuell.filter(x => x.id !== b.dataset.loeschen);
+    speichern(); zeigeListe(); zeigeBadge();
   }));
 }
 function autoKey(a){ return 'auto:' + a.name.toLowerCase() + '|' + a.einheit; }
 function gangIcon(gang){
-  return { 'Obst & Gemüse':'🥦', 'Fleisch & Fisch':'🍗', 'Kühlregal':'🧀', 'Trockenwaren':'🥫', 'Sonstiges':'🧺' }[gang] || '•';
+  return { 'Obst & Gemüse':'🥦', 'Fleisch & Fisch':'🍗', 'Milch & Käse':'🧀', 'Brot & Backwaren':'🍞', 'Tiefkühl':'🧊', 'Gewürze & Saucen':'🧂', 'Getränke':'🥤', 'Snacks & Süßes':'🍫', 'Haushalt':'🧽', 'Trockenwaren':'🥫', 'Sonstiges':'🧺' }[gang] || '•';
 }
 document.getElementById('manuell-form').addEventListener('submit', e => {
   e.preventDefault();
   const nameFeld = document.getElementById('manuell-name');
   const name = nameFeld.value.trim(); if (!name) return;
-  daten.manuell.push({ id: neueId(), name, menge: document.getElementById('manuell-menge').value.trim(), gang: gangFuer(name), erledigt: false });
+  aktiveWoche().manuell.push({ id: neueId(), name, menge: document.getElementById('manuell-menge').value.trim(), gang: gangFuer(name), erledigt: false });
   nameFeld.value = ''; document.getElementById('manuell-menge').value = '';
-  speichern(); zeigeListe();
+  speichern(); zeigeListe(); zeigeBadge();
 });
 document.getElementById('abgehakte-loeschen').addEventListener('click', () => {
-  daten.erledigt = {};
-  daten.manuell = daten.manuell.filter(m => !m.erledigt);
-  speichern(); zeigeListe();
+  const w = aktiveWoche();
+  w.erledigt = {};
+  w.manuell = w.manuell.filter(m => !m.erledigt);
+  speichern(); zeigeListe(); zeigeBadge();
 });
 function zeigeBadge(){
+  const woche = aktiveWoche();
   const artikel = sammleEinkauf();
-  const offen = artikel.filter(a => !daten.erledigt[autoKey(a)]).length + daten.manuell.filter(m => !m.erledigt).length;
+  const offen = artikel.filter(a => !woche.erledigt[autoKey(a)]).length + woche.manuell.filter(m => !m.erledigt).length;
   const badge = document.getElementById('listen-badge');
   badge.hidden = offen === 0; badge.textContent = offen;
 }
 
+/* ---------- Kochmodus ---------- */
+const kochRahmen = document.getElementById('koch-rahmen');
+let wachSperre = null;
+document.getElementById('detail-kochen').addEventListener('click', () => {
+  const r = rezept(detailId); if (!r) return;
+  const faktor = detailPortionen / r.portionen;
+  const zutaten = r.zutaten.map(zz => {
+    if (zz.menge == null) return `<li>${esc(zz.name)}</li>`;
+    const norm = normEinheit(zz.menge * faktor, zz.einheit || '');
+    const anz = anzeigeMenge(norm.menge, norm.einheit);
+    return `<li><strong>${zahl(anz.menge)}${anz.einheit ? ' ' + esc(anz.einheit) : ''}</strong> ${esc(zz.name)}</li>`;
+  }).join('');
+  const schritte = (r.schritte || '').split('\n').map(s => s.trim()).filter(Boolean);
+  document.getElementById('koch-titel').textContent = (r.icon || '🍽️') + ' ' + r.name;
+  document.getElementById('koch-meta').textContent = detailPortionen + (detailPortionen === 1 ? ' Portion' : ' Portionen') + ' · ' + r.zeit + ' Minuten';
+  document.getElementById('koch-inhalt').innerHTML =
+    '<h3>Zutaten</h3><ul>' + zutaten + '</ul>' +
+    (schritte.length ? '<h3>Zubereitung</h3><ol>' + schritte.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' : '');
+  kochRahmen.hidden = false;
+  kochRahmen.scrollTop = 0;
+  /* Bildschirm wach halten, solange gekocht wird (falls das Gerät es erlaubt) */
+  if (navigator.wakeLock && navigator.wakeLock.request){
+    navigator.wakeLock.request('screen').then(w => { wachSperre = w; }).catch(() => {});
+  }
+});
+function schliesseKochmodus(){
+  kochRahmen.hidden = true;
+  if (wachSperre){ wachSperre.release().catch(() => {}); wachSperre = null; }
+}
+document.getElementById('koch-schliessen').addEventListener('click', schliesseKochmodus);
+
+/* ---------- Rezept-Import (Text einfügen) ---------- */
+const importRahmen = document.getElementById('import-rahmen');
+document.getElementById('import-oeffnen').addEventListener('click', () => {
+  document.getElementById('import-text').value = '';
+  importRahmen.hidden = false;
+});
+const IMPORT_EINHEITEN = { 'g':'g', 'kg':'kg', 'ml':'ml', 'l':'l', 'el':'EL', 'tl':'TL', 'stück':'Stück', 'stk':'Stück',
+  'prise':'Prise', 'prisen':'Prise', 'dose':'Dose', 'dosen':'Dose', 'packung':'Packung', 'packungen':'Packung',
+  'scheibe':'Scheiben', 'scheiben':'Scheiben', 'bund':'Bund', 'zehe':'Zehen', 'zehen':'Zehen' };
+function importMenge(s){
+  if (!s) return null;
+  if (s.includes('/')){ const teile = s.split('/'); const wert = parseFloat(teile[0].replace(',', '.')) / parseFloat(teile[1].replace(',', '.')); return isNaN(wert) ? null : wert; }
+  const wert = parseFloat(s.replace(',', '.'));
+  return isNaN(wert) ? null : wert;
+}
+/* Einfache Heuristik: erste Zeile = Name, Zeilen mit Mengenangabe = Zutaten,
+   Abschnitt-Überschriften schalten um, der Rest ist Zubereitung. */
+function importAuswerten(){
+  const zeilen = document.getElementById('import-text').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!zeilen.length){ alert('Bitte zuerst einen Rezepttext einfügen.'); return; }
+  let name = '', nameGesetzt = false, modus = 'zutaten';
+  const zutaten = [], schritte = [];
+  const einheitenMuster = 'g|kg|ml|l|EL|TL|Stück|Stk\\.?|Prisen?|Dosen?|Packungen?|Scheiben?|Bund|Zehen?';
+  zeilen.forEach(roh => {
+    const z = roh.replace(/^[-•*]\s*/, '');
+    const kopf = z.toLowerCase().replace(/[:.\s]+$/, '');
+    if (kopf === 'zutaten' || kopf === 'ingredients'){ modus = 'zutaten'; return; }
+    if (['zubereitung', 'anleitung', 'schritte', 'zubereitungsschritte'].includes(kopf)){ modus = 'schritte'; return; }
+    if (!nameGesetzt){ name = z.replace(/^rezept[:\s]+/i, ''); nameGesetzt = true; return; }
+    if (modus === 'zutaten'){
+      const m = z.match(new RegExp('^(\\d+(?:[.,]\\d+)?(?:\\/\\d+)?)?\\s*(' + einheitenMuster + ')?\\s+(.+)$', 'i'));
+      if (m && (m[1] || m[2])){
+        const einheitRoh = m[2] ? m[2].toLowerCase().replace('.', '') : '';
+        zutaten.push({ menge: importMenge(m[1]), einheit: IMPORT_EINHEITEN[einheitRoh] || '', name: m[3].trim() });
+        return;
+      }
+      if (z.length <= 40 && !/[.!?]$/.test(z)){ zutaten.push({ menge: null, einheit: '', name: z }); return; }
+      modus = 'schritte';
+    }
+    schritte.push(z);
+  });
+  if (!name){ alert('Kein Rezeptname gefunden – die erste Zeile muss der Name sein.'); return; }
+  importRahmen.hidden = true;
+  oeffneFormular(null, {
+    name, kategorie: 'Hauptgericht', zeit: 30, portionen: 2,
+    zutaten: zutaten.length ? zutaten : [null, null, null],
+    schritte: schritte.join('\n')
+  });
+}
+document.getElementById('import-auswerten').addEventListener('click', importAuswerten);
+
+/* ---------- Einstellungen ---------- */
+function zeigeEinstellungen(){
+  const start = wochenstart();
+  document.getElementById('ws-montag').classList.toggle('aktiv', start === 'montag');
+  document.getElementById('ws-sonntag').classList.toggle('aktiv', start === 'sonntag');
+}
+function setzeWochenstart(wert){
+  daten.einstellungen.wochenstart = wert;
+  speichern(); zeigeEinstellungen(); zeigePlaner(); zeigeListe(); zeigeBadge();
+}
+document.getElementById('ws-montag').addEventListener('click', () => setzeWochenstart('montag'));
+document.getElementById('ws-sonntag').addEventListener('click', () => setzeWochenstart('sonntag'));
+document.getElementById('backup-export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mise-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+});
+document.getElementById('backup-import-knopf').addEventListener('click', () => document.getElementById('backup-datei').click());
+document.getElementById('backup-datei').addEventListener('change', e => {
+  const datei = e.target.files[0];
+  e.target.value = '';
+  if (!datei) return;
+  const leser = new FileReader();
+  leser.onload = () => {
+    let geparst;
+    try { geparst = JSON.parse(leser.result); } catch (fehler){ alert('Die Datei konnte nicht gelesen werden (kein gültiges JSON).'); return; }
+    const gueltig = geparst && Array.isArray(geparst.rezepte) && geparst.rezepte.length > 0 &&
+      geparst.rezepte.every(r => r && typeof r.id === 'string' && typeof r.name === 'string' && Array.isArray(r.zutaten));
+    if (!gueltig){ alert('Das ist kein gültiges Mise-Backup (Rezeptliste fehlt oder ist beschädigt).'); return; }
+    if (!confirm('Backup importieren? Deine aktuellen Daten (Rezepte, Pläne, Listen) werden durch das Backup ersetzt.')) return;
+    daten = normalisieren(geparst);
+    wochenVersatz = 0;
+    speichern();
+    zeigePlaner(); zeigeFilter(); zeigeRezepte(); zeigeListe(); zeigeBadge(); zeigeEinstellungen();
+    alert('Backup wurde importiert.');
+  };
+  leser.readAsText(datei);
+});
+document.getElementById('daten-loeschen').addEventListener('click', () => {
+  if (!confirm('Wirklich ALLE Daten löschen? Alle eigenen Rezepte, Pläne und Listen gehen verloren.')) return;
+  if (!confirm('Bist du ganz sicher? Das lässt sich nicht rückgängig machen (außer über ein vorher exportiertes Backup).')) return;
+  localStorage.removeItem(SPEICHER_KEY);
+  daten = laden();
+  wochenVersatz = 0;
+  speichern();
+  zeigePlaner(); zeigeFilter(); zeigeRezepte(); zeigeListe(); zeigeBadge();
+  wechsleView('planer');
+  alert('Alle Daten wurden gelöscht. Die App startet mit den mitgelieferten Rezepten neu.');
+});
+
 /* ---------- Sheets schließen ---------- */
-function schliesseAlle(){ pickerRahmen.hidden = true; detailRahmen.hidden = true; formularRahmen.hidden = true; }
+function schliesseAlle(){ pickerRahmen.hidden = true; detailRahmen.hidden = true; formularRahmen.hidden = true; importRahmen.hidden = true; }
 document.querySelectorAll('[data-schliessen]').forEach(b => b.addEventListener('click', schliesseAlle));
-[pickerRahmen, detailRahmen, formularRahmen].forEach(r => {
+[pickerRahmen, detailRahmen, formularRahmen, importRahmen].forEach(r => {
   r.addEventListener('click', e => { if (e.target === r) schliesseAlle(); });
 });
 
