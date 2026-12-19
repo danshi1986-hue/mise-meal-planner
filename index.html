@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mise – Meal Planner</title>
+<meta name="description" content="Wochenplan, Rezepte und eine smarte Einkaufsliste – alles in einer ruhigen, einfachen App.">
+<meta name="theme-color" content="#e8930c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-innen">
+    <div class="logo-zeile">
+      <img src="icons/icon-192.png" alt="" class="logo-img">
+      <div>
+        <h1>mise</h1>
+        <p class="logo-sub" id="kopf-untertitel">Deine Woche auf einen Blick</p>
+      </div>
+    </div>
+    <button class="kopf-knopf" id="kopf-aktion" type="button">Woche leeren</button>
+  </div>
+</header>
+
+<main>
+  <!-- PLANER -->
+  <section id="view-planer" class="view aktiv">
+    <p class="intro">Tippe auf ein Feld, um ein Gericht einzuplanen. Portionen kannst du danach direkt im Feld anpassen – die Einkaufsliste rechnet automatisch mit.</p>
+    <div id="plan-raster"></div>
+  </section>
+
+  <!-- REZEPTE -->
+  <section id="view-rezepte" class="view">
+    <div class="such-zeile">
+      <input type="search" id="rezept-suche" placeholder="Rezept oder Zutat suchen …" aria-label="Rezepte suchen">
+    </div>
+    <div class="filter-zeile" id="rezept-filter"></div>
+    <div id="rezept-liste"></div>
+    <p class="leer-text" id="rezept-leer" hidden>Keine Rezepte gefunden. Lege mit dem Plus-Knopf dein erstes Rezept an.</p>
+  </section>
+
+  <!-- EINKAUFSLISTE -->
+  <section id="view-liste" class="view">
+    <p class="intro">Alles aus deinem Wochenplan – Mengen sind zusammengeführt und nach Gängen sortiert. Hake ab, was schon im Wagen liegt.</p>
+    <div id="einkaufs-inhalt"></div>
+    <div class="manuell-box">
+      <h3>Selbst hinzufügen</h3>
+      <form id="manuell-form">
+        <input type="text" id="manuell-name" placeholder="z. B. Küchenpapier" aria-label="Artikelname">
+        <input type="text" id="manuell-menge" placeholder="Menge" aria-label="Menge" class="menge-feld">
+        <button type="submit" class="knopf primaer">Hinzufügen</button>
+      </form>
+    </div>
+    <button class="knopf gefahr dezent" id="abgehakte-loeschen" type="button">Abgehakte Einträge löschen</button>
+  </section>
+</main>
+
+<button class="fab" id="fab" type="button" aria-label="Neues Rezept anlegen" hidden>+</button>
+
+<nav class="bottom-nav" aria-label="Hauptnavigation">
+  <button type="button" class="nav-knopf aktiv" data-view="planer"><span class="nav-icon">🗓️</span><span>Planer</span></button>
+  <button type="button" class="nav-knopf" data-view="rezepte"><span class="nav-icon">📖</span><span>Rezepte</span></button>
+  <button type="button" class="nav-knopf" data-view="liste"><span class="nav-icon">🛒</span><span>Einkaufsliste</span><span class="nav-badge" id="listen-badge" hidden>0</span></button>
+</nav>
+
+<!-- Blatt: Gericht für ein Planfeld wählen -->
+<div class="sheet-rahmen" id="picker-rahmen" hidden>
+  <div class="sheet">
+    <div class="sheet-kopf">
+      <h2 id="picker-titel">Gericht wählen</h2>
+      <button type="button" class="schliessen" data-schliessen aria-label="Schließen">✕</button>
+    </div>
+    <div id="picker-aktuell" hidden>
+      <div class="picker-aktuell-box">
+        <div>
+          <strong id="picker-aktuell-name"></strong>
+          <div class="portionen-steuerung">
+            <button type="button" id="portion-weniger" aria-label="Weniger Portionen">−</button>
+            <span id="portion-anzeige">2 Portionen</span>
+            <button type="button" id="portion-mehr" aria-label="Mehr Portionen">+</button>
+          </div>
+        </div>
+        <button type="button" class="knopf gefahr" id="picker-entfernen">Entfernen</button>
+      </div>
+      <p class="sheet-trenner">Oder ersetzen durch:</p>
+    </div>
+    <input type="search" id="picker-suche" placeholder="Rezept suchen …" aria-label="Rezept suchen">
+    <div id="picker-liste"></div>
+  </div>
+</div>
+
+<!-- Blatt: Rezept ansehen -->
+<div class="sheet-rahmen" id="detail-rahmen" hidden>
+  <div class="sheet gross">
+    <div class="sheet-kopf">
+      <h2 id="detail-titel">Rezept</h2>
+      <button type="button" class="schliessen" data-schliessen aria-label="Schließen">✕</button>
+    </div>
+    <div id="detail-inhalt"></div>
+    <div class="detail-akten">
+      <button type="button" class="knopf sekundaer" id="detail-bearbeiten">Bearbeiten</button>
+      <button type="button" class="knopf gefahr dezent" id="detail-loeschen">Rezept löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Blatt: Rezept-Formular -->
+<div class="sheet-rahmen" id="formular-rahmen" hidden>
+  <div class="sheet gross">
+    <div class="sheet-kopf">
+      <h2 id="formular-titel">Neues Rezept</h2>
+      <button type="button" class="schliessen" data-schliessen aria-label="Schließen">✕</button>
+    </div>
+    <form id="rezept-form">
+      <label>Rezeptname
+        <input type="text" id="f-name" required maxlength="80" placeholder="z. B. Ofengemüse mit Feta">
+      </label>
+      <div class="form-reihe">
+        <label>Kategorie
+          <select id="f-kategorie">
+            <option>Frühstück</option>
+            <option>Hauptgericht</option>
+            <option>Suppe</option>
+            <option>Salat</option>
+            <option>Snack</option>
+            <option>Dessert</option>
+          </select>
+        </label>
+        <label>Zeit (Min.)
+          <input type="number" id="f-zeit" min="1" max="600" value="30">
+        </label>
+        <label>Portionen
+          <input type="number" id="f-portionen" min="1" max="24" value="2">
+        </label>
+      </div>
+      <fieldset>
+        <legend>Zutaten</legend>
+        <div id="f-zutaten"></div>
+        <button type="button" class="knopf sekundaer klein" id="f-zutat-plus">+ Zutat hinzufügen</button>
+      </fieldset>
+      <label>Zubereitung (optional)
+        <textarea id="f-schritte" rows="4" placeholder="Schritte einfach untereinander schreiben …"></textarea>
+      </label>
+      <button type="submit" class="knopf primaer gross-knopf">Speichern</button>
+    </form>
+  </div>
+</div>
+
+<footer class="fuss">
+  <p>Alle Daten bleiben lokal auf deinem Gerät – kein Konto, kein Login.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+:root{
+  --bg:#fff9f1;
+  --flaeche:#ffffff;
+  --flaeche-2:#fdf1e0;
+  --rand:#f0e2cd;
+  --text:#33261a;
+  --gedaempft:#8a7460;
+  --akzent:#e8930c;
+  --akzent-dunkel:#c47600;
+  --akzent-hell:#fdeeda;
+  --gruen:#3d9a50;
+  --rot:#d9534f;
+  --schatten:0 2px 10px rgba(90,55,10,.08);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  padding-bottom:96px;
+}
+/* Kopf */
+.app-header{
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(135deg,#f7a91c,#e8930c);
+  color:#fff;
+  box-shadow:var(--schatten);
+}
+.header-innen{
+  max-width:640px;margin:0 auto;padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.logo-zeile{display:flex;align-items:center;gap:10px}
+.logo-img{width:42px;height:42px;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.app-header h1{margin:0;font-size:26px;letter-spacing:.5px;font-weight:800}
+.logo-sub{margin:0;font-size:12.5px;opacity:.92}
+.kopf-knopf{
+  background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.45);
+  border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;white-space:nowrap;
+}
+.kopf-knopf:active{background:rgba(255,255,255,.3)}
+main{max-width:640px;margin:0 auto;padding:14px 14px 8px}
+.view{display:none}
+.view.aktiv{display:block}
+.intro{color:var(--gedaempft);font-size:14px;line-height:1.5;margin:2px 2px 14px}
+/* Planer */
+.tag-karte{
+  background:var(--flaeche);border:1px solid var(--rand);border-radius:var(--radius);
+  box-shadow:var(--schatten);margin-bottom:12px;overflow:hidden;
+}
+.tag-karte.heute{border-color:var(--akzent);box-shadow:0 0 0 1.5px var(--akzent),var(--schatten)}
+.tag-kopf{
+  display:flex;align-items:baseline;gap:8px;padding:10px 14px 6px;
+}
+.tag-kopf h2{margin:0;font-size:16px}
+.tag-kopf .datum{color:var(--gedaempft);font-size:12.5px}
+.tag-kopf .heute-badge{
+  margin-left:auto;background:var(--akzent);color:#fff;font-size:11px;font-weight:700;
+  padding:2px 9px;border-radius:999px;
+}
+.slot{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:none;border:none;border-top:1px solid var(--rand);
+  padding:11px 14px;cursor:pointer;font-size:14.5px;color:var(--text);
+}
+.slot:active{background:var(--akzent-hell)}
+.slot .slot-name{flex:0 0 92px;color:var(--gedaempft);font-size:12.5px;text-transform:uppercase;letter-spacing:.4px}
+.slot .slot-gericht{flex:1;font-weight:600}
+.slot .slot-gericht.leer{font-weight:400;color:#b9a68f}
+.slot .slot-meta{color:var(--gedaempft);font-size:12.5px;white-space:nowrap}
+.slot .slot-plus{color:var(--akzent);font-size:19px;font-weight:700}
+/* Rezepte */
+.such-zeile input,.sheet input[type="search"]{
+  width:100%;padding:11px 14px;border:1px solid var(--rand);border-radius:999px;
+  background:var(--flaeche);font-size:15px;color:var(--text);
+}
+.filter-zeile{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.filter-zeile::-webkit-scrollbar{display:none}
+.chip{
+  border:1px solid var(--rand);background:var(--flaeche);color:var(--gedaempft);
+  border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap;
+}
+.chip.aktiv{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:600}
+.rezept-karte{
+  display:flex;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer;
+  background:var(--flaeche);border:1px solid var(--rand);border-radius:var(--radius);
+  box-shadow:var(--schatten);padding:13px 14px;margin-top:10px;color:var(--text);font-size:15px;
+}
+.rezept-karte:active{background:var(--akzent-hell)}
+.rezept-icon{
+  flex:0 0 46px;width:46px;height:46px;border-radius:12px;background:var(--flaeche-2);
+  display:flex;align-items:center;justify-content:center;font-size:23px;
+}
+.rezept-karte .r-name{font-weight:700;display:block}
+.rezept-karte .r-meta{color:var(--gedaempft);font-size:12.5px;display:block;margin-top:2px}
+.rezept-karte .r-pfeil{margin-left:auto;color:var(--gedaempft)}
+.leer-text{color:var(--gedaempft);text-align:center;padding:26px 10px;font-size:14.5px}
+/* Einkaufsliste */
+.gang-gruppe{margin-bottom:16px}
+.gang-gruppe h3{
+  margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--akzent-dunkel);
+  display:flex;align-items:center;gap:7px;
+}
+.eintrag{
+  display:flex;align-items:center;gap:11px;background:var(--flaeche);
+  border:1px solid var(--rand);border-radius:12px;padding:10px 12px;margin-bottom:7px;box-shadow:var(--schatten);
+}
+.eintrag input[type="checkbox"]{width:21px;height:21px;accent-color:var(--akzent);flex:0 0 auto;cursor:pointer}
+.eintrag .e-text{flex:1;font-size:15px}
+.eintrag .e-menge{font-weight:700;white-space:nowrap}
+.eintrag.fertig .e-text{color:var(--gedaempft);text-decoration:line-through}
+.eintrag .e-loeschen{background:none;border:none;color:var(--rot);font-size:17px;cursor:pointer;padding:2px 5px}
+.manuell-box{
+  background:var(--flaeche);border:1px solid var(--rand);border-radius:var(--radius);
+  padding:13px 14px;box-shadow:var(--schatten);margin-top:6px;
+}
+.manuell-box h3{margin:0 0 10px;font-size:15px}
+#manuell-form{display:flex;gap:8px;flex-wrap:wrap}
+#manuell-form input{
+  flex:1 1 130px;padding:10px 12px;border:1px solid var(--rand);border-radius:10px;font-size:14.5px;
+}
+#manuell-form .menge-feld{flex:0 1 92px}
+.liste-fortschritt{color:var(--gedaempft);font-size:13.5px;margin:0 2px 12px}
+/* Knöpfe */
+.knopf{
+  border-radius:10px;border:1px solid var(--rand);background:var(--flaeche);color:var(--text);
+  padding:10px 15px;font-size:14.5px;cursor:pointer;
+}
+.knopf.primaer{background:var(--akzent);border-color:var(--akzent);color:#fff;font-weight:700}
+.knopf.primaer:active{background:var(--akzent-dunkel)}
+.knopf.sekundaer{background:var(--flaeche-2)}
+.knopf.gefahr{color:var(--rot);border-color:#f2c7c5}
+.knopf.dezent{margin-top:10px}
+.knopf.klein{padding:7px 11px;font-size:13px}
+.knopf.gross-knopf{width:100%;padding:13px;font-size:16px;margin-top:14px}
+.fab{
+  position:fixed;right:18px;bottom:92px;z-index:30;width:56px;height:56px;border-radius:50%;
+  background:var(--akzent);color:#fff;border:none;font-size:29px;line-height:1;cursor:pointer;
+  box-shadow:0 4px 14px rgba(200,110,0,.45);
+}
+.fab:active{background:var(--akzent-dunkel)}
+/* Bottom-Navigation */
+.bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--flaeche);
+  border-top:1px solid var(--rand);display:flex;
+  padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -2px 12px rgba(90,55,10,.06);
+}
+.nav-knopf{
+  flex:1;background:none;border:none;padding:8px 4px 9px;cursor:pointer;position:relative;
+  color:var(--gedaempft);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.nav-knopf .nav-icon{font-size:21px}
+.nav-knopf.aktiv{color:var(--akzent-dunkel);font-weight:700}
+.nav-badge{
+  position:absolute;top:4px;right:calc(50% - 24px);background:var(--akzent);color:#fff;
+  font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;padding:0 5px;
+}
+/* Blätter (Sheets) */
+.sheet-rahmen{
+  position:fixed;inset:0;z-index:40;background:rgba(45,28,8,.45);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.sheet{
+  background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;
+  border-radius:20px 20px 0 0;padding:16px 16px 26px;
+}
+.sheet.gross{max-height:94vh}
+.sheet-kopf{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheet-kopf h2{margin:0;font-size:19px}
+.schliessen{
+  background:var(--flaeche-2);border:1px solid var(--rand);border-radius:50%;
+  width:34px;height:34px;font-size:15px;cursor:pointer;color:var(--text);
+}
+.picker-aktuell-box{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:11px 13px;margin-bottom:6px;
+}
+.portionen-steuerung{display:flex;align-items:center;gap:10px;margin-top:7px}
+.portionen-steuerung button{
+  width:30px;height:30px;border-radius:50%;border:1px solid var(--rand);
+  background:var(--flaeche-2);font-size:17px;cursor:pointer;color:var(--text);
+}
+.portionen-steuerung span{font-size:13.5px;color:var(--gedaempft);min-width:86px;text-align:center}
+.sheet-trenner{color:var(--gedaempft);font-size:13px;margin:12px 2px 6px}
+#picker-liste{margin-top:8px}
+.picker-eintrag{
+  display:flex;gap:11px;align-items:center;width:100%;text-align:left;cursor:pointer;
+  background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;
+  padding:10px 12px;margin-bottom:8px;color:var(--text);font-size:15px;
+}
+.picker-eintrag:active{background:var(--akzent-hell)}
+/* Rezept-Detail */
+.detail-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.detail-meta span{
+  background:var(--flaeche-2);border:1px solid var(--rand);border-radius:999px;
+  padding:4px 11px;font-size:12.5px;color:var(--gedaempft);
+}
+.detail-inhalt h3{font-size:15px;margin:16px 0 8px}
+.detail-inhalt ul{margin:0;padding-left:19px;line-height:1.65;font-size:14.5px}
+.detail-inhalt ol{margin:0;padding-left:19px;line-height:1.65;font-size:14.5px}
+.detail-inhalt p{line-height:1.6;font-size:14.5px}
+.detail-akten{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
+.mini-knopf{
+  width:24px;height:24px;border-radius:50%;border:1px solid var(--rand);
+  background:var(--flaeche);font-size:14px;cursor:pointer;color:var(--text);line-height:1;padding:0;
+}
+/* Formular */
+#rezept-form label{display:block;font-size:13.5px;color:var(--gedaempft);margin-bottom:11px}
+#rezept-form input[type="text"],#rezept-form input[type="number"],
+#rezept-form select,#rezept-form textarea{
+  width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--rand);border-radius:10px;
+  font-size:15px;background:var(--flaeche);color:var(--text);font-family:inherit;
+}
+.form-reihe{display:flex;gap:9px}
+.form-reihe label{flex:1}
+#rezept-form fieldset{border:1px solid var(--rand);border-radius:12px;padding:12px;margin:4px 0 13px}
+#rezept-form legend{font-size:13.5px;color:var(--gedaempft);padding:0 6px}
+.zutat-zeile{display:flex;gap:7px;margin-bottom:8px}
+.zutat-zeile input{padding:9px 10px;border:1px solid var(--rand);border-radius:9px;font-size:14px;background:var(--flaeche);color:var(--text)}
+.zutat-zeile .z-menge{width:64px;flex:0 0 64px}
+.zutat-zeile .z-einheit{width:76px;flex:0 0 76px}
+.zutat-zeile .z-name{flex:1;min-width:0}
+.zutat-zeile .z-weg{
+  flex:0 0 34px;background:none;border:1px solid #f2c7c5;color:var(--rot);border-radius:9px;cursor:pointer;font-size:14px;
+}
+.fuss{max-width:640px;margin:16px auto 0;padding:0 16px;color:var(--gedaempft);font-size:12.5px;text-align:center}
+@media (min-width:560px){
+  .slot .slot-name{flex-basis:110px}
+}
