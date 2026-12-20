@@ -39,7 +39,7 @@
     <p class="wochen-kosten" id="wochen-kosten"></p>
     <div class="auto-planer-box">
       <h3>✨ Automatisch planen</h3>
-      <p>Die App plant im <strong>2-Wochen-Wechsel</strong>: Menü A eine Woche lang jeden Tag, dann Menü B, dann wieder A. Ausgewählt wird nach <strong>maximal Eisen, Eiweiß und Vitamin C</strong> (wegen deiner Plasmaspenden) – nicht mehr nach dem billigsten Preis. Das Budget bleibt als <strong>Warnhinweis</strong> bestehen, ist aber keine Sperre mehr. Der <strong>Kassenpreis</strong> an der Kasse ist wegen ganzer Packungen meist höher als der Verbrauchswert – der Rest bleibt als Vorrat. Alle Kosten sind Richtwerte/Schätzungen.</p>
+      <p>Die App stellt die Woche <strong>abwechslungsreich</strong> zusammen – jeden Tag andere Gerichte – und <strong>bevorzugt Gerichte, deren Zutaten in den aktuellen Angeboten der Woche sind</strong> (am Gericht mit 🏷️ und der Zahl der Angebots-Zutaten gekennzeichnet). Reicht das Angebot nicht für eine volle Woche, wird ehrlich mit anderen Gerichten aufgefüllt. Das Budget bleibt als <strong>Warnhinweis</strong> bestehen, ist aber keine Sperre. Der <strong>Kassenpreis</strong> an der Kasse ist wegen ganzer Packungen meist höher als der Verbrauchswert – der Rest bleibt als Vorrat. Alle Kosten sind Richtwerte/Schätzungen.</p>
       <div class="auto-felder">
         <label>Budget pro Woche (€)
           <input type="number" id="ap-budget" min="10" max="1000" step="5" value="100">
@@ -59,7 +59,7 @@
       <p class="auto-info">Kalorien-Ziel ist eine weiche Wertung: Gerichte nahe am Ziel bekommen einen kleinen Wertungs-Bonus. In der Budget-Übersicht siehst du, ob die Woche im Zielbereich liegt.</p>
       <button type="button" class="knopf primaer gross-knopf" id="auto-plan">Plan automatisch erstellen</button>
       <p class="auto-info" id="auto-plan-info" aria-live="polite"></p>
-      <div class="budget-uebersicht" id="rotations-box" aria-live="polite"></div>
+      <div class="budget-uebersicht" id="planer-info" aria-live="polite"></div>
       <div class="budget-uebersicht" id="budget-uebersicht" aria-live="polite"></div>
     </div>
     <div class="auto-planer-box" id="vorlagen-box">
@@ -150,7 +150,6 @@
         <option value="vorrat">Nur Vorrat</option>
       </select>
     </label>
-    <div id="zwei-wochen-basis"></div>
     <div id="lager-ablauf"></div>
     <p class="lager-status" id="lager-status" aria-live="polite"></p>
     <div id="lager-inhalt"></div>

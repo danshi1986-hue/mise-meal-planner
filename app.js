@@ -1084,9 +1084,9 @@ function wochenverbrauchAbziehen(artikelListe){
 
 /* ---------- Erweiterungspaket Runde 2 (Punkte 1–18) ---------- */
 /* Nährwerte je Zutat: [kcal, Eiweiß (g), Fett (g), Kohlenhydrate (g),
-   Eisen (mg), Vitamin C (mg)]. Eisen und Vitamin C kamen mit dem
-   Plasmaspende-Fokus dazu (Dezember 2026): Chanti spendet Plasma,
-   deshalb zählen Eisen, Eiweiß und Vitamin C extra.
+   Eisen (mg), Vitamin C (mg)]. Die Werte stehen als normale
+   Rezept-Infos im Katalog; seit wochenessen-v17 sind sie weder
+   Planungs-Ziel noch besonders hervorgehobene Anzeige mehr.
    Bei g-/ml-Zutaten je 100 g bzw. 100 ml, bei Zähl-Einheiten (Stück,
    Bund, Dose, Packung, Scheiben, Zehen) je Einheit. Standard-
    Referenzwerte in der Größenordnung des Bundeslebensmittelschlüssels
@@ -1651,8 +1651,9 @@ function planKalorienProTag(eintraege){
   return Math.round(summe / 7);
 }
 
-/* Nährwert-Summen eines Plans pro Tag: Kalorien, Eiweiß und Eisen
-   (Plasmaspende-Fokus). null, sobald ein Gericht nicht berechenbar ist. */
+/* Nährwert-Summen eines Plans pro Tag (interne Rechengröße, z. B.
+   für die Kalorien-Anzeige). null, sobald ein Gericht nicht
+   berechenbar ist. */
 function planNaehrwerteProTag(eintraege){
   const summe = { kcal: 0, eiweiss: 0, eisen: 0, vitC: 0 };
   for (const e of (eintraege || [])){
@@ -1670,35 +1671,11 @@ function planNaehrwerteProTag(eintraege){
   };
 }
 
-/* ---------- Nährwert-Basiswerte des Auto-Planers (Plasmaspende-Fokus) ----------
-   nahrungsWerteProPortion liefert Eisen, Eiweiß und Vitamin C je
-   Portion – die Grundlage der Nährstoff-Wertung (mise-v15, siehe
-   naehrstoffWertung im Auto-Planer). nahrungsBonusFuer ist die
-   frühere €-Bonus-Kennzahl (Eisen bis 6 mg/Portion → bis 0,25,
-   Eiweiß bis 30 g/Portion → bis 0,25, Vitamin-C-reiche Zutat bei
-   eisenhaltigem Gericht + 0,10); sie dient seit mise-v15 nur noch
-   als Statistik-Kennzahl für die Erfolgsmeldung, nicht mehr als
-   Auswahl-Wertung. */
-const VITAMIN_C_REICH = new Set(['paprika','zitrone','zitronen','limette','orange','ananas','mango',
-  'brokkoli','blumenkohl','petersilie','beeren','blaubeeren','rotkohl','weißkohl','wirsing',
-  'feldsalat','grüne bohnen','sauerkraut','rote bete','kirschen','kartoffeln']);
-function nahrungsWerteProPortion(r, personen){
-  const nw = naehrwerteRezept(r, personen);
-  if (!nw || !personen) return null;
-  return { eisen: nw.eisen / personen, eiweiss: nw.eiweiss / personen, kcal: nw.kcal / personen, vitC: nw.vitC / personen };
-}
-function nahrungsBonusFuer(r, personen){
-  const w = nahrungsWerteProPortion(r, personen);
-  if (!w) return { bonus: 0, eisen: 0, eiweiss: 0, vitaminC: false, vitCMg: 0 };
-  let bonus = Math.min(w.eisen, 6) / 6 * 0.25 + Math.min(w.eiweiss, 30) / 30 * 0.25;
-  const vitaminC = (r.zutaten || []).some(zz => VITAMIN_C_REICH.has((zz.name || '').toLowerCase()));
-  if (vitaminC && w.eisen >= 0.8) bonus += 0.10;
-  return { bonus: Math.min(bonus, 0.60), eisen: w.eisen, eiweiss: w.eiweiss, vitaminC, vitCMg: w.vitC };
-}
-/* Hinweis: Die frühere Score-Abzug-Obergrenze PLANER_BONUS_MAX ist mit
-   mise-v15 entfallen – die Deckelung steckt jetzt in der Nährstoff-
-   Wertung selbst (jede Nährstoff-Komponente wird bei 1 gedeckelt,
-   siehe naehrstoffWertung im Auto-Planer). */
+/* Hinweis: Die früheren Nährwert-Basiswerte des Auto-Planers
+   (nahrungsBonusFuer, nahrungsWerteProPortion, naehrstoffWertung)
+   sind mit wochenessen-v17 entfallen – Eisen, Eiweiß und Vitamin C
+   spielen bei der Planung keine Rolle mehr. Die Nährwert-Daten der
+   Zutaten bleiben als normale Rezept-Infos im Katalog bestehen. */
 
 /* ---------- Rezept-Meta: Favoriten, Sterne, Notiz, zuletzt gekocht (Punkt 7) ----------
    Liegt in daten.rezeptMeta[rezeptId] und wandert mit ins Backup. */
@@ -2168,15 +2145,10 @@ function budgetUebersicht(){
   const nw = wochenNaehrwerte();
   const ziel = kalorienZiel();
   const kalorienProTag = nw ? Math.round(nw.kcal / 7) : 0;
-  /* Plasmaspende-Fokus: Ø Eiweiß und Ø Eisen pro Tag (Orientierung). */
-  const eiweissProTag = nw ? Math.round(nw.eiweiss / 7) : 0;
-  const eisenProTag = nw ? Math.round((nw.eisen / 7) * 10) / 10 : 0;
-  const vitCProTag = nw ? Math.round(nw.vitC / 7) : 0;
   return { budget, gesamt, richtwertGesamt: wv.richtwert, ersparnis: wv.ersparnis, rest,
     ueberschritten: rest < -0.005, treffer: wv.treffer, unbekannt: wv.unbekannt, artikel: wk.artikel,
     kassenpreis: wk.effektiv, kassenRichtwert: wk.richtwert, imLager: wk.imLager,
     kalorien: nw ? Math.round(nw.kcal) : 0, kalorienProTag,
-    eiweissProTag, eisenProTag, vitCProTag,
     kalorienZiel: ziel,
     kalorienImZiel: (ziel && nw) ? (kalorienProTag >= ziel.min && kalorienProTag <= ziel.max) : null };
 }
@@ -2229,51 +2201,33 @@ function listeGruppieren(artikel, tage, manuell){
   };
 }
 
-/* ---------- Auto-Planer: Nährstoff-Maximum + 2-Wochen-Rotation (mise-v15) ---------- */
-/* Von Chanti am 19./20. Dezember 2026 so angeordnet:
-   1. ZIEL IST DAS NÄHRSTOFF-MAXIMUM: Der Planer maximiert eine
-      Nährstoff-Wertung aus Eisen + Eiweiß + Vitamin C (jeweils gegen
-      die Tages-Richtwerte normiert und gedeckelt, damit kein einzelner
-      Wert alles dominiert). Vitamin C gibt zusätzlich einen kleinen
-      Helfer-Bonus, wenn es im selben Gericht auf nennenswert Eisen
-      trifft (Vitamin C fördert die Eisenaufnahme). Die Kosten sind nur
-      noch ein sanfter Gleichstands-Entscheider – nicht mehr das Ziel.
-   2. 2-WOCHEN-ROTATION: Die App berechnet zwei Wochen-Menüs (A und B).
-      Jedes Menü besteht aus je einem Gericht pro Slot (Frühstück,
-      Mittag, Abend, ggf. Snack), das an allen 7 Tagen gleich ist –
-      Wiederholungen sind ausdrücklich erwünscht. Menü B ist das beste
-      Menü unter Ausschluss der Hauptgerichte von Menü A (auch das
-      Frühstück wechselt, wenn es eine Alternative gibt). Die Rotation
-      wird gespeichert (daten.rotation mit Start-Montag): Woche 1 = A,
-      Woche 2 = B, Woche 3 = A usw.
-   3. BUDGET IST NUR NOCH WARNUNG: Das Budget bleibt als Feld und
-      Warnhinweis bestehen, ist aber keine harte Auswahl-Sperre mehr.
-      Die Erfolgsmeldung zeigt Ø Eisen/Eiweiß/Vitamin C pro Tag und
-      die Wochenkosten offen an.
-   4. Kleine Wertungsanteile bleiben: Angebots-Ersparnis, MHD-Verwertung
-      und Saison wirken nur noch als kleine Boni auf die Wertung.
+/* ---------- Auto-Planer: Abwechslung + Angebots-Bevorzugung (wochenessen-v17) ---------- */
+/* Von Chanti am 20. Dezember 2026 neu angeordnet – ersetzt das
+   Nährstoff-Maximum und die 2-Wochen-Rotation aus mise-v15:
+   1. ABWECHSLUNG: Der Planer füllt die Woche Tag für Tag mit
+      unterschiedlichen Gerichten – kein Gericht kommt in derselben
+      Woche zweimal vor (auch nicht mittags und abends am selben
+      Tag). Nur wenn für einen Platz kein unverbrauchtes Gericht
+      mehr da ist, wird wiederholt; die Wiederholungen werden
+      gezählt und in der Erfolgsmeldung ehrlich benannt.
+   2. ANGEBOTS-BEVORZUGUNG: Gerichte, deren Zutaten in den aktuell
+      gültigen Angeboten der Woche sind, werden deutlich bevorzugt
+      (Angebots-Wertung = größter Score-Anteil, siehe planKandidaten).
+      Am geplanten Gericht steht „🏷️ X Angebots-Zutaten“. Reicht
+      das Angebot nicht für eine volle Woche, wird ehrlich mit
+      anderen Gerichten aufgefüllt – kein Zwang.
+   3. BUDGET IST NUR WARNUNG: Warnhinweis statt Sperre (wie seit
+      mise-v15); die Kosten sind nur ein kleiner Tiebreak.
+   4. Kleine Boni bleiben: MHD-Verwertung, Saison, Favoriten/gute
+      Bewertungen und das weiche Kalorien-Ziel. Eisen, Eiweiß und
+      Vitamin C spielen seit v17 KEINE Rolle mehr bei der Auswahl.
    Mahlzeiten-Logik wie bisher: Frühstück = Frühstücks-Gerichte,
-   Mittag = Hauptgericht/Suppe/Salat, Abend = nur Hauptgerichte,
-   Snack = Snack-Gerichte (nur, wenn ihre Wertung sich lohnt).
-   Alle Bewertungen rechnen pro Portion; die Auswahl ist
-   deterministisch (Wochen-Seed nur als Gleichstands-Entscheider). */
+   Mittag = Hauptgericht/Suppe/Salat, Abend = nur Hauptgerichte.
+   Snacks kommen nur mit Anlass in den Plan (Angebots-Zutat, bald
+   ablaufende Lager-Zutat oder Favorit). Alle Bewertungen rechnen
+   pro Portion; die Auswahl ist deterministisch (Wochen-Seed nur
+   als Gleichstands-Entscheider). */
 
-/* Nährstoff-Wertung eines Gerichts (etwa 0 bis 1,05): Eisen, Eiweiß
-   und Vitamin C je Portion, jeweils gegen einen Mahlzeiten-Anteil der
-   Tages-Richtwerte normiert und bei 1 gedeckelt (Eisen 10 mg/Tag,
-   Vitamin C 110 mg/Tag, Eiweiß ~75 g/Tag als Orientierung für Männer,
-   DGE – Orientierung, keine medizinische Beratung). Dazu +0,05
-   Helfer-Bonus, wenn Vitamin C (≥ 15 mg/Portion) im selben Gericht
-   auf Eisen (≥ 1 mg/Portion) trifft. */
-function naehrstoffWertung(w){
-  if (!w) return 0;
-  const eN = Math.min(w.eisen / (10 / 3), 1);
-  const pN = Math.min(w.eiweiss / 25, 1);
-  const cN = Math.min(w.vitC / (110 / 3), 1);
-  let wertung = (eN + pN + cN) / 3;
-  if (w.vitC >= 15 && w.eisen >= 1) wertung += 0.05;
-  return wertung;
-}
 /* Weiche Kalorien-Wertung (Runde 3, Verbesserung 30): Ist ein
    Kalorien-Zielbereich eingestellt, bekommen Gerichte, deren
    Kalorien je Mahlzeit nahe an einem Drittel des Tagesziels liegen,
@@ -2320,8 +2274,9 @@ function rezeptAngebotsDaten(r, personen, tage){
     quote: richtwert > 0 ? Math.max(0, (richtwert - effektiv) / richtwert) : 0,
     effektivPP: Math.max(0, effektiv) };
 }
-/* Kandidaten-Listen mit allen Wertungen (Nährstoff-Wertung als
-   Primärziel, kleine Boni, Kosten als sanfter Tiebreak). */
+/* Kandidaten-Listen mit allen Wertungen (wochenessen-v17:
+   Angebots-Wertung als größter Anteil, kleine Boni daneben,
+   Kosten als sanfter Gleichstands-Entscheider). */
 function planKandidaten(tage, personen){
   const start = tage && tage.length ? tage[0].datum : new Date();
   const seed = start.getFullYear() + '-' + String(start.getMonth() + 1).padStart(2, '0') +
@@ -2347,21 +2302,22 @@ function planKandidaten(tage, personen){
       const st = ablaufStatus(zz.name, 5);
       if (st && st.status !== 'ok') mhdTreffer++;
     });
-    const nb = nahrungsBonusFuer(r, personen);
-    const w = nahrungsWerteProPortion(r, personen);
     const x = { r, kosten: ad.kosten, kostenPP: ad.kostenPP, zufall: zufall(r.id),
       treffer: ad.treffer, ersparnisPP: ad.ersparnisPP, angebotWert: ad.angebotWert, quote: ad.quote,
       effektivPP: ad.effektivPP, mhdTreffer, saisonTreffer: saisonTreffer(r, planMonat),
-      eisenPP: nb.eisen, eiweissPP: nb.eiweiss, vitCPP: w ? w.vitC : 0, nahrungsBonus: nb.bonus,
-      schlecht: schlechtBewertet(r.id), wertung: naehrstoffWertung(w), score: 0 };
-    x.score = x.wertung
-      + Math.min(x.ersparnisPP, 2) * 0.03
-      + Math.min(mhdTreffer, 2) * 0.02
-      + Math.min(x.saisonTreffer, 2) * 0.005
-      + favoritenBonus(r.id) * 0.02
-      + kalorienBonusFuer(x, personen) * 0.05
-      - x.effektivPP * 0.01
-      - (x.schlecht ? 0.05 : 0);
+      schlecht: schlechtBewertet(r.id), score: 0 };
+    /* Angebots-Wertung ist der größte Score-Anteil (v17): Jede
+       Angebots-Zutat zählt voll, dazu die Ersparnis je Portion.
+       MHD-Verwertung, Saison, Favoriten und das Kalorien-Ziel sind
+       kleine Boni; die Kosten wirken nur als sanfter Gleichstands-
+       Entscheider. Eisen/Eiweiß/Vitamin C spielen keine Rolle mehr. */
+    x.score = x.angebotWert
+      + Math.min(mhdTreffer, 2) * 0.3
+      + Math.min(x.saisonTreffer, 2) * 0.1
+      + favoritenBonus(r.id)
+      + kalorienBonusFuer(x, personen) * 0.1
+      - x.effektivPP * 0.02
+      - (x.schlecht ? 1 : 0);
     if (r.kategorie === 'Frühstück') listen.frueh.push(x);
     else if (['Hauptgericht', 'Suppe', 'Salat'].includes(r.kategorie)){
       listen.mittagAlle.push(x);
@@ -2386,175 +2342,92 @@ function planKandidaten(tage, personen){
   }
   return { listen, dietFallback };
 }
-/* Die beiden Rotations-Menüs berechnen: Menü A = beste Wertung je
-   Slot; Menü B = beste Wertung unter Ausschluss der Gerichte von
-   Menü A (Hauptgerichte müssen wechseln; Frühstück und Snack
-   wechseln mit, wenn es eine Alternative gibt). Ein Snack kommt nur
-   ins Menü, wenn seine Nährstoff-Wertung mindestens 0,2 erreicht. */
-function berechneMenues(tage, personen){
+/* Füllt die Woche abwechslungsreich: Tag für Tag wird je Slot das
+   bestbewertete noch unverbrauchte Gericht genommen (Angebots-
+   Gerichte zuerst). Wiederholungen gibt es nur bei erschöpftem
+   Pool – sie werden gezählt und ehrlich ausgewiesen. */
+function autoPlanGenerieren(tage, budget, personen){
   const { listen, dietFallback } = planKandidaten(tage, personen);
   if (!listen.frueh.length || !listen.mittagAlle.length || !listen.abend.length)
-    return { unvollstaendig: true, dietFallback, a: null, b: null };
-  const bester = liste => liste.slice().sort((a, b) =>
-    (b.score - a.score) || (b.wertung - a.wertung) || (a.effektivPP - b.effektivPP) || (b.zufall - a.zufall))[0];
-  const snackAus = (liste, ausgeschlossen) => {
-    const pool = ausgeschlossen ? liste.filter(x => !ausgeschlossen.has(x.r.id)) : liste;
+    return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true, dietFallback };
+  const sortiert = liste => liste.slice().sort((a, b) =>
+    (b.score - a.score) || (a.effektivPP - b.effektivPP) || (b.zufall - a.zufall) || (a.r.id < b.r.id ? -1 : 1));
+  const pools = { fruehstueck: sortiert(listen.frueh), mittag: sortiert(listen.mittagAlle),
+    abend: sortiert(listen.abend), snack: sortiert(listen.snack) };
+  const perId = {};
+  Object.values(pools).forEach(pool => pool.forEach(x => { perId[x.r.id] = x; }));
+  const genutzt = new Set();
+  let wiederholungen = 0;
+  function waehle(slotKey, tagIds){
+    const pool = pools[slotKey];
     if (!pool.length) return null;
-    const s = bester(pool);
-    return (s && s.wertung >= 0.2) ? s : null;
-  };
-  const a = { fruehstueck: bester(listen.frueh), mittag: bester(listen.mittagAlle),
-    abend: bester(listen.abend), snack: snackAus(listen.snack, null) };
-  const ausgeschlossenB = new Set([a.fruehstueck.r.id, a.mittag.r.id, a.abend.r.id]);
-  if (a.snack) ausgeschlossenB.add(a.snack.r.id);
-  const ohneA = liste => liste.filter(x => !ausgeschlossenB.has(x.r.id));
-  const bFrueh = ohneA(listen.frueh), bMittag = ohneA(listen.mittagAlle), bAbend = ohneA(listen.abend);
-  const b = {
-    fruehstueck: bFrueh.length ? bester(bFrueh) : a.fruehstueck,
-    mittag: bMittag.length ? bester(bMittag) : a.mittag,
-    abend: bAbend.length ? bester(bAbend) : a.abend,
-    snack: snackAus(listen.snack, ausgeschlossenB)
-  };
-  return { unvollstaendig: false, dietFallback, a, b };
-}
-function menueIds(menue){
-  if (!menue) return null;
-  return { fruehstueck: menue.fruehstueck.r.id, mittag: menue.mittag.r.id,
-    abend: menue.abend.r.id, snack: menue.snack ? menue.snack.r.id : null };
-}
-function menueEintraegeAusIds(ids, tage, personen){
+    let kand = pool.find(x => !genutzt.has(x.r.id) && !tagIds.has(x.r.id));
+    if (!kand){ kand = pool.find(x => !tagIds.has(x.r.id)); if (kand) wiederholungen++; }
+    if (!kand){ kand = pool[0]; wiederholungen++; }
+    genutzt.add(kand.r.id); tagIds.add(kand.r.id);
+    return kand;
+  }
   const eintraege = [];
   (tage || []).forEach(tag => {
-    eintraege.push({ datum: tag.datum, slotId: 'fruehstueck', rezeptId: ids.fruehstueck, portionen: personen });
-    eintraege.push({ datum: tag.datum, slotId: 'mittag', rezeptId: ids.mittag, portionen: personen });
-    eintraege.push({ datum: tag.datum, slotId: 'abend', rezeptId: ids.abend, portionen: personen });
-    if (ids.snack) eintraege.push({ datum: tag.datum, slotId: 'snack', rezeptId: ids.snack, portionen: personen });
+    const tagIds = new Set();
+    ['fruehstueck', 'mittag', 'abend'].forEach(slotKey => {
+      const kand = waehle(slotKey, tagIds);
+      if (kand) eintraege.push({ datum: tag.datum, slotId: slotKey, rezeptId: kand.r.id, portionen: personen });
+    });
+    /* Snack nur mit Anlass: Angebots-Zutat, MHD-Verwertung oder Favorit. */
+    const snackKand = pools.snack.find(x => !genutzt.has(x.r.id) && !tagIds.has(x.r.id) &&
+      (x.treffer > 0 || x.mhdTreffer > 0 || favoritenBonus(x.r.id) > 0));
+    if (snackKand){
+      genutzt.add(snackKand.r.id);
+      eintraege.push({ datum: tag.datum, slotId: 'snack', rezeptId: snackKand.r.id, portionen: personen });
+    }
   });
-  return eintraege;
-}
-function menueKosten(ids, personen, tage){
-  let summe = 0;
-  ['fruehstueck', 'mittag', 'abend', 'snack'].forEach(slot => {
-    const id = ids[slot]; if (!id) return;
-    const r = rezept(id); if (!r) return;
-    const ad = rezeptAngebotsDaten(r, personen, tage);
-    if (ad) summe += ad.effektivPP * personen * 7;
+  let kosten = 0;
+  eintraege.forEach(e => { const x = perId[e.rezeptId]; if (x) kosten += x.effektivPP * personen; });
+  kosten = Math.round(kosten * 100) / 100;
+  /* Rechnerisch günstigste ABWECHSLUNGSREICHE Woche (nur ehrliche
+     Info-Größe): je Slot die 7 günstigsten verschiedenen Gerichte. */
+  const minSlot = liste => {
+    const s = liste.slice().sort((a, b) => (a.effektivPP - b.effektivPP) || (b.zufall - a.zufall));
+    let summe = 0;
+    for (let i = 0; i < 7; i++) summe += (s[i] || s[0]).effektivPP;
+    return summe;
+  };
+  const mindestKosten = Math.round((minSlot(listen.frueh) + minSlot(listen.mittagAlle) + minSlot(listen.abend)) * personen * 100) / 100;
+  const statistik = { angebot: 0, angebotsZutaten: 0, mhd: 0, saison: 0, favoriten: 0 };
+  eintraege.forEach(e => {
+    const x = perId[e.rezeptId]; if (!x) return;
+    if (x.treffer > 0){ statistik.angebot++; statistik.angebotsZutaten += x.treffer; }
+    if (x.mhdTreffer > 0) statistik.mhd++;
+    if (x.saisonTreffer > 0) statistik.saison++;
+    if (favoritenBonus(x.r.id) > 0) statistik.favoriten++;
   });
-  return Math.round(summe * 100) / 100;
-}
-/* Anzeigewerte eines Menüs: Gerichtsnamen je Slot, Wochenkosten und
-   Ø Nährwerte pro Tag (Eisen, Eiweiß, Vitamin C, Kalorien). */
-function menueWerte(ids, personen, tage){
-  const eintraege = menueEintraegeAusIds(ids, tage, personen);
-  const nw = planNaehrwerteProTag(eintraege);
-  const namen = {};
-  ['fruehstueck', 'mittag', 'abend', 'snack'].forEach(slot => {
-    const r = ids[slot] ? rezept(ids[slot]) : null;
-    namen[slot] = r ? r.name : null;
-  });
-  return { namen, kosten: menueKosten(ids, personen, tage),
-    kalorienProTag: nw ? nw.kcal : null, eiweissProTag: nw ? nw.eiweiss : null,
-    eisenProTag: nw ? nw.eisen : null, vitCProTag: nw ? nw.vitC : null };
-}
-function isoDatumText(d){
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-/* Stellt sicher, dass eine gültige Rotation gespeichert ist
-   (daten.rotation): Menüs A und B als Rezept-IDs, dazu der Start-
-   Montag der Rotations-Woche 1. Neu berechnet wird nur, wenn es noch
-   keine Rotation gibt, die Personenzahl/Ernährung gewechselt hat oder
-   ein Menü-Gericht nicht mehr existiert. Der Start-Montag bleibt bei
-   Neuberechnungen erhalten, damit das A–B-Muster stabil bleibt. */
-function stelleRotationSicher(tage, personen){
-  const ernaehrung = (daten.einstellungen && daten.einstellungen.ernaehrung) || 'alle';
-  const rot = daten.rotation;
-  const gueltig = !!(rot && rot.menues && rot.menues.a && rot.menues.b &&
-    rot.personen === personen && rot.ernaehrung === ernaehrung &&
-    ['a', 'b'].every(k => ['fruehstueck', 'mittag', 'abend'].every(s => !!rezept(rot.menues[k][s]))));
-  if (gueltig) return { unvollstaendig: false, dietFallback: !!rot.dietFallback, rotation: rot };
-  /* Neuberechnung immer mit den Tagen der ROTATIONS-STARTWOCHE –
-     sonst würden die Menüs bei einem Personen-/Ernährungswechsel
-     mit den Angeboten der gerade angezeigten Woche neu gewürfelt
-     und das A–B-Muster kippte. So sind die Menüs eine stabile
-     Funktion aus Rezeptbasis, Ernährung und Startwoche. */
-  const startDatum = (rot && rot.startIso) ? datumVonText(rot.startIso)
-    : montagVon(tage && tage.length ? tage[0].datum : new Date());
-  const startTage = [];
-  for (let i = 0; i < 7; i++){ const d = new Date(startDatum); d.setDate(d.getDate() + i); startTage.push({ datum: d, name: '' }); }
-  const erg = berechneMenues(startTage, personen);
-  if (erg.unvollstaendig) return { unvollstaendig: true, dietFallback: erg.dietFallback, rotation: null };
-  const startIso = (rot && rot.startIso) || isoDatumText(startDatum);
-  daten.rotation = { startIso, personen, ernaehrung, dietFallback: erg.dietFallback,
-    menues: { a: menueIds(erg.a), b: menueIds(erg.b) } };
-  speichern();
-  return { unvollstaendig: false, dietFallback: erg.dietFallback, rotation: daten.rotation };
-}
-/* 0 = Menü A, 1 = Menü B für die Woche der übergebenen Tage – aus dem
-   gespeicherten Rotations-Start (Montag der Woche 1 = A). Negative
-   Differenzen (Wochen vor dem Start) laufen im selben Muster. */
-function rotationsIndexFuer(tage){
-  const rot = daten.rotation;
-  if (!rot || !rot.startIso) return 0;
-  const start = datumVonText(rot.startIso);
-  const m = montagVon(tage && tage.length ? tage[0].datum : new Date());
-  const diff = Math.round((m - start) / 604800000);
-  return ((diff % 2) + 2) % 2;
-}
-function autoPlanGenerieren(tage, budget, personen){
-  const rot = stelleRotationSicher(tage, personen);
-  if (rot.unvollstaendig || !rot.rotation)
-    return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true, dietFallback: rot.dietFallback };
-  const menueKey = rotationsIndexFuer(tage) === 0 ? 'a' : 'b';
-  const ids = rot.rotation.menues[menueKey];
-  const eintraege = menueEintraegeAusIds(ids, tage, personen);
-  const werte = menueWerte(ids, personen, tage);
-  const werteA = menueWerte(rot.rotation.menues.a, personen, tage);
-  const werteB = menueWerte(rot.rotation.menues.b, personen, tage);
-  /* Rechnerisch günstigste Woche – nur noch ehrliche Info-Größe
-     (mindestKosten); das Budget ist keine Auswahl-Sperre mehr. */
-  const { listen } = planKandidaten(tage, personen);
-  const minAus = liste => liste.slice().sort((a, b) => (a.effektivPP - b.effektivPP) || (b.zufall - a.zufall))[0];
-  const mindestKosten = Math.round((minAus(listen.frueh).effektivPP + minAus(listen.mittagAlle).effektivPP +
-    minAus(listen.abend).effektivPP) * personen * 7 * 100) / 100;
-  const nwP = planNaehrwerteProTag(eintraege);
+  const kalorienProTagWert = planKalorienProTag(eintraege);
   const zielAktiv = kalorienZiel();
-  /* Wertungs-Statistik für die Erfolgsmeldung: gezählt werden die
-     geplanten Einträge (Menü-Plätze × 7 Tage) mit der jeweiligen
-     Wertung. */
-  const alleKand = listen.frueh.concat(listen.mittagAlle, listen.snack);
-  const menueKand = ['fruehstueck', 'mittag', 'abend', 'snack']
-    .map(s => ids[s] ? alleKand.find(x => x.r.id === ids[s]) : null).filter(Boolean);
   return {
-    eintraege, kosten: werte.kosten,
-    ueberBudget: typeof budget === 'number' && werte.kosten > budget + 1e-9,
-    mindestKosten, unvollstaendig: false, dietFallback: rot.dietFallback,
-    menue: menueKey, menues: { a: werteA, b: werteB },
-    statistik: {
-      angebot: menueKand.filter(x => x.treffer > 0).length * 7,
-      mhd: menueKand.filter(x => (x.mhdTreffer || 0) > 0).length * 7,
-      saison: menueKand.filter(x => (x.saisonTreffer || 0) > 0).length * 7,
-      favoriten: menueKand.filter(x => favoritenBonus(x.r.id) > 0).length * 7,
-      eisen: menueKand.filter(x => (x.nahrungsBonus || 0) >= 0.25).length * 7
-    },
-    kalorienProTag: nwP ? nwP.kcal : null,
-    eiweissProTag: nwP ? nwP.eiweiss : null,
-    eisenProTag: nwP ? nwP.eisen : null,
-    vitCProTag: nwP ? nwP.vitC : null,
-    kalorienImZiel: (zielAktiv && nwP) ? (nwP.kcal >= zielAktiv.min && nwP.kcal <= zielAktiv.max) : null
+    eintraege, kosten,
+    ueberBudget: typeof budget === 'number' && kosten > budget + 1e-9,
+    mindestKosten, unvollstaendig: false, dietFallback,
+    statistik,
+    gerichteVerschieden: new Set(eintraege.map(e => e.rezeptId)).size,
+    wiederholungen,
+    kalorienProTag: kalorienProTagWert,
+    kalorienImZiel: (zielAktiv && kalorienProTagWert != null)
+      ? (kalorienProTagWert >= zielAktiv.min && kalorienProTagWert <= zielAktiv.max) : null
   };
 }
-/* Zutaten-Bedarf der beiden Rotations-Menüs für ZWEI Wochen (je Menü
-   7 Tage × Personen), in Basis-Einheiten je Zutat zusammengeführt. */
-function rotationsBedarf2Wochen(){
-  const rot = daten.rotation;
-  if (!rot || !rot.menues) return null;
-  const personen = rot.personen || 1;
+/* Zutaten-Bedarf aus den gespeicherten Rotations-Menüs – NUR noch
+   für die einmalige v17-Migration in normalisieren() gebraucht
+   (rotations-abgeleitete Mindestbestände erkennen und zurücksetzen).
+   Die Rotation selbst ist seit wochenessen-v17 abgeschafft. */
+function rotationsBedarfAusMenues(rot, rezepteListe){
+  const personen = (rot && rot.personen) || 1;
   const bedarf = {};
+  const finde = id => (rezepteListe || []).find(r => r.id === id);
   ['a', 'b'].forEach(k => {
-    const ids = rot.menues[k] || {};
+    const ids = ((rot && rot.menues) || {})[k] || {};
     ['fruehstueck', 'mittag', 'abend', 'snack'].forEach(slot => {
-      const id = ids[slot]; if (!id) return;
-      const r = rezept(id); if (!r) return;
+      const r = finde(ids[slot]); if (!r) return;
       const faktor = (7 * personen) / (r.portionen || 1);
       (r.zutaten || []).forEach(zz => {
         if (zz.menge == null) return;
@@ -2569,41 +2442,39 @@ function rotationsBedarf2Wochen(){
   });
   return bedarf;
 }
-/* Menge auf ganze Packungen aufrunden (wie die Netto-Rechnung der
-   Einkaufsliste). */
-function mengeAufPackungen(name, menge){
-  const pk = packungFuer(name);
-  if (!pk || !(pk.m > 0)) return Math.round(menge * 100) / 100;
-  return Math.round(Math.ceil(menge / pk.m - 1e-9) * pk.m * 1000) / 1000;
+/* Zutaten-Bedarf des aktuell angezeigten Wochenplans (Basis-
+   Einheiten je Zutat) – Grundlage der Vorratskauf-Vorschläge
+   seit v17 (die frühere Rotations-Basis ist entfallen). */
+function wochenplanBedarf(){
+  const bedarf = {};
+  sammleEinkauf().forEach(a => {
+    if (a.menge == null) return;
+    const b = basisMenge(a.name, a.menge, a.einheit);
+    if (!b) return;
+    const key = (a.name || '').toLowerCase();
+    if (!bedarf[key]) bedarf[key] = { name: a.name, menge: 0, familie: b.familie };
+    if (bedarf[key].familie === b.familie)
+      bedarf[key].menge = Math.round((bedarf[key].menge + b.menge) * 1000) / 1000;
+  });
+  return bedarf;
 }
-/* Mindestbestände aller Rotations-Zutaten auf den 2-Wochen-Bedarf
-   setzen (auf Packungen aufgerundet), damit „Grundvorrat ergänzen“
-   genau die Rotations-Zutaten vorschlägt. Bestehende Bestände werden
-   nicht angefasst – nur die Mindestbestände (lagerMeta). Gibt die
-   Anzahl der gesetzten Zutaten zurück. */
-function aktualisiereRotationsMindestbestaende(){
-  const bedarf = rotationsBedarf2Wochen();
-  if (!bedarf) return 0;
-  let n = 0;
-  Object.values(bedarf).forEach(bd => { mindestSetzen(bd.name, mengeAufPackungen(bd.name, bd.menge)); n++; });
-  return n;
-}
-/* Vorratskauf-Vorschläge (mise-v15): Ist eine Rotations-Zutat aktuell
-   im Angebot (echte Preiswirkung: Angebot günstiger als Richtwert),
-   wird vorgeschlagen, wie viel man auf Vorrat kaufen kann: Bedarf pro
-   Woche × Wochen bis zur sinnvollen Lagergrenze – begrenzt durch die
-   Haltbarkeit der Zutat (Trockenwaren/TK/UHT lang, Frischware kurz),
-   höchstens 26 Wochen. Formel und Grenze stehen in der Anzeige;
-   es ist ein Vorschlag, keine Kaufgarantie. */
+/* Vorratskauf-Vorschläge (Basis seit v17: der aktuelle Wochenplan):
+   Ist eine Zutat des Wochenplans aktuell im Angebot (echte
+   Preiswirkung: Angebot günstiger als Richtwert), wird vorgeschlagen,
+   wie viel man auf Vorrat kaufen kann: Wochenbedarf × Wochen bis
+   zur sinnvollen Lagergrenze – begrenzt durch die Haltbarkeit der
+   Zutat (Trockenwaren/TK/UHT lang, Frischware kurz), höchstens
+   26 Wochen. Formel und Grenze stehen in der Anzeige; es ist ein
+   Vorschlag, keine Kaufgarantie. */
 function vorratskaufVorschlaege(tage){
-  const bedarf = rotationsBedarf2Wochen();
-  if (!bedarf) return [];
+  const bedarf = wochenplanBedarf();
   const t = (tage && tage.length) ? tage : angezeigteTage();
   const liste = [];
   Object.values(bedarf).forEach(bd => {
-    const wochenBedarf = bd.menge / 2;
+    const wochenBedarf = bd.menge;
     if (!(wochenBedarf > 0)) return;
     const pk = packungFuer(bd.name);
+    if (!pk || !(pk.m > 0)) return;
     const posten = { name: bd.name, menge: pk.m, einheit: basisFamilie(bd.name) || bd.familie };
     const rw = kostenZutat(posten);
     const best = bestesAngebot(posten, t);
@@ -2620,70 +2491,47 @@ function vorratskaufVorschlaege(tage){
   });
   return liste.sort((a, b) => a.name.localeCompare(b.name, 'de'));
 }
-/* Rotations-Box im Planer: welches Menü diese Woche gilt und beide
-   Menüs im Überblick (Gerichte, Ø Nährwerte pro Tag, Wochenkosten). */
-function zeigeRotationsBox(){
-  const box = document.getElementById('rotations-box');
+/* Info-Box im Planer (v17): erklärt das Planungs-Prinzip und zählt
+   ehrlich, wie viele Gerichte der angezeigten Woche Angebots-
+   Zutaten enthalten. */
+function zeigePlanerInfo(){
+  const box = document.getElementById('planer-info');
   if (!box) return;
-  const rot = daten.rotation;
-  if (!rot || !rot.menues){
-    box.innerHTML = '<h4>🔄 2-Wochen-Rotation (Nährstoff-Maximum)</h4><p class="budget-hinweis">Noch keine Menüs berechnet – der Auto-Planer legt Menü A und B beim ersten Planen fest: eine Woche Menü A, die nächste Menü B, dann wieder A. Auswahl nach maximalem Eisen, Eiweiß und Vitamin C.</p>';
-    return;
-  }
   const tage = angezeigteTage();
-  const idx = rotationsIndexFuer(tage);
-  const personen = rot.personen || 1;
-  const fmtWert = (w, einheit) => w == null ? '–' : String(w).replace('.', ',') + ' ' + einheit;
-  const menueBlock = (titel, w, aktiv) =>
-    '<div class="budget-zeile"><span>' + titel + (aktiv ? ' · <strong>diese Woche</strong>' : '') + '</span><strong>' +
-    esc(w.namen.fruehstueck || '–') + ' · ' + esc(w.namen.mittag || '–') + ' · ' + esc(w.namen.abend || '–') +
-    (w.namen.snack ? ' · Snack: ' + esc(w.namen.snack) : '') + '</strong></div>' +
-    '<div class="budget-zeile"><span>Ø pro Tag: Eisen ' + fmtWert(w.eisenProTag, 'mg') + ' · Eiweiß ' + fmtWert(w.eiweissProTag, 'g') + ' · Vitamin C ' + fmtWert(w.vitCProTag, 'mg') + '</span><strong>ca. ' + euro(w.kosten) + ' / Woche</strong></div>';
-  box.innerHTML = '<h4>🔄 2-Wochen-Rotation (Nährstoff-Maximum)</h4>' +
-    '<p class="budget-hinweis">Jede Woche gibt es ein festes Menü (jeden Tag dasselbe), im Wechsel A–B–A–B. Für die angezeigte Woche gilt <strong>Menü ' + (idx === 0 ? 'A' : 'B') + '</strong>. Auswahl nach maximalem Eisen, Eiweiß und Vitamin C; Kosten sind Richtwerte/Schätzungen. Orientierung (keine medizinische Beratung): Eisen ca. 10 mg/Tag, Vitamin C ca. 110 mg/Tag (DGE, Männer).</p>' +
-    menueBlock('Menü A', menueWerte(rot.menues.a, personen, tage), idx === 0) +
-    menueBlock('Menü B', menueWerte(rot.menues.b, personen, tage), idx === 1);
-}
-/* „2-Wochen-Basis“ im Lager: welche Zutaten die Rotation braucht,
-   Bedarf je 2 Wochen, Mindestbestand und aktueller Bestand. */
-function zeigeZweiWochenBasis(){
-  const box = document.getElementById('zwei-wochen-basis');
-  if (!box) return;
-  const bedarf = rotationsBedarf2Wochen();
-  if (!bedarf || !Object.keys(bedarf).length){
-    box.innerHTML = '<h4>🔄 2-Wochen-Basis (Rotation)</h4><p class="budget-hinweis">Noch keine Rotation berechnet – sobald der Auto-Planer Menü A und B festgelegt hat, stehen hier die Zutaten für zwei Wochen.</p>';
-    return;
-  }
-  const fmt = (m, fam) => { const z = anzeigeMenge(m, fam); return zahl(z.menge) + (z.einheit ? ' ' + z.einheit : ''); };
-  const zeilen = Object.values(bedarf).sort((a, b) => a.name.localeCompare(b.name, 'de')).map(bd =>
-    '<div class="budget-zeile"><span>' + esc(bd.name) + '</span><strong>Bedarf ' + fmt(bd.menge, bd.familie) +
-    ' · Mindestbestand ' + fmt(mindestFuer(bd.name), bd.familie) + ' · im Lager ' + fmt(lagerBestand(bd.name), bd.familie) + '</strong></div>').join('');
-  box.innerHTML = '<h4>🔄 2-Wochen-Basis (Rotation)</h4>' +
-    '<p class="budget-hinweis">Diese Zutaten brauchen Menü A und Menü B zusammen für zwei Wochen. Die Mindestbestände sind auf diesen 2-Wochen-Bedarf gesetzt (auf ganze Packungen aufgerundet) – „Grundvorrat ergänzen“ schlägt sie vor, wenn dein Bestand darunter fällt.</p>' +
-    zeilen +
-    '<button type="button" class="knopf sekundaer klein" data-aktion="rotation-mindest">Mindestbestände aus Rotation aktualisieren</button>';
-  const knopf = box.querySelector('[data-aktion="rotation-mindest"]');
-  if (knopf) knopf.addEventListener('click', () => {
-    const n = aktualisiereRotationsMindestbestaende();
-    zeigeLager();
-    alert('Mindestbestände für ' + n + ' Rotations-Zutaten auf den 2-Wochen-Bedarf gesetzt.');
+  let plaetze = 0, mitAngebot = 0, angebotsZutaten = 0;
+  const ids = new Set();
+  tage.forEach(tag => {
+    aktiveSlots().forEach(slot => {
+      const e = planEintrag(tag.datum, slot.id);
+      if (!e) return;
+      const r = rezept(e.rezeptId);
+      if (!r) return;
+      plaetze++; ids.add(e.rezeptId);
+      const ad = rezeptAngebotsDaten(r, e.portionen, tage);
+      if (ad && ad.treffer > 0){ mitAngebot++; angebotsZutaten += ad.treffer; }
+    });
   });
+  box.innerHTML = '<h4>🧭 So plant die App</h4>' +
+    '<p class="budget-hinweis">Der Auto-Planer stellt die Woche <strong>abwechslungsreich</strong> zusammen – jeden Tag andere Gerichte – und <strong>bevorzugt Gerichte mit Zutaten aus den aktuellen Angeboten der Woche</strong> (am Gericht mit 🏷️ gekennzeichnet). Reicht das Angebot nicht für eine volle Woche, wird ehrlich mit anderen Gerichten aufgefüllt. Das Budget ist nur ein Warnhinweis, keine Sperre.</p>' +
+    (plaetze
+      ? '<div class="budget-zeile"><span>Geplante Gerichte diese Woche</span><strong>' + ids.size + ' verschiedene auf ' + plaetze + ' Plätzen</strong></div>' +
+        '<div class="budget-zeile"><span>davon mit Angebots-Zutaten</span><strong>' + mitAngebot + ' Gerichte · ' + angebotsZutaten + ' Angebots-Zutaten</strong></div>'
+      : '<p class="budget-hinweis">Für diese Woche ist noch nichts geplant.</p>');
 }
 /* Vorratskauf-Box in der Einkaufsliste (siehe vorratskaufVorschlaege). */
 function zeigeVorratskauf(){
   const box = document.getElementById('vorratskauf-box');
   if (!box) return;
-  if (!daten.rotation || !daten.rotation.menues){ box.innerHTML = ''; return; }
   const vorschlaege = vorratskaufVorschlaege(angezeigteTage());
   if (!vorschlaege.length){
-    box.innerHTML = '<p class="angebote-summary">🛒 Vorratskauf: Aktuell ist keine Rotations-Zutat günstiger im Angebot – kein Vorratskauf-Vorschlag.</p>';
+    box.innerHTML = '<p class="angebote-summary">🛒 Vorratskauf: Aktuell ist keine Zutat deines Wochenplans günstiger im Angebot – kein Vorratskauf-Vorschlag.</p>';
     return;
   }
   const fmt = (m, fam) => { const z = anzeigeMenge(m, fam); return zahl(z.menge) + (z.einheit ? ' ' + z.einheit : ''); };
-  box.innerHTML = '<div class="vorratskauf-box"><h4>🛒 Vorratskauf-Vorschläge (Rotations-Zutaten im Angebot)</h4>' +
+  box.innerHTML = '<div class="vorratskauf-box"><h4>🛒 Vorratskauf-Vorschläge (Zutaten deines Wochenplans im Angebot)</h4>' +
     vorschlaege.map(v => '<p class="vorratskauf-zeile"><strong>' + esc(v.name) + '</strong> bei ' + esc(v.laden) +
       ' im Angebot (' + esc(v.produkt) + ', ' + euro(v.preis) + (v.angebotMenge ? ' je ' + zahl(v.angebotMenge) + ' ' + esc(v.angebotEinheit) : '') + '). ' +
-      'Bedarf ca. ' + fmt(v.bedarfProWoche, v.familie) + ' pro Woche · hält ca. ' + v.haltbarkeitTage + ' Tage → Vorrat für ' + v.wochen +
+      'Bedarf ca. ' + fmt(v.bedarfProWoche, v.familie) + ' pro Woche (laut Wochenplan) · hält ca. ' + v.haltbarkeitTage + ' Tage → Vorrat für ' + v.wochen +
       (v.wochen === 1 ? ' Woche' : ' Wochen') + ' sinnvoll: <strong>' + v.packungen + '× ' + esc(v.packungB) + ' à ' + fmt(v.packungM, v.familie) + '</strong>. ' +
       '<span class="angebote-stand">Vorschlag auf Basis von Bedarf und Haltbarkeit – keine Kaufgarantie. Preise sind Angebots-/Richtwerte.</span></p>').join('') +
     '</div>';
@@ -2771,7 +2619,23 @@ function normalisieren(d){
     const neu = BEISPIEL_REZEPTE.find(p => p.id === id);
     if (neu) d.rezepte[idx] = JSON.parse(JSON.stringify(neu));
   });
-  if (!d.rotation || typeof d.rotation !== 'object' || Array.isArray(d.rotation)) d.rotation = null;
+  /* wochenessen-v17: Die 2-Wochen-Rotation ist abgeschafft. Eine noch
+     gespeicherte Rotation wird entfernt; die von ihr abgeleiteten
+     Mindestbestände (exakt der packungsgerundete 2-Wochen-Bedarf)
+     werden zurückgesetzt. Selbst gesetzte Mindestbestände mit
+     anderem Wert bleiben stehen, Bestände, Wochenpläne und eigene
+     Rezepte werden nicht angefasst. */
+  if (d.rotation && d.rotation.menues){
+    const bedarf17 = rotationsBedarfAusMenues(d.rotation, d.rezepte);
+    Object.values(bedarf17).forEach(bd => {
+      const pk = packungFuer(bd.name);
+      const ziel = (pk && pk.m > 0)
+        ? Math.round(Math.ceil(bd.menge / pk.m - 1e-9) * pk.m * 1000) / 1000
+        : Math.round(bd.menge * 100) / 100;
+      if (Math.abs(mindestFuer(bd.name) - ziel) < 1e-9) mindestSetzen(bd.name, 0);
+    });
+  }
+  delete d.rotation;
   if (d.seedVersion !== SEED_VERSION){
     const vorhanden = new Set(d.rezepte.map(r => r.id));
     if (!Array.isArray(d.entferntePresets)){
@@ -2937,14 +2801,6 @@ function zeigeBudgetUebersicht(){
     ? '<div class="budget-zeile"><span>Kalorien der geplanten Gerichte</span><strong>ca. ' + b.kalorien.toLocaleString('de-DE') + ' kcal diese Woche (≈ ' + b.kalorienProTag.toLocaleString('de-DE') + ' kcal/Tag)</strong></div>' +
       (b.kalorienZiel ? '<div class="budget-zeile"><span>Kalorien-Ziel: ' + b.kalorienZiel.min.toLocaleString('de-DE') + '–' + b.kalorienZiel.max.toLocaleString('de-DE') + ' kcal/Tag</span><strong>' + (b.kalorienImZiel ? '✓ im Zielbereich' : 'außerhalb des Zielbereichs') + '</strong></div>' : '')
     : '';
-  /* Plasmaspende-Fokus: Eiweiß und Eisen im Tagesdurchschnitt, mit
-     ehrlicher Orientierung statt medizinischer Aussage. */
-  const nahrZeile = b.kalorien
-    ? '<div class="budget-zeile"><span>Eiweiß (Plasmaspende-Fokus)</span><strong>Ø ca. ' + b.eiweissProTag.toLocaleString('de-DE') + ' g pro Tag</strong></div>' +
-      '<div class="budget-zeile"><span>Eisen (Plasmaspende-Fokus)</span><strong>Ø ca. ' + String(b.eisenProTag).replace('.', ',') + ' mg pro Tag</strong></div>' +
-      '<div class="budget-zeile"><span>Vitamin C (Plasmaspende-Fokus)</span><strong>Ø ca. ' + b.vitCProTag.toLocaleString('de-DE') + ' mg pro Tag</strong></div>' +
-      '<p class="budget-hinweis">Orientierung (keine medizinische Beratung): Eisen-Richtwert für Männer ca. 10 mg/Tag und Vitamin C ca. 110 mg/Tag (DGE), Eiweiß ca. 0,8–1,2 g je kg Körpergewicht und Tag. Alle Nährwerte sind Richtwerte/Schätzungen.</p>'
-    : '';
   box.innerHTML =
     '<h4>💰 Budget-Übersicht dieser Woche</h4>' +
     '<div class="budget-zeile"><span>Budget</span><strong>' + euro(b.budget) + '</strong></div>' +
@@ -2952,7 +2808,6 @@ function zeigeBudgetUebersicht(){
     '<div class="budget-zeile"><span>Ersparnis durch Angebote (auf den Verbrauch)</span><strong>ca. ' + euro(b.ersparnis) + '</strong></div>' +
     '<div class="budget-zeile"><span>Kassenpreis inkl. Packungen (abzgl. Lagerbestand)</span><strong>ca. ' + euro(b.kassenpreis) + '</strong></div>' +
     kalZeile +
-    nahrZeile +
     restZeile +
     '<p class="budget-hinweis">Zwei Beträge, zwei Bedeutungen: Der <strong>Verbrauchswert</strong> ist das, was die geplanten Gerichte an Zutaten verbrauchen – dagegen wird dein Budget geprüft. Der <strong>Kassenpreis</strong> ist das, was du an der Kasse zahlst: Es werden ganze Packungen gekauft und dein Lagerbestand abgezogen. Er ist meist höher als der Verbrauchswert, weil Reste als Vorrat für die nächsten Wochen bleiben – die erste Woche ist dadurch teurer (Vorratsaufbau). Richtwerte/Schätzung – keine echten Ladenpreise.' +
     (b.unbekannt ? ' ' + b.unbekannt + ' Posten ohne Richtwert sind nicht eingerechnet.' : '') + '</p>';
@@ -2981,7 +2836,7 @@ function zeigePlaner(){
     }
   }
   zeigeBudgetUebersicht();
-  zeigeRotationsBox();
+  zeigePlanerInfo();
   zeigeVorlagen();
   /* Auto-Planer-Felder mit den gespeicherten Werten synchronisieren */
   const bFeld = document.getElementById('ap-budget'), pFeld = document.getElementById('ap-personen');
@@ -2996,10 +2851,12 @@ function zeigePlaner(){
       const eintrag = planEintrag(tag.datum, slot.id);
       const r = eintrag ? rezept(eintrag.rezeptId) : null;
       if (r){
+        const adSlot = rezeptAngebotsDaten(r, eintrag.portionen, tage);
+        const angebotHinweis = adSlot && adSlot.treffer > 0 ? ` · 🏷️ ${adSlot.treffer} Angebots-Zutat${adSlot.treffer === 1 ? '' : 'en'}` : '';
         return `<button type="button" class="slot slot-geplant" data-datum="${datumText(tag.datum)}" data-slot="${slot.id}" title="Antippen: Rezept mit Zutaten und Zubereitung ansehen">
           <span class="slot-name">${slot.name}${slot.uhrzeit ? ' · ' + slot.uhrzeit : ''}</span>
           <span class="slot-gericht">${esc(r.icon || '🍽️')} ${esc(r.name)}</span>
-          <span class="slot-meta">${eintrag.portionen} Port. · ${r.zeit} Min. · <span class="slot-hinweis">Zubereitung ›</span></span>
+          <span class="slot-meta">${eintrag.portionen} Port. · ${r.zeit} Min.${angebotHinweis} · <span class="slot-hinweis">Zubereitung ›</span></span>
         </button>`;
       }
       return `<button type="button" class="slot" data-datum="${datumText(tag.datum)}" data-slot="${slot.id}">
@@ -3061,23 +2918,24 @@ document.getElementById('auto-plan').addEventListener('click', () => {
     return;
   }
   erg.eintraege.forEach(e => setzePlanEintrag(e.datum, e.slotId, { rezeptId: e.rezeptId, portionen: e.portionen }));
-  const mindestGesetzt = aktualisiereRotationsMindestbestaende();
   speichern(); zeigePlaner(); zeigeListe(); zeigeBadge();
   const bu = budgetUebersicht();
-  const menueName = erg.menue === 'b' ? 'B' : 'A';
-  info.textContent = '✅ Rotations-Menü ' + menueName + ' eingeplant für ' + personen + (personen === 1 ? ' Person' : ' Personen') +
-    ' – diese Woche gilt Menü ' + menueName + ' (jeden Tag dasselbe Menü, im Wechsel A–B–A–B). Auswahl nach Nährstoff-Maximum: Eisen, Eiweiß und Vitamin C.' +
-    (erg.eiweissProTag != null ? ' Ø Eiweiß: ca. ' + erg.eiweissProTag + ' g/Tag · Ø Eisen: ca. ' + String(erg.eisenProTag).replace('.', ',') + ' mg/Tag · Ø Vitamin C: ca. ' + erg.vitCProTag + ' mg/Tag (Richtwerte – Orientierung, keine medizinische Beratung: Eisen ca. 10 mg/Tag, Vitamin C ca. 110 mg/Tag für Männer, DGE).' : '') +
+  info.textContent = '✅ Abwechslungsreicher Wochenplan erstellt für ' + personen + (personen === 1 ? ' Person' : ' Personen') +
+    ' – jeden Tag andere Gerichte (' + erg.gerichteVerschieden + ' verschiedene Gerichte), bevorzugt mit Zutaten aus den aktuellen Angeboten der Woche.' +
+    (erg.statistik && erg.statistik.angebot
+      ? ' ' + erg.statistik.angebot + ' der geplanten Gerichte enthalten Angebots-Zutaten (insgesamt ' + erg.statistik.angebotsZutaten + ' Angebots-Zutaten).'
+      : ' Diese Woche greift kein aktuelles Angebot bei den geplanten Gerichten – der Plan wurde ehrlich mit anderen Gerichten aufgefüllt.') +
     ' Wochenkosten (Verbrauchswert mit Angeboten): ca. ' + euro(erg.kosten) + ' (Richtwerte/Schätzung' +
     (bu.ersparnis > 0.005 ? ', aktuelle Angebote eingerechnet' : '') +
     '). An der Kasse wären es ca. ' + euro(bu.kassenpreis) + ' (ganze Packungen – der Rest bleibt als Vorrat).' +
     (erg.ueberBudget
-      ? ' ⚠️ Hinweis: Die Wochenkosten liegen über deinem eingestellten Budget von ' + euro(budget) + ' – das Budget ist nur noch eine Warnung, keine Sperre mehr (du wolltest das Nährstoff-Maximum statt des billigsten Plans).'
-      : ' Dein Budget von ' + euro(budget) + ' wird eingehalten.') +
-    (mindestGesetzt ? ' Die Lager-Mindestbestände wurden auf den 2-Wochen-Bedarf der Rotation gesetzt (' + mindestGesetzt + ' Zutaten).' : '');
+      ? ' ⚠️ Hinweis: Die Wochenkosten liegen über deinem eingestellten Budget von ' + euro(budget) + ' – das Budget ist nur ein Warnhinweis, keine Sperre.'
+      : ' Dein Budget von ' + euro(budget) + ' wird eingehalten.');
+  if (erg.wiederholungen > 0){
+    info.textContent += ' Ehrlich: Für ' + erg.wiederholungen + ' Plätze musste ein Gericht wiederholt werden – es gibt nicht genug verschiedene passende Rezepte für eine volle Woche ganz ohne Wiederholung.';
+  }
   if (erg.statistik){
     const s = erg.statistik, teile = [];
-    if (s.eisen) teile.push(s.eisen + '× eisen-/eiweißreich');
     if (s.angebot) teile.push(s.angebot + '× Angebot');
     if (s.mhd) teile.push(s.mhd + '× läuft bald ab');
     if (s.saison) teile.push(s.saison + '× Saison');
@@ -3332,7 +3190,7 @@ function zeigeDetail(){
   const saisonZutaten = r.zutaten.filter(zz => hatSaison(zz.name, new Date().getMonth() + 1)).map(zz => zz.name);
   const nw = naehrwerteRezept(r, detailPortionen);
   const nwZeile = nw
-    ? `<p class="kosten-zeile">🔥 Nährwerte: ca. ${Math.round(nw.kcal / detailPortionen)} kcal pro Portion · Eiweiß ca. ${Math.round(nw.eiweiss / detailPortionen)} g · Eisen ca. ${Math.round((nw.eisen / detailPortionen) * 10) / 10} mg · Vitamin C ca. ${Math.round(nw.vitC / detailPortionen)} mg · Fett ca. ${Math.round(nw.fett / detailPortionen)} g · Kohlenhydrate ca. ${Math.round(nw.kh / detailPortionen)} g <span class="kosten-hinweis">(Richtwerte aus Standard-Nährwerttabellen, z. B. Bundeslebensmittelschlüssel – Schätzung, keine Laborwerte. Eisen, Eiweiß und Vitamin C zählen wegen deiner Plasmaspenden extra. Orientierung, keine medizinische Beratung: Eisen ca. 10 mg/Tag, Vitamin C ca. 110 mg/Tag für Männer, DGE.)</span></p>`
+    ? `<p class="kosten-zeile">🔥 Nährwerte: ca. ${Math.round(nw.kcal / detailPortionen)} kcal pro Portion · Eiweiß ca. ${Math.round(nw.eiweiss / detailPortionen)} g · Fett ca. ${Math.round(nw.fett / detailPortionen)} g · Kohlenhydrate ca. ${Math.round(nw.kh / detailPortionen)} g <span class="kosten-hinweis">(Richtwerte aus Standard-Nährwerttabellen, z. B. Bundeslebensmittelschlüssel – Schätzung, keine Laborwerte.)</span></p>`
     : '';
   const deckung = lagerAbdeckung(r, detailPortionen);
   const lagerZeile = `<p class="kosten-zeile">🗄️ Lager-Abdeckung (für ${detailPortionen} Portionen): Du hast ${deckung.vorhanden} von ${deckung.gesamt} Zutaten` +
@@ -3645,7 +3503,7 @@ function zeigeListe(){
       infoBox.innerHTML = '<p class="angebote-summary">' + zeile + '<br><span class="angebote-stand">' + standText + ' · Alle Preise sind Richtwerte/Schätzungen – regionale Abweichungen möglich. Ein Angebot zählt für die Woche, wenn es an mindestens 3 Tagen der Woche gilt oder bis mindestens zur Wochenmitte läuft.</span></p>';
     }
   }
-  /* Vorratskauf-Vorschläge (mise-v15): Rotations-Zutaten im Angebot */
+  /* Vorratskauf-Vorschläge (v17): Zutaten des Wochenplans im Angebot */
   zeigeVorratskauf();
   /* Preisvergleich (Punkt 15): ehrlich nur über Artikel mit Angeboten */
   const kvBox = document.getElementById('korb-vergleich');
@@ -3882,7 +3740,6 @@ let lagerAnsicht = 'gang';
 function zeigeLager(){
   const box = document.getElementById('lager-inhalt');
   if (!box) return;
-  zeigeZweiWochenBasis();
   zeigeAblaufBox();
   zeigeWegwerfBox();
   const suche = lagerSuche.trim().toLowerCase();
