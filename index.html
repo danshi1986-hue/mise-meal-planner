@@ -143,7 +143,7 @@
     </div>
     <label class="lager-ansicht-label">Ansicht
       <select id="lager-ansicht">
-        <option value="gang">Nach Gang (wie bisher)</option>
+        <option value="gang">Nach Zutaten-Gruppen (Standard)</option>
         <option value="orte">Nach Lagerort gruppiert</option>
         <option value="kuehlschrank">Nur Kühlschrank</option>
         <option value="gefrierfach">Nur Gefrierfach</option>
@@ -168,15 +168,28 @@
     </div>
     <div class="einstellung-karte">
       <h3>Ernährung im Auto-Planer</h3>
-      <p>Soll der automatische Wochenplan nur vegetarische oder nur vegane Gerichte einplanen? Die Kennzeichen werden aus den Zutaten der Rezepte abgeleitet – das ist eine Orientierung, keine Garantie (z. B. bei Fertigprodukten).</p>
+      <p>Welche Vorgaben soll der automatische Wochenplan einhalten? <strong>Mehrfachauswahl:</strong> Du kannst mehrere Knöpfe gleichzeitig aktivieren – ein Gericht muss dann <strong>alle</strong> gewählten Vorgaben erfüllen (z. B. vegetarisch + glutenfrei). „Keine Vorgabe“ schaltet alles aus. Die Kennzeichen werden aus den Zutaten der Rezepte abgeleitet – das ist eine Orientierung, keine Garantie (z. B. bei Fertigprodukten). Reichen die passenden Rezepte für eine volle Woche nicht, plant die App ehrlich breiter und weist darauf hin – Abwechslung geht vor.</p>
       <div class="segment segment-wrap">
-        <button type="button" id="ern-alle">Alles</button>
+        <button type="button" id="ern-alle">Keine Vorgabe</button>
         <button type="button" id="ern-vegetarisch">Vegetarisch</button>
         <button type="button" id="ern-vegan">Vegan</button>
         <button type="button" id="ern-glutenfrei">Glutenfrei</button>
         <button type="button" id="ern-laktosefrei">Laktosefrei</button>
         <button type="button" id="ern-nussfrei">Nussfrei</button>
         <button type="button" id="ern-lowcarb">Low Carb</button>
+      </div>
+    </div>
+    <div class="einstellung-karte">
+      <h3>Geräte zum Kochen</h3>
+      <p>Mit welchen Geräten kochst du? <strong>Mehrfachauswahl:</strong> Der Auto-Planer nimmt nur Gerichte, die mit einem deiner gewählten Geräte zubereitet werden. Gerichte ganz ohne Gerät (z. B. Salate und belegte Brote) gehen immer. Standard: Herd, Backofen und Airfryer. Reichen die passenden Rezepte für eine volle Woche nicht, plant die App ehrlich breiter und weist darauf hin.</p>
+      <div class="segment segment-wrap">
+        <button type="button" id="ger-herd">Herd</button>
+        <button type="button" id="ger-backofen">Backofen</button>
+        <button type="button" id="ger-airfryer">Airfryer</button>
+        <button type="button" id="ger-mikrowelle">Mikrowelle</button>
+        <button type="button" id="ger-grill">Grill</button>
+        <button type="button" id="ger-toaster">Toaster</button>
+        <button type="button" id="ger-wasserkocher">Wasserkocher</button>
       </div>
     </div>
     <div class="einstellung-karte">
@@ -317,6 +330,18 @@
         <label>Portionen
           <input type="number" id="f-portionen" min="1" max="24" value="1">
         </label>
+        <label>Gerät
+          <select id="f-geraet">
+            <option value="herd">Herd</option>
+            <option value="backofen">Backofen</option>
+            <option value="airfryer">Airfryer</option>
+            <option value="mikrowelle">Mikrowelle</option>
+            <option value="grill">Grill</option>
+            <option value="toaster">Toaster</option>
+            <option value="wasserkocher">Wasserkocher</option>
+            <option value="keins">Kein Gerät</option>
+          </select>
+        </label>
       </div>
       <fieldset>
         <legend>Zutaten</legend>
@@ -326,7 +351,7 @@
       <label>Zubereitung (optional)
         <textarea id="f-schritte" rows="4" placeholder="Schritte einfach untereinander schreiben …"></textarea>
       </label>
-      <p class="auto-info">Zubereitung nur mit Herd, Backofen oder Airfryer.</p>
+      <p class="auto-info">Wähle oben bei „Gerät“, womit das Gericht zubereitet wird – der Auto-Planer berücksichtigt nur Gerichte für deine in den Einstellungen gewählten Geräte.</p>
       <label>Foto (optional)
         <input type="file" id="f-foto" accept="image/*">
       </label>

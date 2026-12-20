@@ -27,17 +27,13 @@
         "mie",
         "ramen",
         "reisnudel",
-        "suppennudel"
+        "suppennudel",
+        "china"
       ],
       "normalpreis": 3.99,
       "preis": 1.39,
       "produkt": "Barilla Pasta (1-kg-Packung)",
       "stichwoerter": [
-        "spaghetti",
-        "penne",
-        "fusilli",
-        "makkaroni",
-        "tagliatelle",
         "nudel"
       ]
     },
@@ -363,17 +359,13 @@
         "mie",
         "ramen",
         "reisnudel",
-        "suppennudel"
+        "suppennudel",
+        "china"
       ],
       "normalpreis": null,
       "preis": 0.79,
       "produkt": "Barilla Classic Pasta (500 g)",
       "stichwoerter": [
-        "spaghetti",
-        "penne",
-        "fusilli",
-        "makkaroni",
-        "tagliatelle",
         "nudel"
       ]
     },
@@ -493,17 +485,13 @@
         "mie",
         "ramen",
         "reisnudel",
-        "suppennudel"
+        "suppennudel",
+        "china"
       ],
       "normalpreis": null,
       "preis": 0.79,
       "produkt": "Barilla Klassische Teigwaren (500 g)",
       "stichwoerter": [
-        "spaghetti",
-        "penne",
-        "fusilli",
-        "makkaroni",
-        "tagliatelle",
         "nudel"
       ]
     },
