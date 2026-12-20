@@ -2221,6 +2221,12 @@ function listeGruppieren(artikel, tage, manuell){
    4. Kleine Boni bleiben: MHD-Verwertung, Saison, Favoriten/gute
       Bewertungen und das weiche Kalorien-Ziel. Eisen, Eiweiß und
       Vitamin C spielen seit v17 KEINE Rolle mehr bei der Auswahl.
+   5. wochenessen-v18: Die Ernährungs-Vorgabe (Einstellungen) darf
+      die Abwechslung nicht mehr kippen – sie gilt nur, wenn alle
+      drei Haupt-Pools danach noch mindestens 7 Rezepte hergeben
+      (siehe planKandidaten). Vorher konnte z. B. „Low Carb“ den
+      Frühstücks-Pool auf 1 Rezept schrumpfen (jeden Tag dasselbe
+      Frühstück), während Mittag/Abend abwechslungsreich blieben.
    Mahlzeiten-Logik wie bisher: Frühstück = Frühstücks-Gerichte,
    Mittag = Hauptgericht/Suppe/Salat, Abend = nur Hauptgerichte.
    Snacks kommen nur mit Anlass in den Plan (Angebots-Zutat, bald
@@ -2327,14 +2333,30 @@ function planKandidaten(tage, personen){
   });
   /* Ernährungs-Vorgabe aus den Einstellungen (Punkt 5): nur passende
      Rezepte einplanen. Fällt eine Liste dadurch leer, bleibt die
-     ungefilterte Liste (die App weist ehrlich darauf hin). */
+     ungefilterte Liste (die App weist ehrlich darauf hin).
+     wochenessen-v18 (20.12.2026, Chanties Meldung „Frühstück ist jeden
+     Tag gleich“): Der Filter gilt jetzt nur, wenn ALLE drei
+     Haupt-Pools nach dem Filtern noch mindestens 7 Rezepte enthalten
+     – genug für eine volle Woche ohne Wiederholung. Vorher reichte
+     „nicht leer“: Bei z. B. Low Carb schrumpfte der Frühstücks-Pool
+     auf 1 Rezept (Käse-Schinken-Omelett) und der Planer musste
+     dasselbe Frühstück 7× einplanen, während Mittag/Abend
+     abwechslungsreich blieben (per Planer-Lauf belegt: Low Carb
+     Früh-Pool 1, Laktosefrei 3, Glutenfrei 6 – Mittag blieb groß).
+     Reicht ein Pool nicht, bleibt die komplette ungefilterte
+     Auswahl und dietFallback weist ehrlich darauf hin – die
+     Abwechslung hat Vorrang vor der Vorgabe. (Pro-Slot-Fallback
+     wurde verworfen: Mittag und Abend teilen sich die
+     Hauptgerichte, ein knapper Abend-Pool würde sonst durch den
+     Mittags-Verbrauch trotzdem leerlaufen.) */
   const ernaehrung = (daten.einstellungen && daten.einstellungen.ernaehrung) || 'alle';
   let dietFallback = false;
   if (ernaehrung !== 'alle'){
+    const MIN_POOL = 7; // Tage einer Woche: so viele verschiedene Gerichte braucht jeder Slot ohne Wiederholung
     const ff = listen.frueh.filter(x => rezeptDiaetOk(x.r, ernaehrung));
     const fm = listen.mittagAlle.filter(x => rezeptDiaetOk(x.r, ernaehrung));
     const fa = listen.abend.filter(x => rezeptDiaetOk(x.r, ernaehrung));
-    if (ff.length && fm.length && fa.length){
+    if (ff.length >= MIN_POOL && fm.length >= MIN_POOL && fa.length >= MIN_POOL){
       listen.frueh = ff; listen.mittagAlle = fm; listen.abend = fa;
       listen.snack = listen.snack.filter(x => rezeptDiaetOk(x.r, ernaehrung));
     }

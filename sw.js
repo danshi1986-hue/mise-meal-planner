@@ -1,5 +1,5 @@
 /* WochenEssen – Service Worker: App-Shell offline verfügbar machen */
-const CACHE = 'wochenessen-v17';
+const CACHE = 'wochenessen-v18';
 const DATEIEN = [
   './',
   './index.html',
