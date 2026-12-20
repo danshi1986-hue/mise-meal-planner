@@ -1589,7 +1589,7 @@ function mhdExportListe(){
 }
 function icsErstellen(eintraege){
   const ds = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-  const zeilen = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mise Meal Planner//MHD//DE', 'CALSCALE:GREGORIAN'];
+  const zeilen = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//WochenEssen//MHD//DE', 'CALSCALE:GREGORIAN'];
   (eintraege || []).forEach((e, i) => {
     const vortag = datumVonText(e.mhd); vortag.setDate(vortag.getDate() - 1);
     zeilen.push('BEGIN:VEVENT',
@@ -1597,7 +1597,7 @@ function icsErstellen(eintraege){
       'DTSTART:' + ds(vortag) + 'T090000',
       'DTEND:' + ds(vortag) + 'T093000',
       'SUMMARY:MHD morgen: ' + (e.name.charAt(0).toUpperCase() + e.name.slice(1)) + ' läuft ab (' + datumVonText(e.mhd).toLocaleDateString('de-DE') + ')',
-      'DESCRIPTION:Erinnerung von Mise – Meal Planner: Bestand prüfen und zuerst verbrauchen.',
+      'DESCRIPTION:Erinnerung von WochenEssen: Bestand prüfen und zuerst verbrauchen.',
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT0M', 'DESCRIPTION:MHD-Erinnerung', 'END:VALARM',
       'END:VEVENT');
   });
@@ -1829,7 +1829,7 @@ function datumKurz(iso){
   return isNaN(d) ? iso : d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
 }
 function teilenTextPlan(tage){
-  const zeilen = ['🍽️ Mein Wochenplan (Mise – Meal Planner)'];
+  const zeilen = ['🍽️ Mein Wochenplan (WochenEssen)'];
   (tage || []).forEach(tag => {
     const eintraege = aktiveSlots().map(slot => {
       const e = planEintrag(tag.datum, slot.id);
@@ -1842,7 +1842,7 @@ function teilenTextPlan(tage){
   return zeilen.join('\n');
 }
 function teilenTextListe(artikel, tage, manuell, erledigt){
-  const zeilen = ['🛒 Meine Einkaufsliste (Mise – Meal Planner)'];
+  const zeilen = ['🛒 Meine Einkaufsliste (WochenEssen)'];
   const gruppen = listeGruppieren(artikel, tage, manuell);
   const postenText = p => {
     if (p.manuell) return '• ' + (p.manuell.menge ? p.manuell.menge + ' ' : '') + p.manuell.name;
@@ -4382,7 +4382,7 @@ document.getElementById('backup-datei').addEventListener('change', e => {
     try { geparst = JSON.parse(leser.result); } catch (fehler){ alert('Die Datei konnte nicht gelesen werden (kein gültiges JSON).'); return; }
     const gueltig = geparst && Array.isArray(geparst.rezepte) && geparst.rezepte.length > 0 &&
       geparst.rezepte.every(r => r && typeof r.id === 'string' && typeof r.name === 'string' && Array.isArray(r.zutaten));
-    if (!gueltig){ alert('Das ist kein gültiges Mise-Backup (Rezeptliste fehlt oder ist beschädigt).'); return; }
+    if (!gueltig){ alert('Das ist kein gültiges WochenEssen-Backup (Rezeptliste fehlt oder ist beschädigt).'); return; }
     const lagerTextDatei = backupEnthaeltLager(geparst)
       ? 'Das Backup enthält auch ein Lager – es ersetzt deinen aktuellen Bestand.'
       : 'ACHTUNG: Dieses Backup enthält KEIN Lager (älteres Format) – dein aktueller Lagerbestand wird beim Import gelöscht und leer gesetzt.';
@@ -4474,7 +4474,7 @@ async function teileText(text, titel){
 }
 document.getElementById('plan-teilen').addEventListener('click', async () => {
   const info = document.getElementById('vorlagen-info');
-  const erg = await teileText(teilenTextPlan(angezeigteTage()), 'Mein Wochenplan (Mise)');
+  const erg = await teileText(teilenTextPlan(angezeigteTage()), 'Mein Wochenplan (WochenEssen)');
   if (erg === 'kopiert') info.textContent = '✓ Wochenplan in die Zwischenablage kopiert – du kannst ihn jetzt überall einfügen und weitergeben.';
   else if (erg === 'fehlgeschlagen') info.textContent = 'Teilen wird auf diesem Gerät/Browser leider nicht unterstützt.';
   else info.textContent = '';
@@ -4484,7 +4484,7 @@ document.getElementById('liste-teilen').addEventListener('click', async () => {
   const woche = aktiveWoche();
   const erledigtSet = new Set(Object.keys(woche.erledigt));
   const text = teilenTextListe(sammleEinkauf(), angezeigteTage(), woche.manuell, erledigtSet);
-  const erg = await teileText(text, 'Meine Einkaufsliste (Mise)');
+  const erg = await teileText(text, 'Meine Einkaufsliste (WochenEssen)');
   if (status) status.textContent = erg === 'kopiert' ? '✓ Einkaufsliste in die Zwischenablage kopiert.'
     : (erg === 'fehlgeschlagen' ? 'Teilen wird auf diesem Gerät/Browser leider nicht unterstützt.' : '');
 });

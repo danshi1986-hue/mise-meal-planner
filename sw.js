@@ -1,5 +1,5 @@
-/* mise – Service Worker: App-Shell offline verfügbar machen */
-const CACHE = 'mise-v15';
+/* WochenEssen – Service Worker: App-Shell offline verfügbar machen */
+const CACHE = 'wochenessen-v16';
 const DATEIEN = [
   './',
   './index.html',
