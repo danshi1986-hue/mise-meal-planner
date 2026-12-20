@@ -343,6 +343,20 @@ main{max-width:640px;margin:0 auto;padding:14px 14px 8px}
 .budget-zeile.rest.ueberschritten strong{color:var(--rot)}
 .budget-hinweis{margin:8px 0 0;color:var(--gedaempft);font-size:12px;line-height:1.45}
 .budget-leer{margin:0;color:var(--gedaempft);font-size:13px;line-height:1.45}
+/* Rotations-Box, 2-Wochen-Basis und Vorratskauf (mise-v15) */
+#rotations-box .budget-zeile strong{white-space:normal;text-align:right}
+#zwei-wochen-basis{
+  margin:12px 0;background:var(--flaeche-2);border:1px solid var(--rand);
+  border-radius:12px;padding:11px 13px;
+}
+#zwei-wochen-basis h4{margin:0 0 8px;font-size:14.5px}
+#zwei-wochen-basis .knopf{margin-top:10px}
+.vorratskauf-box{
+  margin:10px 0;background:var(--flaeche-2);border:1px solid var(--rand);
+  border-radius:12px;padding:11px 13px;
+}
+.vorratskauf-box h4{margin:0 0 8px;font-size:14.5px}
+.vorratskauf-zeile{margin:6px 0;font-size:13.5px;line-height:1.5}
 /* Einkaufsliste: Gruppierung nach Supermarkt */
 .laden-gruppe{margin-bottom:18px}
 .laden-gruppe>h3{

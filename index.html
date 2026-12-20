@@ -39,7 +39,7 @@
     <p class="wochen-kosten" id="wochen-kosten"></p>
     <div class="auto-planer-box">
       <h3>✨ Automatisch planen</h3>
-      <p>Die App stellt die Woche für dich zusammen – Frühstück, Mittag- und Abendessen jeden Tag, passend zu Budget und Personenanzahl. Das Budget wird gegen den <strong>Verbrauchswert</strong> geprüft (das, was die Gerichte verbrauchen); der <strong>Kassenpreis</strong> an der Kasse ist wegen ganzer Packungen meist höher – der Rest bleibt als Vorrat. Gerichte mit Angeboten, bald ablaufendem Lagerbestand, Saison-Zutaten und deine Favoriten werden bevorzugt. Alle Kosten sind Richtwerte/Schätzungen.</p>
+      <p>Die App plant im <strong>2-Wochen-Wechsel</strong>: Menü A eine Woche lang jeden Tag, dann Menü B, dann wieder A. Ausgewählt wird nach <strong>maximal Eisen, Eiweiß und Vitamin C</strong> (wegen deiner Plasmaspenden) – nicht mehr nach dem billigsten Preis. Das Budget bleibt als <strong>Warnhinweis</strong> bestehen, ist aber keine Sperre mehr. Der <strong>Kassenpreis</strong> an der Kasse ist wegen ganzer Packungen meist höher als der Verbrauchswert – der Rest bleibt als Vorrat. Alle Kosten sind Richtwerte/Schätzungen.</p>
       <div class="auto-felder">
         <label>Budget pro Woche (€)
           <input type="number" id="ap-budget" min="10" max="1000" step="5" value="100">
@@ -56,9 +56,10 @@
           <input type="number" id="ap-kal-max" min="0" max="8000" step="50" value="0">
         </label>
       </div>
-      <p class="auto-info">Kalorien-Ziel ist eine weiche Wertung: Gerichte nahe am Ziel werden leicht bevorzugt, das Budget bleibt die harte Grenze. In der Budget-Übersicht siehst du, ob die Woche im Zielbereich liegt.</p>
+      <p class="auto-info">Kalorien-Ziel ist eine weiche Wertung: Gerichte nahe am Ziel bekommen einen kleinen Wertungs-Bonus. In der Budget-Übersicht siehst du, ob die Woche im Zielbereich liegt.</p>
       <button type="button" class="knopf primaer gross-knopf" id="auto-plan">Plan automatisch erstellen</button>
       <p class="auto-info" id="auto-plan-info" aria-live="polite"></p>
+      <div class="budget-uebersicht" id="rotations-box" aria-live="polite"></div>
       <div class="budget-uebersicht" id="budget-uebersicht" aria-live="polite"></div>
     </div>
     <div class="auto-planer-box" id="vorlagen-box">
@@ -103,6 +104,7 @@
     <p class="intro">Alles aus deinem Wochenplan – sortiert nach Supermarkt: oben steht, was du wo im Angebot kaufst, darunter alles ohne Angebot nach Gängen. Was schon in deinem Lager ist, wird automatisch abgezogen; gekauft werden ganze Packungen der Fehlmenge. Hake ab, was schon im Wagen liegt.</p>
     <p class="lager-status" id="lager-liste-status" aria-live="polite"></p>
     <div id="angebote-info"></div>
+    <div id="vorratskauf-box"></div>
     <div id="korb-vergleich"></div>
     <div id="einkaufs-inhalt"></div>
     <div class="grundvorrat-box">
@@ -148,6 +150,7 @@
         <option value="vorrat">Nur Vorrat</option>
       </select>
     </label>
+    <div id="zwei-wochen-basis"></div>
     <div id="lager-ablauf"></div>
     <p class="lager-status" id="lager-status" aria-live="polite"></p>
     <div id="lager-inhalt"></div>

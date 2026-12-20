@@ -14,11 +14,12 @@ const EINHEITEN = ['','g','kg','ml','l','Stück','EL','TL','Prise','Dose','Packu
 const SPEICHER_KEY = 'mise-daten-v1';
 /* Seed-Version der mitgelieferten Rezepte: Bei Erhöhung werden neue Preset-Rezepte
    bei bestehenden Installationen per ID nachgefüllt (eigene Rezepte und Plan bleiben unberührt). */
-const SEED_VERSION = 3;
+const SEED_VERSION = 4;
 const ALT_PRESET_IDS = ['b1','b2','b3','b4','b5','b6','b7','b8','b9','b10','b11'];
 
 /* Zutaten bestimmten Gängen zuordnen (eigene Zuordnung) */
 const ZUTAT_AUSNAHMEN = {
+  'eiweißpulver': 'Trockenwaren', 'porridge apfel-zimt (fertigprodukt)': 'Trockenwaren',
   'passierte tomaten':'Trockenwaren','gehackte tomaten':'Trockenwaren','tomatenmark':'Trockenwaren',
   'kokosmilch':'Trockenwaren','kichererbsen':'Trockenwaren','kidneybohnen':'Trockenwaren',
   'weiße bohnen':'Trockenwaren','mais':'Trockenwaren','oliven':'Trockenwaren','apfelmus':'Trockenwaren',
@@ -87,8 +88,8 @@ function gangFuer(name){
 function z(menge, einheit, name){ return { menge, einheit, name }; }
 const BEISPIEL_REZEPTE = [
   { id:'b1', name:'Porridge mit Apfel & Zimt', kategorie:'Frühstück', zeit:10, portionen:2, icon:'🥣',
-    zutaten:[ z(80,'g','Haferflocken'), z(300,'ml','Milch'), z(1,'Stück','Apfel'), z(1,'EL','Honig'), z(1,'TL','Zimt') ],
-    schritte:'Haferflocken mit der Milch in einem Topf aufkochen und 3–4 Minuten quellen lassen.\nApfel waschen, klein würfeln und unterrühren.\nMit Honig und Zimt abschmecken und warm servieren.' },
+    zutaten:[ z(130,'g','Porridge Apfel-Zimt (Fertigprodukt)'), z(400,'ml','Protein-Milch') ],
+    schritte:'Protein-Milch in einem Topf auf dem Herd erhitzen (nicht kochen).\nDas Porridge-Fertigprodukt einrühren und nach Packungsangabe quellen lassen.\nWarm servieren – das Fertigprodukt bringt Apfel und Zimt schon mit.' },
   { id:'b2', name:'Rührei auf Vollkornbrot', kategorie:'Frühstück', zeit:10, portionen:2, icon:'🍳',
     zutaten:[ z(4,'Stück','Eier'), z(4,'Scheiben','Vollkornbrot'), z(10,'g','Butter'), z(1,'EL','Schnittlauch'), z(1,'Prise','Salz') ],
     schritte:'Eier mit Salz verquirlen.\nButter in einer Pfanne schmelzen, Eier dazugeben und bei mittlerer Hitze stocken lassen, dabei vorsichtig rühren.\nAuf geröstetem Vollkornbrot anrichten und mit Schnittlauch bestreuen.' },
@@ -119,24 +120,18 @@ const BEISPIEL_REZEPTE = [
   { id:'b11', name:'Gemüse-Wraps mit Frischkäse', kategorie:'Snack', zeit:15, portionen:2, icon:'🌯',
     zutaten:[ z(4,'Stück','Tortilla-Wraps'), z(100,'g','Frischkäse'), z(1,'Stück','Paprika'), z(0.5,'Stück','Gurke'), z(100,'g','Eisbergsalat') ],
     schritte:'Paprika und Gurke in feine Streifen, Salat in Stücke schneiden.\nWraps dünn mit Frischkäse bestreichen.\nGemüse darauf verteilen, Seiten einschlagen und fest aufrollen.' },
-  { id:'b12', name:'Overnight Oats mit Beeren', kategorie:'Frühstück', zeit:10, portionen:2, icon:'🫐',
-    zutaten:[ z(80,'g','Haferflocken'), z(200,'ml','Milch'), z(150,'g','Naturjoghurt'), z(1,'EL','Honig'), z(100,'g','Beeren'), z(20,'g','Walnüsse'), z(1,'EL','Chiasamen') ],
-    schritte:'Haferflocken, Milch, Joghurt, Honig und Chiasamen in einer Schüssel verrühren.\nAbgedeckt über Nacht in den Kühlschrank stellen.\nAm Morgen mit Beeren und gehackten Walnüssen servieren.' },
-  { id:'b13', name:'Joghurt-Bowl mit Knuspermüsli', kategorie:'Frühstück', zeit:5, portionen:2, icon:'🥣',
-    zutaten:[ z(300,'g','Griechischer Joghurt'), z(60,'g','Knuspermüsli'), z(1,'Stück','Banane'), z(80,'g','Blaubeeren'), z(1,'EL','Honig') ],
-    schritte:'Joghurt auf zwei Schüsseln verteilen.\nBanane in Scheiben schneiden und mit den Blaubeeren darauf anrichten.\nKnuspermüsli darüberstreuen und mit Honig beträufeln.' },
+  { id:'b13', name:'Joghurt-Bowl mit Cornflakes', kategorie:'Frühstück', zeit:5, portionen:2, icon:'🥣',
+    zutaten:[ z(300,'g','Griechischer Joghurt'), z(60,'g','Cornflakes'), z(1,'Stück','Banane'), z(80,'g','Blaubeeren'), z(1,'EL','Honig') ],
+    schritte:'Joghurt auf zwei Schüsseln verteilen.\nBanane in Scheiben schneiden und mit den Blaubeeren darauf anrichten.\nCornflakes darüberstreuen und mit Honig beträufeln.' },
   { id:'b14', name:'Avocado-Brot mit Ei', kategorie:'Frühstück', zeit:15, portionen:2, icon:'🥑',
     zutaten:[ z(4,'Scheiben','Vollkornbrot'), z(1,'Stück','Avocado'), z(2,'Stück','Eier'), z(0.5,'Stück','Zitrone'), z(1,'Prise','Salz'), z(1,'Prise','Chiliflocken') ],
     schritte:'Die Eier in kochendem Wasser etwa 7 Minuten wachsweich garen, abschrecken und pellen.\nAvocado mit einer Gabel zerdrücken, mit Zitronensaft und Salz würzen.\nBrot in einer trockenen Pfanne oder im Backofen rösten, mit Avocado bestreichen und je ein halbiertes Ei darauflegen. Mit Chiliflocken bestreuen.' },
-  { id:'b15', name:'Bircher Müsli', kategorie:'Frühstück', zeit:15, portionen:4, icon:'🍎',
-    zutaten:[ z(150,'g','Haferflocken'), z(250,'ml','Milch'), z(200,'g','Naturjoghurt'), z(2,'Stück','Äpfel'), z(30,'g','Haselnüsse'), z(2,'EL','Honig'), z(0.5,'Stück','Zitrone') ],
-    schritte:'Haferflocken mit Milch und Joghurt verrühren und mindestens 30 Minuten, besser über Nacht, quellen lassen.\nÄpfel grob reiben und mit Zitronensaft beträufeln.\nApfel, gehackte Haselnüsse und Honig unter das Müsli rühren.' },
   { id:'b16', name:'Käse-Schinken-Omelett', kategorie:'Frühstück', zeit:15, portionen:2, icon:'🍳',
     zutaten:[ z(4,'Stück','Eier'), z(50,'ml','Milch'), z(60,'g','Kochschinken'), z(40,'g','Geriebener Käse'), z(10,'g','Butter'), z(1,'EL','Schnittlauch') ],
     schritte:'Eier mit Milch und einer Prise Salz verquirlen.\nButter in einer Pfanne schmelzen, Eier hineingeben und bei mittlerer Hitze stocken lassen.\nSchinkenwürfel und Käse auf eine Hälfte geben, Omelett zusammenklappen und kurz weiterbraten. Mit Schnittlauch bestreuen.' },
   { id:'b17', name:'Beeren-Smoothie', kategorie:'Frühstück', zeit:5, portionen:2, icon:'🥤',
-    zutaten:[ z(200,'g','Beeren'), z(1,'Stück','Banane'), z(250,'ml','Milch'), z(30,'g','Haferflocken'), z(1,'EL','Honig') ],
-    schritte:'Alle Zutaten in einen Mixer geben.\nEtwa 1 Minute fein pürieren, bis der Smoothie cremig ist.\nIn Gläser füllen und sofort trinken.' },
+    zutaten:[ z(200,'g','Beeren'), z(1,'Stück','Banane'), z(250,'ml','Milch'), z(20,'g','Chiasamen'), z(1,'EL','Honig') ],
+    schritte:'Chiasamen kurz in der Milch quellen lassen, dann alle Zutaten in einen Mixer geben.\nEtwa 1 Minute fein pürieren, bis der Smoothie cremig ist.\nIn Gläser füllen und sofort trinken.' },
   { id:'b18', name:'Quark mit Honig, Walnüssen & Birne', kategorie:'Frühstück', zeit:10, portionen:2, icon:'🍐',
     zutaten:[ z(250,'g','Magerquark'), z(2,'EL','Honig'), z(30,'g','Walnüsse'), z(1,'Stück','Birne'), z(1,'TL','Zimt'), z(2,'EL','Milch') ],
     schritte:'Quark mit Milch und Zimt glatt rühren.\nBirne waschen und in Spalten oder Würfel schneiden.\nQuark in Schüsseln geben, Birne und grob gehackte Walnüsse darauf verteilen und mit Honig beträufeln.' },
@@ -306,8 +301,8 @@ const BEISPIEL_REZEPTE = [
     zutaten:[ z(250,'g','Mehl'), z(2,'TL','Backpulver'), z(2,'Stück','Eier'), z(150,'ml','Milch'), z(100,'g','Geriebener Käse'), z(1,'Stück','Lauch'), z(60,'ml','Pflanzenöl') ],
     schritte:'Lauch in feine Ringe schneiden und kurz andünsten.\nMehl, Backpulver, Eier, Milch und Öl zu einem Teig verrühren, Käse und Lauch unterheben.\nTeig in Muffinförmchen füllen und bei 180 °C etwa 20 Minuten backen.' },
   { id:'b74', name:'Energiebällchen mit Datteln', kategorie:'Snack', zeit:15, portionen:4, icon:'🍬',
-    zutaten:[ z(150,'g','Datteln'), z(100,'g','Haferflocken'), z(2,'EL','Erdnussbutter'), z(1,'EL','Kakao'), z(30,'g','Kokosraspel') ],
-    schritte:'Datteln entsteinen und mit Haferflocken, Erdnussbutter und Kakao im Mixer zu einer klebrigen Masse verarbeiten.\nAus der Masse kleine Bällchen formen.\nBällchen in Kokosraspeln wälzen und kalt stellen.' },
+    zutaten:[ z(150,'g','Datteln'), z(100,'g','Mandeln'), z(2,'EL','Erdnussbutter'), z(1,'EL','Kakao'), z(30,'g','Kokosraspel') ],
+    schritte:'Datteln entsteinen und mit den Mandeln, Erdnussbutter und Kakao im Mixer zu einer klebrigen Masse verarbeiten.\nAus der Masse kleine Bällchen formen.\nBällchen in Kokosraspeln wälzen und kalt stellen.' },
   { id:'b75', name:'Kartoffelecken mit Kräuterdip', kategorie:'Snack', zeit:40, portionen:2, icon:'🍟',
     zutaten:[ z(600,'g','Kartoffeln'), z(1,'TL','Paprikapulver'), z(2,'EL','Pflanzenöl'), z(150,'g','Schmand'), z(1,'EL','Schnittlauch'), z(1,'Zehen','Knoblauch'), z(1,'Prise','Salz') ],
     schritte:'Kartoffeln in Spalten schneiden, mit Öl, Paprikapulver und Salz mischen.\nAuf einem Blech bei 200 °C etwa 30 Minuten knusprig backen.\nSchmand mit Schnittlauch, geriebenem Knoblauch und Salz verrühren und als Dip dazu servieren.' },
@@ -335,18 +330,15 @@ const BEISPIEL_REZEPTE = [
   { id:'b83', name:'Arme Ritter mit Beeren', kategorie:'Frühstück', zeit:15, portionen:2, icon:'🍞',
     zutaten:[ z(4,'Scheiben','Weißbrot'), z(2,'Stück','Eier'), z(100,'ml','Milch'), z(1,'EL','Zucker'), z(1,'TL','Zimt'), z(20,'g','Butter'), z(100,'g','Beeren') ],
     schritte:'Eier mit Milch, Zucker und Zimt in einem tiefen Teller verquirlen.\nBrotscheiben nacheinander in der Eiermilch wenden, bis sie sich vollgesogen haben.\nIn heißer Butter von beiden Seiten goldbraun braten und mit den Beeren servieren.' },
-  { id:'b84', name:'Knusper-Granola aus der Pfanne', kategorie:'Frühstück', zeit:25, portionen:4, icon:'🥣',
-    zutaten:[ z(300,'g','Haferflocken'), z(50,'g','Walnüsse'), z(50,'g','Mandeln'), z(4,'EL','Honig'), z(3,'EL','Pflanzenöl'), z(1,'TL','Zimt'), z(50,'g','Rosinen') ],
-    schritte:'Walnüsse und Mandeln grob hacken und mit den Haferflocken mischen.\nHonig und Öl in einer großen Pfanne erwärmen, die Mischung dazugeben und bei mittlerer Hitze unter Rühren etwa 10 Minuten rösten, bis alles goldbraun ist.\nZimt und Rosinen unterrühren, vollständig abkühlen lassen und in einem Glas aufbewahren.' },
+  { id:'b84', name:'Knusper-Cornflakes aus der Pfanne', kategorie:'Frühstück', zeit:15, portionen:4, icon:'🥣',
+    zutaten:[ z(200,'g','Cornflakes'), z(50,'g','Walnüsse'), z(50,'g','Mandeln'), z(3,'EL','Honig'), z(2,'EL','Pflanzenöl'), z(1,'TL','Zimt'), z(50,'g','Rosinen') ],
+    schritte:'Walnüsse und Mandeln grob hacken.\nHonig und Öl in einer großen Pfanne erwärmen, Cornflakes und Nüsse dazugeben und bei mittlerer Hitze unter Rühren etwa 5 Minuten rösten, bis alles leicht goldbraun ist.\nZimt und Rosinen unterrühren, vollständig abkühlen lassen und in einem Glas aufbewahren.' },
   { id:'b85', name:'Chia-Pudding mit Mango', kategorie:'Frühstück', zeit:10, portionen:2, icon:'🥭',
     zutaten:[ z(6,'EL','Chiasamen'), z(300,'ml','Kokosmilch'), z(1,'Stück','Mango'), z(1,'EL','Honig'), z(0.5,'Stück','Limette') ],
     schritte:'Chiasamen mit Kokosmilch, Honig und Limettensaft verrühren und mindestens 30 Minuten, besser über Nacht, quellen lassen.\nMango schälen und in Würfel schneiden.\nPudding in Gläser füllen und mit den Mangowürfeln servieren.' },
   { id:'b86', name:'Frühstücks-Burrito mit Ei & Käse', kategorie:'Frühstück', zeit:20, portionen:2, icon:'🌯',
     zutaten:[ z(2,'Stück','Tortilla-Wraps'), z(4,'Stück','Eier'), z(60,'g','Geriebener Käse'), z(1,'Stück','Paprika'), z(1,'Stück','Avocado'), z(10,'g','Butter'), z(1,'Prise','Salz') ],
     schritte:'Paprika in kleine Würfel schneiden und in der Butter kurz anbraten.\nEier verquirlen, dazugeben und zu einem saftigen Rührei stocken lassen, Käse darüberstreuen.\nWraps erwärmen, mit Rührei und Avocadospalten füllen, einrollen und sofort servieren.' },
-  { id:'b87', name:'Baked Oats mit Blaubeeren', kategorie:'Frühstück', zeit:30, portionen:2, icon:'🫐',
-    zutaten:[ z(120,'g','Haferflocken'), z(200,'ml','Milch'), z(1,'Stück','Banane'), z(1,'Stück','Ei'), z(100,'g','Blaubeeren'), z(1,'TL','Backpulver'), z(1,'EL','Honig') ],
-    schritte:'Banane mit einer Gabel zerdrücken und mit Haferflocken, Milch, Ei, Backpulver und Honig verrühren.\nDie Masse in eine kleine Auflaufform geben und die Blaubeeren darauf verteilen.\nBei 180 °C etwa 22 Minuten backen, bis die Oberfläche fest und leicht gebräunt ist.' },
   { id:'b88', name:'Kräuter-Rührei mit Räucherlachs', kategorie:'Frühstück', zeit:15, portionen:2, icon:'🍳',
     zutaten:[ z(4,'Stück','Eier'), z(100,'g','Räucherlachs'), z(50,'ml','Sahne'), z(1,'Bund','Dill'), z(4,'Scheiben','Vollkornbrot'), z(10,'g','Butter') ],
     schritte:'Eier mit Sahne und einer Prise Salz verquirlen.\nIn der geschmolzenen Butter bei kleiner Hitze langsam zu einem cremigen Rührei stocken lassen.\nAuf geröstetem Brot anrichten, Lachsstreifen darauflegen und mit Dill bestreuen.' },
@@ -511,8 +503,31 @@ const BEISPIEL_REZEPTE = [
     schritte:'Butter, Zucker und Vanillezucker cremig rühren, die Eier einzeln unterrühren. Mehl mit Backpulver mischen und mit der Milch unterrühren.\nZwei Drittel des Teigs in eine gefettete Kastenform geben. Den Rest mit Kakao und einem Schuss Milch verrühren und darauf verteilen.\nMit einer Gabel spiralförmig durch den Teig ziehen und bei 175 °C etwa 50 Minuten backen.' },
   { id:'b142', name:'Apfelstrudel mit Vanilleeis', kategorie:'Dessert', zeit:45, portionen:4, icon:'🍏',
     zutaten:[ z(1,'Packung','Blätterteig'), z(4,'Stück','Äpfel'), z(50,'g','Rosinen'), z(1,'TL','Zimt'), z(50,'g','Zucker'), z(30,'g','Paniermehl'), z(30,'g','Butter'), z(200,'g','Vanilleeis') ],
-    schritte:'Äpfel schälen, in dünne Scheiben schneiden und mit Rosinen, Zimt, Zucker und Paniermehl mischen.\nDie Füllung auf dem Blätterteig verteilen, die Ränder einschlagen und den Strudel aufrollen.\nMit geschmolzener Butter bestreichen und bei 190 °C etwa 25 Minuten goldbraun backen. Warm mit Vanilleeis servieren.' }
+    schritte:'Äpfel schälen, in dünne Scheiben schneiden und mit Rosinen, Zimt, Zucker und Paniermehl mischen.\nDie Füllung auf dem Blätterteig verteilen, die Ränder einschlagen und den Strudel aufrollen.\nMit geschmolzener Butter bestreichen und bei 190 °C etwa 25 Minuten goldbraun backen. Warm mit Vanilleeis servieren.' },
+  { id:'b143', name:'Eiweiß-Shake mit Banane', kategorie:'Frühstück', zeit:5, portionen:1, icon:'🥤',
+    zutaten:[ z(250,'ml','Protein-Milch'), z(30,'g','Eiweißpulver'), z(1,'Stück','Banane') ],
+    schritte:'Banane schälen und in Stücke brechen.\nAlles in einen Mixer geben oder in einem hohen Gefäß mit dem Pürierstab fein mixen.\nSofort trinken.' },
+  { id:'b144', name:'Porridge Apfel-Zimt mit Eiweißpulver', kategorie:'Frühstück', zeit:10, portionen:1, icon:'🥣',
+    zutaten:[ z(65,'g','Porridge Apfel-Zimt (Fertigprodukt)'), z(200,'ml','Protein-Milch'), z(20,'g','Eiweißpulver') ],
+    schritte:'Protein-Milch in einem Topf auf dem Herd erhitzen (nicht kochen).\nDas Porridge-Fertigprodukt einrühren und nach Packungsangabe quellen lassen.\nVom Herd nehmen, das Eiweißpulver kräftig unterrühren und warm servieren.' },
+  { id:'b145', name:'Eiweiß-Quark mit Beeren', kategorie:'Snack', zeit:5, portionen:1, icon:'🍓',
+    zutaten:[ z(250,'g','Magerquark'), z(30,'g','Eiweißpulver'), z(100,'g','Beeren') ],
+    schritte:'Magerquark mit dem Eiweißpulver glatt rühren; bei Bedarf einen Schluck Protein-Milch oder Wasser dazugeben.\nBeeren waschen und darübergeben.' }
 ];
+/* Dauerhaft deaktivierte Presets (mise-v15): Diese Rezepte basieren
+   grundlegend auf Haferflocken, die Chanti nicht essen möchte. Sie
+   stehen nicht mehr in BEISPIEL_REZEPTE, werden bei jedem Laden aus
+   gespeicherten Daten entfernt und in entferntePresets eingetragen,
+   damit sie nicht wieder nachgefüllt werden. Plan-Einträge, die noch
+   auf sie zeigen, verfallen einfach (das Rezept fehlt dann im Plan);
+   der Plan selbst wird nicht angefasst. */
+const DEAKTIVIERTE_PRESETS = ['b12', 'b15', 'b87'];
+/* Einmalige Anpassung gespeicherter Presets (mise-v15): Bei diesen
+   Rezepten wurden Haferflocken-/Knuspermüsli-Zutaten ersetzt. Enthält
+   die gespeicherte Fassung noch die alte Zutat, wird sie durch die
+   neue Preset-Fassung ersetzt. Selbst angelegte Rezepte des Nutzers
+   werden nie angefasst. */
+const MIGRATION_V15_IDS = ['b1', 'b13', 'b17', 'b74', 'b84'];
 const KATEGORIE_ICONS = { 'Frühstück':'🍳', 'Hauptgericht':'🍽️', 'Suppe':'🍲', 'Salat':'🥗', 'Snack':'🥪', 'Dessert':'🍰' };
 
 /* ---------- Preis-Richtwerte (Teil 1: Kosten-Schätzung) ---------- */
@@ -531,13 +546,13 @@ const PREISE = {
   'cheddar':{p:0.016,f:'g'}, 'chiasamen':{p:0.012,f:'g'}, 'chili':{p:0.20,f:'Stück'},
   'chiliflocken':{p:0.02,f:'g'}, 'ciabatta':{p:1.29,f:'Stück'}, 'couscous':{p:0.0022,f:'g'},
   'currypulver':{p:0.012,f:'g'}, 'datteln':{p:0.012,f:'g'}, 'ei':{p:0.32,f:'Stück'},
-  'eier':{p:0.32,f:'Stück'}, 'eisbergsalat':{p:0.005,f:'g'}, 'erbsen':{p:0.0028,f:'g'},
+  'eier':{p:0.32,f:'Stück'}, 'eiweißpulver':{p:0.02,f:'g'}, 'eisbergsalat':{p:0.005,f:'g'}, 'erbsen':{p:0.0028,f:'g'},
   'erdnussbutter':{p:0.008,f:'ml'}, 'erdnüsse':{p:0.009,f:'g'}, 'essig':{p:0.002,f:'ml'},
   'feta':{p:0.013,f:'g'}, 'frischkäse':{p:0.006,f:'g'}, 'frühlingszwiebeln':{p:0.15,f:'Stück'},
   'fusilli':{p:0.0022,f:'g'}, 'gehackte tomaten':{p:0.0022,f:'g'}, 'gelatine':{p:0.89,f:'Packung'},
   'gemischtes hackfleisch':{p:0.009,f:'g'}, 'gemüsebrühe':{p:0.0015,f:'ml'},
   'geriebener käse':{p:0.011,f:'g'}, 'gnocchi':{p:0.005,f:'g'}, 'griechischer joghurt':{p:0.0045,f:'g'},
-  'grieß':{p:0.0018,f:'g'}, 'gurke':{p:0.79,f:'Stück'}, 'haferflocken':{p:0.0016,f:'g'},
+  'grieß':{p:0.0018,f:'g'}, 'gurke':{p:0.79,f:'Stück'},
   'hähnchenbrust':{p:0.011,f:'g'}, 'haselnüsse':{p:0.016,f:'g'}, 'honig':{p:0.011,f:'ml'},
   'hummus':{p:0.008,f:'g'}, 'ingwer':{p:0.012,f:'g'}, 'kaffee':{p:0.001,f:'ml'},
   'kakao':{p:0.012,f:'g'}, 'kapern':{p:0.015,f:'g'}, 'karotte':{p:0.15,f:'Stück'},
@@ -550,7 +565,7 @@ const PREISE = {
   'löffelbiskuits':{p:0.008,f:'g'}, 'magerquark':{p:0.0028,f:'g'}, 'mais':{p:0.003,f:'g'},
   'makkaroni':{p:0.0022,f:'g'}, 'mascarpone':{p:0.011,f:'g'}, 'maultaschen':{p:0.007,f:'g'},
   'mayonnaise':{p:0.005,f:'ml'}, 'mehl':{p:0.0012,f:'g'}, 'mie-nudeln':{p:0.004,f:'g'},
-  'milch':{p:0.0013,f:'ml'}, 'milchreis':{p:0.0022,f:'g'}, 'mozzarella':{p:0.011,f:'g'},
+  'milch':{p:0.0013,f:'ml'}, 'protein-milch':{p:0.0018,f:'ml'}, 'milchreis':{p:0.0022,f:'g'}, 'mozzarella':{p:0.011,f:'g'},
   'muskat':{p:0.04,f:'g'}, 'naturjoghurt':{p:0.003,f:'g'}, 'oliven':{p:0.012,f:'g'},
   'olivenöl':{p:0.011,f:'ml'}, 'oregano':{p:0.02,f:'g'}, 'paniermehl':{p:0.003,f:'g'},
   'paprika':{p:0.89,f:'Stück'}, 'paprikapulver':{p:0.012,f:'g'}, 'parmesan':{p:0.024,f:'g'},
@@ -582,7 +597,7 @@ const PREISE = {
   'kabeljau':{p:0.018,f:'g'}, 'kassler':{p:0.011,f:'g'}, 'ketchup':{p:0.004,f:'ml'},
   'koriander':{p:0.79,f:'Bund'}, 'kümmel':{p:0.02,f:'g'}, 'mandeln':{p:0.016,f:'g'},
   'mango':{p:1.29,f:'Stück'}, 'matjes':{p:0.016,f:'g'}, 'orange':{p:0.45,f:'Stück'},
-  'pfeffer':{p:0.03,f:'g'}, 'pommes frites':{p:0.003,f:'g'}, 'räucherlachs':{p:0.03,f:'g'},
+  'pfeffer':{p:0.03,f:'g'}, 'pommes frites':{p:0.003,f:'g'}, 'porridge apfel-zimt (fertigprodukt)':{p:0.008,f:'g'}, 'räucherlachs':{p:0.03,f:'g'},
   'rinderrouladen':{p:1.80,f:'Stück'}, 'rosinen':{p:0.009,f:'g'}, 'rotkohl':{p:0.0022,f:'g'},
   'salami':{p:0.014,f:'g'}, 'schmelzkäse':{p:0.009,f:'g'}, 'schweinebraten':{p:0.012,f:'g'},
   'semmelknödel':{p:0.007,f:'g'}, 'spargel':{p:0.012,f:'g'}, 'speisestärke':{p:0.004,f:'g'},
@@ -608,7 +623,7 @@ const STUECK_GEWICHT = {
   'orange':150, 'mango':200, 'fladenbrot':200, 'blumenkohl':800
 };
 /* Löffel-Maße in Gramm für trockene Zutaten (EL/TL) */
-const EL_GEWICHT = { 'mehl':10, 'zucker':15, 'paniermehl':8, 'kakao':6, 'currypulver':7, 'paprikapulver':8, 'chiasamen':10, 'kürbiskerne':10, 'kapern':12, 'schnittlauch':3, 'haferflocken':8 };
+const EL_GEWICHT = { 'mehl':10, 'zucker':15, 'paniermehl':8, 'kakao':6, 'currypulver':7, 'paprikapulver':8, 'chiasamen':10, 'kürbiskerne':10, 'kapern':12, 'schnittlauch':3 };
 const TL_GEWICHT = { 'backpulver':3, 'kreuzkümmel':2, 'oregano':1.5, 'zimt':2.5, 'salz':6, 'paprikapulver':3 };
 /* Flüssige/pastöse Zutaten: EL/TL werden in ml umgerechnet */
 const FLUESSIG = new Set(['olivenöl','pflanzenöl','sojasoße','essig','balsamico-essig','honig','tomatenmark','mayonnaise','senf','erdnussbutter','tahini','milch']);
@@ -879,11 +894,11 @@ const PACKUNGEN = {
   'braune linsen': [500, 'Packung'], 'brokkoli': [500, 'Kopf', 1], 'butter': [250, 'Packung'],
   'champignons': [400, 'Schale'], 'cheddar': [150, 'Packung'], 'chiasamen': [250, 'Packung'],
   'chiliflocken': [50, 'Packung'], 'couscous': [500, 'Packung'], 'currypulver': [50, 'Packung'],
-  'datteln': [200, 'Packung'], 'eisbergsalat': [300, 'Kopf', 1], 'erbsen': [1000, 'Beutel'],
+  'datteln': [200, 'Packung'], 'eisbergsalat': [300, 'Kopf', 1], 'erbsen': [1000, 'Beutel'], 'eiweißpulver': [1000, 'Packung'],
   'erdnüsse': [200, 'Packung'], 'feta': [200, 'Packung'], 'frischkäse': [200, 'Becher'],
   'fusilli': [500, 'Packung'], 'gehackte tomaten': [400, 'Dose'], 'geriebener käse': [200, 'Beutel'],
   'gnocchi': [500, 'Packung'], 'griechischer joghurt': [500, 'Becher'], 'grieß': [500, 'Packung'],
-  'haferflocken': [500, 'Packung'], 'hähnchenbrust': [600, 'Schale'], 'haselnüsse': [200, 'Packung'],
+  'hähnchenbrust': [600, 'Schale'], 'haselnüsse': [200, 'Packung'],
   'hummus': [200, 'Becher'], 'ingwer': [100, 'Stück', 1], 'kakao': [125, 'Packung'],
   'kapern': [100, 'Glas'], 'karotten': [20, 'Beutel'], 'kartoffeln': [2000, 'Netz'],
   'kichererbsen': [400, 'Dose'], 'kidneybohnen': [400, 'Dose'], 'kirschen': [500, 'Schale'],
@@ -920,7 +935,7 @@ const PACKUNGEN = {
   'balsamico-essig': [500, 'Flasche'], 'bier': [500, 'Flasche'], 'erdnussbutter': [350, 'Glas'],
   'essig': [750, 'Flasche'], 'gemüsebrühe': [1000, 'Packung'], 'honig': [350, 'Glas'],
   'kaffee': [500, 'Packung'], 'kokosmilch': [400, 'Dose'], 'mayonnaise': [500, 'Glas'],
-  'milch': [1000, 'Packung'], 'olivenöl': [500, 'Flasche'], 'pflanzenöl': [1000, 'Flasche'],
+  'milch': [1000, 'Packung'], 'protein-milch': [1000, 'Packung'], 'porridge apfel-zimt (fertigprodukt)': [500, 'Packung'], 'olivenöl': [500, 'Flasche'], 'pflanzenöl': [1000, 'Flasche'],
   'rotwein': [750, 'Flasche'], 'sahne': [200, 'Becher'], 'senf': [250, 'Glas'],
   'sojasoße': [250, 'Flasche'], 'tahini': [300, 'Glas'], 'tomatenmark': [200, 'Tube'],
   'weißwein': [750, 'Flasche'], 'ketchup': [500, 'Flasche'],
@@ -1069,84 +1084,85 @@ function wochenverbrauchAbziehen(artikelListe){
 
 /* ---------- Erweiterungspaket Runde 2 (Punkte 1–18) ---------- */
 /* Nährwerte je Zutat: [kcal, Eiweiß (g), Fett (g), Kohlenhydrate (g),
-   Eisen (mg)]. Das Eisen kam mit dem Plasmaspende-Fokus dazu (Dezember
-   2026): Chanti spendet Plasma, deshalb zählen Eisen und Eiweiß extra.
+   Eisen (mg), Vitamin C (mg)]. Eisen und Vitamin C kamen mit dem
+   Plasmaspende-Fokus dazu (Dezember 2026): Chanti spendet Plasma,
+   deshalb zählen Eisen, Eiweiß und Vitamin C extra.
    Bei g-/ml-Zutaten je 100 g bzw. 100 ml, bei Zähl-Einheiten (Stück,
    Bund, Dose, Packung, Scheiben, Zehen) je Einheit. Standard-
    Referenzwerte in der Größenordnung des Bundeslebensmittelschlüssels
    (BLS) bzw. von Open Food Facts, gerundet – in der App durchgehend
    als Richtwerte/Schätzung gekennzeichnet, keine Laborwerte. */
 const NAEHRWERTE = {
-  'apfel':[95,0.5,0.3,25,0.2], 'äpfel':[95,0.5,0.3,25,0.2], 'apfelmus':[50,0.3,0.1,12,0.2],
-  'avocado':[250,3,23,9,0.6], 'backpulver':[170,0,0,42,0], 'balsamico-essig':[88,0.5,0,15,0.5],
-  'banane':[115,1.4,0.4,28,0.3], 'basilikum':[6,0.8,0.1,0.6,3.2], 'basmatireis':[350,7,1,78,0.9],
-  'beeren':[35,1,0.4,7,0.4], 'birne':[90,0.6,0.2,22,0.2], 'blattspinat':[23,2.9,0.4,1.4,3.5],
-  'blaubeeren':[46,0.7,0.6,7.4,0.3], 'bratwurst':[283,12,25,1,1], 'braune linsen':[310,23,1.5,42,7],
-  'brokkoli':[34,3.5,0.4,2.7,0.9], 'butter':[741,0.7,82,0.1,0.05], 'champignons':[22,3.1,0.3,0.6,0.5],
-  'cheddar':[416,25,34,0.1,0.7], 'chiasamen':[486,17,31,42,7.7], 'chili':[6,0.3,0.1,1,0.2],
-  'chiliflocken':[300,12,17,25,6], 'ciabatta':[330,9,2,70,1.8], 'couscous':[353,12,1.5,72,1],
-  'currypulver':[325,14,14,26,12], 'datteln':[282,2.5,0.4,67,1], 'ei':[78,6.3,5.3,0.6,1],
-  'eier':[78,6.3,5.3,0.6,1], 'eisbergsalat':[14,0.9,0.2,1.8,0.4], 'erbsen':[81,5,0.4,14,1.5],
-  'erdnussbutter':[590,25,50,20,1.9], 'erdnüsse':[567,26,49,16,4.6], 'essig':[20,0.1,0,0.6,0.1],
-  'feta':[264,14,21,0.7,0.7], 'frischkäse':[250,7,23,3,0.2], 'frühlingszwiebeln':[5,0.3,0,1,0.1],
-  'fusilli':[352,12,1.5,72,1.5], 'gehackte tomaten':[18,0.9,0.2,3,0.5], 'gelatine':[30,7,0,0,0.2],
-  'gemischtes hackfleisch':[245,24,16,0,2.2], 'gemüsebrühe':[5,0.3,0.1,0.6,0.1],
-  'geriebener käse':[380,24,30,0.5,0.3], 'gnocchi':[150,4,1,30,0.6], 'griechischer joghurt':[110,8,6,4,0.1],
-  'grieß':[340,10,1,72,1], 'gurke':[45,2,0.6,6,0.3], 'haferflocken':[372,13.5,7,59,4.6],
-  'hähnchenbrust':[110,23,2,0,0.7], 'haselnüsse':[628,15,61,17,4.7], 'honig':[425,0.5,0,115,0.4],
-  'hummus':[166,8,10,14,2.4], 'ingwer':[80,1.8,0.8,18,0.6], 'kaffee':[2,0.3,0,0.2,0.1],
-  'kakao':[340,20,11,25,12], 'kapern':[23,2.4,0.9,1.7,1.7], 'karotte':[41,0.9,0.2,6.8,0.3],
-  'karotten':[41,0.9,0.2,6.8,0.3], 'kartoffeln':[77,2,0.1,17,0.8], 'kichererbsen':[164,9,2.6,27,2.9],
-  'kidneybohnen':[125,8,0.6,20,2], 'kirschen':[63,1.1,0.2,16,0.4], 'kirschtomaten':[18,0.9,0.2,2.6,0.3],
-  'knoblauch':[7,0.3,0,1.5,0.1], 'knuspermüsli':[450,8,18,62,2.5], 'kochschinken':[107,19,3,1,1],
-  'kokosmilch':[185,1.8,18,2.7,0.5], 'kokosraspel':[660,6.9,65,7,3.5], 'kreuzkümmel':[375,18,22,33,66],
-  'kürbis':[26,1,0.1,6.5,0.8], 'kürbiskerne':[559,30,49,11,12], 'lachsfilet':[208,20,13,0,0.4],
-  'lasagneplatten':[355,12,1.5,72,1.5], 'lauch':[110,2.7,0.5,25,1], 'limette':[18,0.4,0.1,5,0.1],
-  'löffelbiskuits':[390,7,3,83,0.8], 'magerquark':[67,12,0.3,4.1,0.1], 'mais':[100,3,1.4,19,0.5],
-  'makkaroni':[352,12,1.5,72,1.5], 'mascarpone':[417,4.5,42,4.5,0.1], 'maultaschen':[180,8,7,21,1.2],
-  'mayonnaise':[660,1,72,1.5,0.2], 'mehl':[364,10,1,76,1.2], 'mie-nudeln':[350,11,1.5,73,1.5],
-  'milch':[64,3.3,3.5,4.8,0.05], 'milchreis':[350,6.5,0.6,78,0.9], 'mozzarella':[260,19,20,1,0.2],
-  'muskat':[500,6,36,40,3], 'naturjoghurt':[61,3.5,3.3,4.7,0.1], 'oliven':[130,1,13,3,1.5],
-  'olivenöl':[820,0,91,0,0], 'oregano':[265,9,4,26,36], 'paniermehl':[350,13,2,70,1.5],
-  'paprika':[50,1.6,0.5,10,0.5], 'paprikapulver':[280,14,13,35,21], 'parmesan':[431,38,29,0.1,0.8],
-  'passierte tomaten':[18,0.9,0.2,3,0.5], 'penne':[352,12,1.5,72,1.5], 'pesto':[470,5,45,7,1],
-  'petersilie':[9,0.9,0.1,1,6], 'pflanzenöl':[820,0,91,0,0], 'puderzucker':[400,0,0,100,0],
-  'quinoa':[368,14,6,64,4.6], 'ramen-nudeln':[450,9,18,62,1], 'reis':[360,6.7,0.6,79,0.9],
-  'reisnudeln':[350,3.5,1,80,0.4], 'ricotta':[174,11,13,3,0.4], 'rinderhack':[240,26,15,0,2.6],
-  'rindfleisch':[250,26,15,0,2.8], 'risottoreis':[360,6.5,0.5,79,0.9], 'römersalat':[42,3,0.8,5,1],
-  'rote bete':[43,1.6,0.2,10,0.9], 'rote linsen':[330,24,1.5,50,7.5], 'rote zwiebel':[48,1.3,0.1,11,0.2],
-  'rotwein':[83,0.1,0,2.6,0.9], 'rucola':[25,2.6,0.7,2.1,1.5], 'sahne':[290,2.4,30,3.1,0.1],
-  'salz':[0,0,0,0,0], 'sauerkraut':[19,1.5,0.2,2.2,0.5], 'schmand':[235,3,24,3,0.1],
-  'schnittlauch':[30,3.3,0.7,1.9,1.6], 'schweinefilet':[147,22,6,0,1], 'schweineschnitzel':[300,39,15,0,1.2],
-  'seelachsfilet':[80,17,1,0,0.4], 'sellerie':[48,2.4,0.6,7,0.4], 'senf':[105,6,3.8,6,1.5],
-  'sojasoße':[55,8,0.6,5,1.8], 'spaghetti':[352,12,1.5,72,1.5], 'spätzle':[160,5.5,3,27,0.8],
-  'speck':[330,13,30,0,0.8], 'suppennudeln':[352,12,1.5,72,1.5], 'süßkartoffeln':[86,1.6,0.1,20,0.6],
-  'tagliatelle':[352,12,1.5,72,1.5], 'tahini':[590,17,53,12,9], 'thunfisch':[185,38,2.5,0,1.2],
-  'tomaten':[22,1,0.2,3,0.3], 'tomatenmark':[82,4.3,0.5,13,2.5], 'tortilla-wraps':[190,4,4,33,1.2],
-  'trockenhefe':[23,3,0.6,3,0.3], 'vanillezucker':[30,0,0,7.5,0],
-  'vollkornbrot':[105,3.5,1.5,19,0.9], 'walnüsse':[654,15,65,14,2.9], 'weißbrot':[62,2.2,0.8,12,0.3],
-  'weiße bohnen':[125,8,0.6,20,2], 'weißwein':[82,0.1,0,2.6,0.6], 'wiener würstchen':[140,6.5,12,1,0.6],
-  'zartbitterschokolade':[540,5.5,31,58,4], 'zimt':[250,4,1,50,8], 'zitrone':[35,1.3,0.4,3.5,0.2],
-  'zitronen':[35,1.3,0.4,3.5,0.2], 'zucchini':[34,2.4,0.4,4,0.4], 'zucker':[400,0,0,100,0],
-  'zwiebel':[44,1.2,0.1,10,0.2], 'zwiebeln':[40,1.1,0.1,9,0.2],
-  'ananas':[50,0.5,0.1,13,0.3], 'aubergine':[75,3,0.5,9,0.2], 'bergkäse':[380,27,30,0.1,0.3],
-  'bier':[43,0.5,0,3.6,0], 'blätterteig':[630,7,37,66,1], 'blumenkohl':[25,2.5,0.3,2.3,0.5],
-  'brötchen':[150,5,2,30,1], 'dill':[8,0.8,0.1,1,5], 'feldsalat':[21,1.8,0.4,0.7,2],
-  'fleischwurst':[280,12,25,1,1.2], 'fladenbrot':[260,8,2,52,1.4], 'garnelen':[99,24,0.3,0.2,0.6],
-  'gewürzgurken':[20,1,0.1,4,0.2], 'grüne bohnen':[31,1.8,0.2,5,1], 'hähnchenkeulen':[180,26,8,0,1],
-  'kabeljau':[82,18,0.7,0,0.4], 'kassler':[150,20,7,0.5,1], 'ketchup':[112,1.2,0.1,26,0.3],
-  'koriander':[6,0.6,0.1,0.8,1.8], 'kümmel':[330,20,15,35,16], 'mandeln':[579,21,50,22,4.1],
-  'mango':[120,1.6,0.8,25,0.3], 'matjes':[205,14,16,0,0.9], 'orange':[70,1.3,0.2,13,0.2],
-  'pfeffer':[250,10,3,40,10], 'pommes frites':[290,3.2,14,39,0.8], 'räucherlachs':[130,19,6,0,0.4],
-  'rinderrouladen':[330,42,17,0,2.8], 'rosinen':[299,3.1,0.5,79,2], 'rotkohl':[29,1.5,0.2,3.5,0.5],
-  'salami':[350,22,28,1,1.5], 'schmelzkäse':[290,11,24,7,0.3], 'schweinebraten':[230,26,13,0,1],
-  'semmelknödel':[160,5,3,28,0.7], 'spargel':[20,2.2,0.1,2,1.1], 'speisestärke':[381,0.3,0,87,0.1],
-  'tortellini':[260,10,8,37,1.2], 'tortilla-chips':[480,7,21,63,1], 'vanilleeis':[207,3.5,11,24,0.2],
-  'weißkohl':[25,1.3,0.1,4,0.4], 'wirsing':[27,2,0.2,2.9,0.4],
-  'nudeln':[352,12,1.5,72,1.5], 'bandnudeln':[352,12,1.5,72,1.5], 'sonnenblumenöl':[820,0,91,0,0],
-  'cornflakes':[380,7,1,84,2.5], 'tee':[2,0,0,0,0], 'marmelade':[250,0.5,0.2,60,0.3],
-  'nutella':[539,6.3,30.9,57.5,1.5], 'pizzateig':[270,8,3.5,50,1], 'tk-gemüsemischung':[55,3,0.5,9,0.7],
-  'frischhefe':[100,8,2,11,1.5], 'gouda':[356,25,27,0,0.2]
+  'apfel':[95,0.5,0.3,25,0.2,17], 'äpfel':[95,0.5,0.3,25,0.2,17], 'apfelmus':[50,0.3,0.1,12,0.2,1],
+  'avocado':[250,3,23,9,0.6,15], 'backpulver':[170,0,0,42,0,0], 'balsamico-essig':[88,0.5,0,15,0.5,0],
+  'banane':[115,1.4,0.4,28,0.3,12], 'basilikum':[6,0.8,0.1,0.6,3.2,9], 'basmatireis':[350,7,1,78,0.9,0],
+  'beeren':[35,1,0.4,7,0.4,25], 'birne':[90,0.6,0.2,22,0.2,8], 'blattspinat':[23,2.9,0.4,1.4,3.5,28],
+  'blaubeeren':[46,0.7,0.6,7.4,0.3,10], 'bratwurst':[283,12,25,1,1,0], 'braune linsen':[310,23,1.5,42,7,2],
+  'brokkoli':[34,3.5,0.4,2.7,0.9,89], 'butter':[741,0.7,82,0.1,0.05,0], 'champignons':[22,3.1,0.3,0.6,0.5,2],
+  'cheddar':[416,25,34,0.1,0.7,0], 'chiasamen':[486,17,31,42,7.7,2], 'chili':[6,0.3,0.1,1,0.2,7],
+  'chiliflocken':[300,12,17,25,6,0], 'ciabatta':[330,9,2,70,1.8,0], 'couscous':[353,12,1.5,72,1,0],
+  'currypulver':[325,14,14,26,12,1], 'datteln':[282,2.5,0.4,67,1,0], 'ei':[78,6.3,5.3,0.6,1,0],
+  'eier':[78,6.3,5.3,0.6,1,0], 'eiweißpulver':[380,77,5,8,0.5,0], 'eisbergsalat':[14,0.9,0.2,1.8,0.4,3], 'erbsen':[81,5,0.4,14,1.5,40],
+  'erdnussbutter':[590,25,50,20,1.9,0], 'erdnüsse':[567,26,49,16,4.6,0], 'essig':[20,0.1,0,0.6,0.1,0],
+  'feta':[264,14,21,0.7,0.7,0], 'frischkäse':[250,7,23,3,0.2,1], 'frühlingszwiebeln':[5,0.3,0,1,0.1,3],
+  'fusilli':[352,12,1.5,72,1.5,0], 'gehackte tomaten':[18,0.9,0.2,3,0.5,13], 'gelatine':[30,7,0,0,0.2,0],
+  'gemischtes hackfleisch':[245,24,16,0,2.2,0], 'gemüsebrühe':[5,0.3,0.1,0.6,0.1,0],
+  'geriebener käse':[380,24,30,0.5,0.3,0], 'gnocchi':[150,4,1,30,0.6,5], 'griechischer joghurt':[110,8,6,4,0.1,1],
+  'grieß':[340,10,1,72,1,0], 'gurke':[45,2,0.6,6,0.3,10],
+  'hähnchenbrust':[110,23,2,0,0.7,0], 'haselnüsse':[628,15,61,17,4.7,6], 'honig':[425,0.5,0,115,0.4,1],
+  'hummus':[166,8,10,14,2.4,8], 'ingwer':[80,1.8,0.8,18,0.6,5], 'kaffee':[2,0.3,0,0.2,0.1,0],
+  'kakao':[340,20,11,25,12,0], 'kapern':[23,2.4,0.9,1.7,1.7,4], 'karotte':[41,0.9,0.2,6.8,0.3,5],
+  'karotten':[41,0.9,0.2,6.8,0.3,5], 'kartoffeln':[77,2,0.1,17,0.8,17], 'kichererbsen':[164,9,2.6,27,2.9,4],
+  'kidneybohnen':[125,8,0.6,20,2,1], 'kirschen':[63,1.1,0.2,16,0.4,7], 'kirschtomaten':[18,0.9,0.2,2.6,0.3,14],
+  'knoblauch':[7,0.3,0,1.5,0.1,1], 'knuspermüsli':[450,8,18,62,2.5,0], 'kochschinken':[107,19,3,1,1,0],
+  'kokosmilch':[185,1.8,18,2.7,0.5,2], 'kokosraspel':[660,6.9,65,7,3.5,3], 'kreuzkümmel':[375,18,22,33,66,8],
+  'kürbis':[26,1,0.1,6.5,0.8,9], 'kürbiskerne':[559,30,49,11,12,2], 'lachsfilet':[208,20,13,0,0.4,0],
+  'lasagneplatten':[355,12,1.5,72,1.5,0], 'lauch':[110,2.7,0.5,25,1,30], 'limette':[18,0.4,0.1,5,0.1,9],
+  'löffelbiskuits':[390,7,3,83,0.8,0], 'magerquark':[67,12,0.3,4.1,0.1,1], 'mais':[100,3,1.4,19,0.5,7],
+  'makkaroni':[352,12,1.5,72,1.5,0], 'mascarpone':[417,4.5,42,4.5,0.1,0], 'maultaschen':[180,8,7,21,1.2,1],
+  'mayonnaise':[660,1,72,1.5,0.2,0], 'mehl':[364,10,1,76,1.2,0], 'mie-nudeln':[350,11,1.5,73,1.5,0],
+  'milch':[64,3.3,3.5,4.8,0.05,1], 'protein-milch':[52,8,0.5,4.5,0,0], 'milchreis':[350,6.5,0.6,78,0.9,0], 'mozzarella':[260,19,20,1,0.2,0],
+  'muskat':[500,6,36,40,3,3], 'naturjoghurt':[61,3.5,3.3,4.7,0.1,1], 'oliven':[130,1,13,3,1.5,1],
+  'olivenöl':[820,0,91,0,0,0], 'oregano':[265,9,4,26,36,2], 'paniermehl':[350,13,2,70,1.5,0],
+  'paprika':[50,1.6,0.5,10,0.5,190], 'paprikapulver':[280,14,13,35,21,70], 'parmesan':[431,38,29,0.1,0.8,0],
+  'passierte tomaten':[18,0.9,0.2,3,0.5,13], 'penne':[352,12,1.5,72,1.5,0], 'pesto':[470,5,45,7,1,5],
+  'petersilie':[9,0.9,0.1,1,6,40], 'pflanzenöl':[820,0,91,0,0,0], 'puderzucker':[400,0,0,100,0,0],
+  'quinoa':[368,14,6,64,4.6,0], 'ramen-nudeln':[450,9,18,62,1,0], 'reis':[360,6.7,0.6,79,0.9,0],
+  'reisnudeln':[350,3.5,1,80,0.4,0], 'ricotta':[174,11,13,3,0.4,0], 'rinderhack':[240,26,15,0,2.6,0],
+  'rindfleisch':[250,26,15,0,2.8,0], 'risottoreis':[360,6.5,0.5,79,0.9,0], 'römersalat':[42,3,0.8,5,1,10],
+  'rote bete':[43,1.6,0.2,10,0.9,10], 'rote linsen':[330,24,1.5,50,7.5,2], 'rote zwiebel':[48,1.3,0.1,11,0.2,6],
+  'rotwein':[83,0.1,0,2.6,0.9,0], 'rucola':[25,2.6,0.7,2.1,1.5,15], 'sahne':[290,2.4,30,3.1,0.1,1],
+  'salz':[0,0,0,0,0,0], 'sauerkraut':[19,1.5,0.2,2.2,0.5,15], 'schmand':[235,3,24,3,0.1,1],
+  'schnittlauch':[30,3.3,0.7,1.9,1.6,58], 'schweinefilet':[147,22,6,0,1,0], 'schweineschnitzel':[300,39,15,0,1.2,0],
+  'seelachsfilet':[80,17,1,0,0.4,0], 'sellerie':[48,2.4,0.6,7,0.4,15], 'senf':[105,6,3.8,6,1.5,3],
+  'sojasoße':[55,8,0.6,5,1.8,0], 'spaghetti':[352,12,1.5,72,1.5,0], 'spätzle':[160,5.5,3,27,0.8,0],
+  'speck':[330,13,30,0,0.8,0], 'suppennudeln':[352,12,1.5,72,1.5,0], 'süßkartoffeln':[86,1.6,0.1,20,0.6,2],
+  'tagliatelle':[352,12,1.5,72,1.5,0], 'tahini':[590,17,53,12,9,0], 'thunfisch':[185,38,2.5,0,1.2,0],
+  'tomaten':[22,1,0.2,3,0.3,15], 'tomatenmark':[82,4.3,0.5,13,2.5,22], 'tortilla-wraps':[190,4,4,33,1.2,0],
+  'trockenhefe':[23,3,0.6,3,0.3,0], 'vanillezucker':[30,0,0,7.5,0,0],
+  'vollkornbrot':[105,3.5,1.5,19,0.9,0], 'walnüsse':[654,15,65,14,2.9,1], 'weißbrot':[62,2.2,0.8,12,0.3,0],
+  'weiße bohnen':[125,8,0.6,20,2,1], 'weißwein':[82,0.1,0,2.6,0.6,0], 'wiener würstchen':[140,6.5,12,1,0.6,0],
+  'zartbitterschokolade':[540,5.5,31,58,4,0], 'zimt':[250,4,1,50,8,4], 'zitrone':[35,1.3,0.4,3.5,0.2,30],
+  'zitronen':[35,1.3,0.4,3.5,0.2,30], 'zucchini':[34,2.4,0.4,4,0.4,35], 'zucker':[400,0,0,100,0,0],
+  'zwiebel':[44,1.2,0.1,10,0.2,6], 'zwiebeln':[40,1.1,0.1,9,0.2,7],
+  'ananas':[50,0.5,0.1,13,0.3,48], 'aubergine':[75,3,0.5,9,0.2,5], 'bergkäse':[380,27,30,0.1,0.3,0],
+  'bier':[43,0.5,0,3.6,0,0], 'blätterteig':[630,7,37,66,1,0], 'blumenkohl':[25,2.5,0.3,2.3,0.5,48],
+  'brötchen':[150,5,2,30,1,0], 'dill':[8,0.8,0.1,1,5,26], 'feldsalat':[21,1.8,0.4,0.7,2,35],
+  'fleischwurst':[280,12,25,1,1.2,0], 'fladenbrot':[260,8,2,52,1.4,0], 'garnelen':[99,24,0.3,0.2,0.6,2],
+  'gewürzgurken':[20,1,0.1,4,0.2,2], 'grüne bohnen':[31,1.8,0.2,5,1,12], 'hähnchenkeulen':[180,26,8,0,1,0],
+  'kabeljau':[82,18,0.7,0,0.4,0], 'kassler':[150,20,7,0.5,1,0], 'ketchup':[112,1.2,0.1,26,0.3,2],
+  'koriander':[6,0.6,0.1,0.8,1.8,8], 'kümmel':[330,20,15,35,16,21], 'mandeln':[579,21,50,22,4.1,0],
+  'mango':[120,1.6,0.8,25,0.3,55], 'matjes':[205,14,16,0,0.9,0], 'orange':[70,1.3,0.2,13,0.2,75],
+  'pfeffer':[250,10,3,40,10,21], 'pommes frites':[290,3.2,14,39,0.8,13], 'porridge apfel-zimt (fertigprodukt)':[385,9,7,66,1.5,0], 'räucherlachs':[130,19,6,0,0.4,0],
+  'rinderrouladen':[330,42,17,0,2.8,0], 'rosinen':[299,3.1,0.5,79,2,2], 'rotkohl':[29,1.5,0.2,3.5,0.5,57],
+  'salami':[350,22,28,1,1.5,0], 'schmelzkäse':[290,11,24,7,0.3,0], 'schweinebraten':[230,26,13,0,1,0],
+  'semmelknödel':[160,5,3,28,0.7,2], 'spargel':[20,2.2,0.1,2,1.1,6], 'speisestärke':[381,0.3,0,87,0.1,0],
+  'tortellini':[260,10,8,37,1.2,1], 'tortilla-chips':[480,7,21,63,1,0], 'vanilleeis':[207,3.5,11,24,0.2,1],
+  'weißkohl':[25,1.3,0.1,4,0.4,36], 'wirsing':[27,2,0.2,2.9,0.4,31],
+  'nudeln':[352,12,1.5,72,1.5,0], 'bandnudeln':[352,12,1.5,72,1.5,0], 'sonnenblumenöl':[820,0,91,0,0,0],
+  'cornflakes':[380,7,1,84,2.5,12], 'tee':[2,0,0,0,0,0], 'marmelade':[250,0.5,0.2,60,0.3,3],
+  'nutella':[539,6.3,30.9,57.5,1.5,0], 'pizzateig':[270,8,3.5,50,1,0], 'tk-gemüsemischung':[55,3,0.5,9,0.7,20],
+  'frischhefe':[100,8,2,11,1.5,0], 'gouda':[356,25,27,0,0.2,0]
 };
 /* Nährwerte einer Zutat mit konkreter Menge/Einheit (über basisBetrag
    umgerechnet). g-/ml-Werte gelten je 100 Einheiten, Zähl-Einheiten je
@@ -1158,7 +1174,7 @@ function naehrwerteZutat(zz){
   const b = basisBetrag(zz);
   if (!b) return null;
   const faktor = (b.familie === 'g' || b.familie === 'ml') ? b.menge / 100 : b.menge;
-  return { kcal: w[0] * faktor, eiweiss: w[1] * faktor, fett: w[2] * faktor, kh: w[3] * faktor, eisen: (w[4] || 0) * faktor };
+  return { kcal: w[0] * faktor, eiweiss: w[1] * faktor, fett: w[2] * faktor, kh: w[3] * faktor, eisen: (w[4] || 0) * faktor, vitC: (w[5] || 0) * faktor };
 }
 /* Nährwert-Summe eines Rezepts für eine Ziel-Portionszahl.
    null, wenn eine Zutat keinen Wert hat. */
@@ -1166,19 +1182,19 @@ function naehrwerteRezept(r, zielPortionen){
   if (!r || !Array.isArray(r.zutaten) || !r.portionen) return null;
   const ziel = zielPortionen || r.portionen;
   const faktor = ziel / r.portionen;
-  const summe = { kcal: 0, eiweiss: 0, fett: 0, kh: 0, eisen: 0 };
+  const summe = { kcal: 0, eiweiss: 0, fett: 0, kh: 0, eisen: 0, vitC: 0 };
   for (const zz of r.zutaten){
     if (zz.menge == null) continue;
     const n = naehrwerteZutat({ menge: zz.menge * faktor, einheit: zz.einheit, name: zz.name });
     if (!n) return null;
-    summe.kcal += n.kcal; summe.eiweiss += n.eiweiss; summe.fett += n.fett; summe.kh += n.kh; summe.eisen += n.eisen;
+    summe.kcal += n.kcal; summe.eiweiss += n.eiweiss; summe.fett += n.fett; summe.kh += n.kh; summe.eisen += n.eisen; summe.vitC += n.vitC;
   }
   return summe;
 }
 /* Nährwert-Summe der angezeigten Woche (alle geplanten Gerichte mit den
    geplanten Portionen). */
 function wochenNaehrwerte(){
-  const summe = { kcal: 0, eiweiss: 0, fett: 0, kh: 0, eisen: 0 };
+  const summe = { kcal: 0, eiweiss: 0, fett: 0, kh: 0, eisen: 0, vitC: 0 };
   let gerichte = 0;
   angezeigteTage().forEach(tag => {
     aktiveSlots().forEach(slot => {
@@ -1188,7 +1204,7 @@ function wochenNaehrwerte(){
       if (!r) return;
       const n = naehrwerteRezept(r, eintrag.portionen);
       if (!n) return;
-      summe.kcal += n.kcal; summe.eiweiss += n.eiweiss; summe.fett += n.fett; summe.kh += n.kh; summe.eisen += n.eisen;
+      summe.kcal += n.kcal; summe.eiweiss += n.eiweiss; summe.fett += n.fett; summe.kh += n.kh; summe.eisen += n.eisen; summe.vitC += n.vitC;
       gerichte++;
     });
   });
@@ -1201,12 +1217,12 @@ function wochenNaehrwerte(){
    glutenhaltige Zutaten → nicht glutenfrei. Nur Orientierung,
    keine medizinische Garantie (in der App so beschriftet). */
 const NICHT_VEGETARISCH = new Set(['bratwurst','fleischwurst','garnelen','gemischtes hackfleisch','hähnchenbrust','hähnchenkeulen','kabeljau','kassler','kochschinken','lachsfilet','matjes','maultaschen','räucherlachs','rinderhack','rinderrouladen','rindfleisch','salami','schweinebraten','schweinefilet','schweineschnitzel','seelachsfilet','speck','thunfisch','tortellini','wiener würstchen','gelatine']);
-const NICHT_VEGAN_EXTRA = new Set(['butter','cheddar','bergkäse','ei','eier','feta','frischkäse','geriebener käse','griechischer joghurt','honig','magerquark','mascarpone','mayonnaise','milch','mozzarella','naturjoghurt','parmesan','ricotta','sahne','schmand','schmelzkäse','vanilleeis','blätterteig','rotwein','weißwein','gouda','nutella']);
+const NICHT_VEGAN_EXTRA = new Set(['butter','cheddar','bergkäse','ei','eier','feta','frischkäse','geriebener käse','griechischer joghurt','honig','magerquark','mascarpone','mayonnaise','milch','mozzarella','naturjoghurt','parmesan','ricotta','sahne','schmand','schmelzkäse','vanilleeis','blätterteig','rotwein','weißwein','gouda','nutella','eiweißpulver','protein-milch','porridge apfel-zimt (fertigprodukt)']);
 /* Weitere Kennzeichen (Runde 3, Verbesserung 29): Laktose und Nüsse,
    ebenfalls aus den Zutaten abgeleitet – Orientierung, keine Garantie. */
-const LAKTOSEHALTIG = new Set(['milch','butter','sahne','schmand','frischkäse','mozzarella','parmesan','geriebener käse','cheddar','bergkäse','feta','mascarpone','ricotta','griechischer joghurt','naturjoghurt','magerquark','schmelzkäse','vanilleeis','milchreis','gouda','nutella']);
+const LAKTOSEHALTIG = new Set(['milch','butter','sahne','schmand','frischkäse','mozzarella','parmesan','geriebener käse','cheddar','bergkäse','feta','mascarpone','ricotta','griechischer joghurt','naturjoghurt','magerquark','schmelzkäse','vanilleeis','milchreis','gouda','nutella','eiweißpulver','protein-milch','porridge apfel-zimt (fertigprodukt)']);
 const NUSSHALTIG = new Set(['walnüsse','haselnüsse','mandeln','erdnüsse','erdnussbutter','pinienkerne','cashewkerne','nutella']);
-const GLUTENHALTIG = new Set(['mehl','spaghetti','penne','fusilli','makkaroni','tagliatelle','lasagneplatten','mie-nudeln','ramen-nudeln','suppennudeln','couscous','paniermehl','vollkornbrot','weißbrot','ciabatta','brötchen','fladenbrot','tortilla-wraps','blätterteig','gnocchi','maultaschen','tortellini','spätzle','semmelknödel','löffelbiskuits','sojasoße','bier','knuspermüsli','grieß','nudeln','bandnudeln','pizzateig','cornflakes']);
+const GLUTENHALTIG = new Set(['mehl','spaghetti','penne','fusilli','makkaroni','tagliatelle','lasagneplatten','mie-nudeln','ramen-nudeln','suppennudeln','couscous','paniermehl','vollkornbrot','weißbrot','ciabatta','brötchen','fladenbrot','tortilla-wraps','blätterteig','gnocchi','maultaschen','tortellini','spätzle','semmelknödel','löffelbiskuits','sojasoße','bier','knuspermüsli','grieß','nudeln','bandnudeln','pizzateig','cornflakes','porridge apfel-zimt (fertigprodukt)']);
 function rezeptFlags(r){
   let vegetarisch = true, vegan = true, glutenfrei = true, laktosefrei = true, nussfrei = true;
   (r && r.zutaten ? r.zutaten : []).forEach(zz => {
@@ -1532,7 +1548,7 @@ const HALTBARKEIT_TAGE_GANG = { 'Obst & Gemüse': 5, 'Fleisch & Fisch': 2, 'Milc
 const HALTBARKEIT_TAGE = {
   'gemischtes hackfleisch': 1, 'rinderhack': 1, 'hähnchenbrust': 2, 'hähnchenkeulen': 2,
   'lachsfilet': 2, 'seelachsfilet': 2, 'kabeljau': 2, 'räucherlachs': 5, 'garnelen': 2,
-  'milch': 7, 'sahne': 5, 'frischkäse': 7, 'naturjoghurt': 14, 'griechischer joghurt': 14,
+  'milch': 7, 'protein-milch': 90, 'sahne': 5, 'frischkäse': 7, 'naturjoghurt': 14, 'griechischer joghurt': 14,
   'magerquark': 10, 'mozzarella': 7, 'feta': 14, 'geriebener käse': 14, 'parmesan': 30,
   'bergkäse': 21, 'cheddar': 21, 'butter': 30, 'eier': 21, 'ei': 21, 'schmand': 7,
   'mascarpone': 7, 'ricotta': 5, 'schmelzkäse': 14, 'vanilleeis': 90,
@@ -1540,8 +1556,8 @@ const HALTBARKEIT_TAGE = {
   'tomaten': 7, 'kirschtomaten': 7, 'gurke': 7, 'avocado': 4, 'kartoffeln': 14,
   'zwiebel': 30, 'zwiebeln': 30, 'knoblauch': 60, 'karotte': 10, 'karotten': 10,
   'brokkoli': 5, 'blumenkohl': 5, 'zucchini': 5, 'paprika': 7, 'aubergine': 5,
-  'mehl': 180, 'reis': 365, 'basmatireis': 365, 'spaghetti': 365, 'penne': 365,
-  'haferflocken': 180, 'honig': 365, 'zucker': 365, 'salz': 365,
+  'mehl': 180, 'eiweißpulver': 270, 'porridge apfel-zimt (fertigprodukt)': 180, 'reis': 365, 'basmatireis': 365, 'spaghetti': 365, 'penne': 365,
+  'honig': 365, 'zucker': 365, 'salz': 365,
   'vollkornbrot': 5, 'weißbrot': 4, 'ciabatta': 2, 'fladenbrot': 3, 'brötchen': 2,
   'kochschinken': 5, 'salami': 14, 'speck': 7, 'bratwurst': 3, 'wiener würstchen': 7,
   'nudeln': 365, 'bandnudeln': 365, 'tee': 365, 'cornflakes': 120, 'marmelade': 180,
@@ -1638,50 +1654,51 @@ function planKalorienProTag(eintraege){
 /* Nährwert-Summen eines Plans pro Tag: Kalorien, Eiweiß und Eisen
    (Plasmaspende-Fokus). null, sobald ein Gericht nicht berechenbar ist. */
 function planNaehrwerteProTag(eintraege){
-  const summe = { kcal: 0, eiweiss: 0, eisen: 0 };
+  const summe = { kcal: 0, eiweiss: 0, eisen: 0, vitC: 0 };
   for (const e of (eintraege || [])){
     const r = rezept(e.rezeptId);
     if (!r) return null;
     const nw = naehrwerteRezept(r, e.portionen);
     if (!nw) return null;
-    summe.kcal += nw.kcal; summe.eiweiss += nw.eiweiss; summe.eisen += nw.eisen;
+    summe.kcal += nw.kcal; summe.eiweiss += nw.eiweiss; summe.eisen += nw.eisen; summe.vitC += nw.vitC;
   }
   return {
     kcal: Math.round(summe.kcal / 7),
     eiweiss: Math.round(summe.eiweiss / 7),
-    eisen: Math.round((summe.eisen / 7) * 10) / 10
+    eisen: Math.round((summe.eisen / 7) * 10) / 10,
+    vitC: Math.round(summe.vitC / 7)
   };
 }
 
-/* ---------- Eisen-/Eiweiß-Bonus des Auto-Planers (Plasmaspende-Fokus) ----------
-   Gerichte mit viel Eisen und Eiweiß je Portion bekommen einen
-   deutlichen Wertungs-Bonus (als €-Abzug vom Score, gedeckelt):
-   Eisen bis 6 mg/Portion → bis 0,25 €, Eiweiß bis 30 g/Portion → bis
-   0,25 €. Vitamin-C-reiche Zutaten im selben Gericht geben 0,10 €
-   extra, wenn das Gericht nennenswert Eisen liefert (Vitamin C fördert
-   die Eisenaufnahme – einfacher Bonus, keine Medizin). Der Bonus ist
-   eine Wertung, keine Sperre: Ein deutlich teureres Gericht gewinnt
-   dadurch nicht gegen ein viel günstigeres. */
+/* ---------- Nährwert-Basiswerte des Auto-Planers (Plasmaspende-Fokus) ----------
+   nahrungsWerteProPortion liefert Eisen, Eiweiß und Vitamin C je
+   Portion – die Grundlage der Nährstoff-Wertung (mise-v15, siehe
+   naehrstoffWertung im Auto-Planer). nahrungsBonusFuer ist die
+   frühere €-Bonus-Kennzahl (Eisen bis 6 mg/Portion → bis 0,25,
+   Eiweiß bis 30 g/Portion → bis 0,25, Vitamin-C-reiche Zutat bei
+   eisenhaltigem Gericht + 0,10); sie dient seit mise-v15 nur noch
+   als Statistik-Kennzahl für die Erfolgsmeldung, nicht mehr als
+   Auswahl-Wertung. */
 const VITAMIN_C_REICH = new Set(['paprika','zitrone','zitronen','limette','orange','ananas','mango',
   'brokkoli','blumenkohl','petersilie','beeren','blaubeeren','rotkohl','weißkohl','wirsing',
   'feldsalat','grüne bohnen','sauerkraut','rote bete','kirschen','kartoffeln']);
 function nahrungsWerteProPortion(r, personen){
   const nw = naehrwerteRezept(r, personen);
   if (!nw || !personen) return null;
-  return { eisen: nw.eisen / personen, eiweiss: nw.eiweiss / personen, kcal: nw.kcal / personen };
+  return { eisen: nw.eisen / personen, eiweiss: nw.eiweiss / personen, kcal: nw.kcal / personen, vitC: nw.vitC / personen };
 }
 function nahrungsBonusFuer(r, personen){
   const w = nahrungsWerteProPortion(r, personen);
-  if (!w) return { bonus: 0, eisen: 0, eiweiss: 0, vitaminC: false };
+  if (!w) return { bonus: 0, eisen: 0, eiweiss: 0, vitaminC: false, vitCMg: 0 };
   let bonus = Math.min(w.eisen, 6) / 6 * 0.25 + Math.min(w.eiweiss, 30) / 30 * 0.25;
   const vitaminC = (r.zutaten || []).some(zz => VITAMIN_C_REICH.has((zz.name || '').toLowerCase()));
   if (vitaminC && w.eisen >= 0.8) bonus += 0.10;
-  return { bonus: Math.min(bonus, 0.60), eisen: w.eisen, eiweiss: w.eiweiss, vitaminC };
+  return { bonus: Math.min(bonus, 0.60), eisen: w.eisen, eiweiss: w.eiweiss, vitaminC, vitCMg: w.vitC };
 }
-/* Obergrenze aller Score-Abzüge je Portion (Nahrung + MHD + Kalorien +
-   Saison + Favorit) – begrenzt, wie weit der Plan vom rechnerisch
-   günstigsten Plan abweichen darf. */
-const PLANER_BONUS_MAX = 0.95;
+/* Hinweis: Die frühere Score-Abzug-Obergrenze PLANER_BONUS_MAX ist mit
+   mise-v15 entfallen – die Deckelung steckt jetzt in der Nährstoff-
+   Wertung selbst (jede Nährstoff-Komponente wird bei 1 gedeckelt,
+   siehe naehrstoffWertung im Auto-Planer). */
 
 /* ---------- Rezept-Meta: Favoriten, Sterne, Notiz, zuletzt gekocht (Punkt 7) ----------
    Liegt in daten.rezeptMeta[rezeptId] und wandert mit ins Backup. */
@@ -2154,11 +2171,12 @@ function budgetUebersicht(){
   /* Plasmaspende-Fokus: Ø Eiweiß und Ø Eisen pro Tag (Orientierung). */
   const eiweissProTag = nw ? Math.round(nw.eiweiss / 7) : 0;
   const eisenProTag = nw ? Math.round((nw.eisen / 7) * 10) / 10 : 0;
+  const vitCProTag = nw ? Math.round(nw.vitC / 7) : 0;
   return { budget, gesamt, richtwertGesamt: wv.richtwert, ersparnis: wv.ersparnis, rest,
     ueberschritten: rest < -0.005, treffer: wv.treffer, unbekannt: wv.unbekannt, artikel: wk.artikel,
     kassenpreis: wk.effektiv, kassenRichtwert: wk.richtwert, imLager: wk.imLager,
     kalorien: nw ? Math.round(nw.kcal) : 0, kalorienProTag,
-    eiweissProTag, eisenProTag,
+    eiweissProTag, eisenProTag, vitCProTag,
     kalorienZiel: ziel,
     kalorienImZiel: (ziel && nw) ? (kalorienProTag >= ziel.min && kalorienProTag <= ziel.max) : null };
 }
@@ -2211,46 +2229,56 @@ function listeGruppieren(artikel, tage, manuell){
   };
 }
 
-/* ---------- Auto-Planer (Teil 2) ---------- */
-/* Erstellt einen Wochenplan aus den vorhandenen Rezepten: Frühstück,
-   Mittag- und Abendessen für jeden Tag, Portionen = Personenanzahl.
-   Auswahl-Regeln (seit mise-v14, von Chanti so angeordnet):
-   1. SO BILLIG WIE MÖGLICH: Der Planer minimiert die Gesamtkosten der
-      Woche. Maßgeblich ist der Verbrauchswert MIT wirksamen Angeboten
-      (Richtwert minus Angebots-Ersparnis je Portion). Angebote wirken
-      also über den Preis – nicht mehr über eine eigene Vorrang-Liste.
-   2. WIEDERHOLUNGEN ERLAUBT: Dasselbe Gericht darf beliebig oft
-      vorkommen, auch mehrfach pro Woche und an aufeinanderfolgenden
-      Tagen (auch Mittag = Abend ist möglich). Die früheren
-      Abwechslungs-Regeln (Höchstens-2×-Deckel, Mittag-Muster,
-      Wochen-Rotation) sind entfallen.
-   3. WERTUNGEN (Boni als €-Abzug vom Score, gesamt gedeckelt auf
-      PLANER_BONUS_MAX je Portion – sie kippen die Auswahl nur, wenn
-      der Preis in ihrer Reichweite liegt):
-      · Eisen-/Eiweiß-Bonus (Plasmaspende-Fokus): bis 0,60 €, plus
-        0,10 € für Vitamin-C-reiche Zutaten bei eisenhaltigen
-        Gerichten (siehe nahrungsBonusFuer).
-      · MHD-Bonus: Gerichte mit bald ablaufenden Lager-Zutaten
-        (≤ 5 Tage oder abgelaufen) bekommen 0,08 € je Zutat, max. 0,16 €.
-      · Kalorien-Ziel (falls eingestellt): bis 0,12 €.
-      · Saison: 0,02 € je Saison-Zutat, max. 0,04 €.
-      · Favoriten/gute Bewertungen: klein; schlecht bewertete Gerichte
-        bekommen 0,05 € Aufschlag.
-   4. BUDGET BLEIBT HARTE OBERGRENZE: Sprengt die Score-Auswahl das
-      Budget, wird schrittweise auf die jeweils günstigsten Gerichte
-      getauscht, bis es passt. Reicht das Budget nicht einmal für die
-      rechnerisch günstigste Woche, wird genau diese geplant und mit
-      ueberBudget=true und mindestKosten ehrlich markiert.
+/* ---------- Auto-Planer: Nährstoff-Maximum + 2-Wochen-Rotation (mise-v15) ---------- */
+/* Von Chanti am 19./20. Dezember 2026 so angeordnet:
+   1. ZIEL IST DAS NÄHRSTOFF-MAXIMUM: Der Planer maximiert eine
+      Nährstoff-Wertung aus Eisen + Eiweiß + Vitamin C (jeweils gegen
+      die Tages-Richtwerte normiert und gedeckelt, damit kein einzelner
+      Wert alles dominiert). Vitamin C gibt zusätzlich einen kleinen
+      Helfer-Bonus, wenn es im selben Gericht auf nennenswert Eisen
+      trifft (Vitamin C fördert die Eisenaufnahme). Die Kosten sind nur
+      noch ein sanfter Gleichstands-Entscheider – nicht mehr das Ziel.
+   2. 2-WOCHEN-ROTATION: Die App berechnet zwei Wochen-Menüs (A und B).
+      Jedes Menü besteht aus je einem Gericht pro Slot (Frühstück,
+      Mittag, Abend, ggf. Snack), das an allen 7 Tagen gleich ist –
+      Wiederholungen sind ausdrücklich erwünscht. Menü B ist das beste
+      Menü unter Ausschluss der Hauptgerichte von Menü A (auch das
+      Frühstück wechselt, wenn es eine Alternative gibt). Die Rotation
+      wird gespeichert (daten.rotation mit Start-Montag): Woche 1 = A,
+      Woche 2 = B, Woche 3 = A usw.
+   3. BUDGET IST NUR NOCH WARNUNG: Das Budget bleibt als Feld und
+      Warnhinweis bestehen, ist aber keine harte Auswahl-Sperre mehr.
+      Die Erfolgsmeldung zeigt Ø Eisen/Eiweiß/Vitamin C pro Tag und
+      die Wochenkosten offen an.
+   4. Kleine Wertungsanteile bleiben: Angebots-Ersparnis, MHD-Verwertung
+      und Saison wirken nur noch als kleine Boni auf die Wertung.
    Mahlzeiten-Logik wie bisher: Frühstück = Frühstücks-Gerichte,
-   Mittag = Hauptgericht/Suppe/Salat, Abend = nur Hauptgerichte.
-   Alle Bewertungen rechnen pro Portion und hängen nicht von der
-   Personenzahl ab; die Auswahl ist deterministisch (Wochen-Seed nur
-   noch als Gleichstands-Entscheider). */
+   Mittag = Hauptgericht/Suppe/Salat, Abend = nur Hauptgerichte,
+   Snack = Snack-Gerichte (nur, wenn ihre Wertung sich lohnt).
+   Alle Bewertungen rechnen pro Portion; die Auswahl ist
+   deterministisch (Wochen-Seed nur als Gleichstands-Entscheider). */
+
+/* Nährstoff-Wertung eines Gerichts (etwa 0 bis 1,05): Eisen, Eiweiß
+   und Vitamin C je Portion, jeweils gegen einen Mahlzeiten-Anteil der
+   Tages-Richtwerte normiert und bei 1 gedeckelt (Eisen 10 mg/Tag,
+   Vitamin C 110 mg/Tag, Eiweiß ~75 g/Tag als Orientierung für Männer,
+   DGE – Orientierung, keine medizinische Beratung). Dazu +0,05
+   Helfer-Bonus, wenn Vitamin C (≥ 15 mg/Portion) im selben Gericht
+   auf Eisen (≥ 1 mg/Portion) trifft. */
+function naehrstoffWertung(w){
+  if (!w) return 0;
+  const eN = Math.min(w.eisen / (10 / 3), 1);
+  const pN = Math.min(w.eiweiss / 25, 1);
+  const cN = Math.min(w.vitC / (110 / 3), 1);
+  let wertung = (eN + pN + cN) / 3;
+  if (w.vitC >= 15 && w.eisen >= 1) wertung += 0.05;
+  return wertung;
+}
 /* Weiche Kalorien-Wertung (Runde 3, Verbesserung 30): Ist ein
    Kalorien-Zielbereich eingestellt, bekommen Gerichte, deren
    Kalorien je Mahlzeit nahe an einem Drittel des Tagesziels liegen,
-   einen kleinen Bonus (max. 0,3 Rohpunkte). Das Budget bleibt die
-   harte Grenze. */
+   einen kleinen Bonus (max. 0,3 Rohpunkte). Wirkt seit mise-v15 nur
+   noch als kleiner Wertungsanteil. */
 function kalorienBonusFuer(x, personen){
   const ziel = kalorienZiel();
   if (!ziel) return 0;
@@ -2261,9 +2289,40 @@ function kalorienBonusFuer(x, personen){
   const abstand = Math.abs(nw.kcal - zielProMahlzeit) / zielProMahlzeit;
   return Math.max(0, 0.3 - abstand * 0.3);
 }
-function autoPlanGenerieren(tage, budget, personen){
-  /* Deterministischer Zufall aus dem Wochenstart (kein Math.random) –
-     nur noch Gleichstands-Entscheider, keine Rotation mehr. */
+/* Angebots-Daten eines Rezepts (pro Portion, personenunabhängig):
+   Richtwert gegen bestes aktives Angebot je Zutat.
+   treffer     = Anzahl der Zutaten mit gültigem, günstigerem Angebot
+   ersparnisPP = absolute Ersparnis pro Portion in €
+   effektivPP  = Verbrauchswert pro Portion MIT Angeboten. */
+function rezeptAngebotsDaten(r, personen, tage){
+  const kosten = rezeptKosten(r, personen);
+  if (kosten == null) return null;
+  const aktiveAngebote = angeboteAktiv(tage);
+  let richtwert = 0, effektiv = 0, treffer = 0;
+  r.zutaten.forEach(zz => {
+    if (zz.menge == null) return;
+    const posten = { menge: zz.menge / r.portionen, einheit: zz.einheit, name: zz.name };
+    const rk = kostenZutat(posten);
+    if (rk == null) return;
+    richtwert += rk;
+    let best = null;
+    aktiveAngebote.forEach(a => {
+      if (!angebotPasst(zz.name, a)) return;
+      const k = angebotKosten(posten, a);
+      if (k != null && (best === null || k < best)) best = k;
+    });
+    if (best != null && best < rk){ treffer++; effektiv += best; }
+    else effektiv += rk;
+  });
+  const ersparnisPP = Math.max(0, richtwert - effektiv);
+  return { kosten, kostenPP: kosten / personen, treffer, ersparnisPP,
+    angebotWert: treffer + ersparnisPP,
+    quote: richtwert > 0 ? Math.max(0, (richtwert - effektiv) / richtwert) : 0,
+    effektivPP: Math.max(0, effektiv) };
+}
+/* Kandidaten-Listen mit allen Wertungen (Nährstoff-Wertung als
+   Primärziel, kleine Boni, Kosten als sanfter Tiebreak). */
+function planKandidaten(tage, personen){
   const start = tage && tage.length ? tage[0].datum : new Date();
   const seed = start.getFullYear() + '-' + String(start.getMonth() + 1).padStart(2, '0') +
     '-' + String(start.getDate()).padStart(2, '0');
@@ -2276,17 +2335,39 @@ function autoPlanGenerieren(tage, budget, personen){
     h ^= h >>> 16;
     return (h >>> 0) / 4294967296;
   }
-  let frueh = [], mittagAlle = [], abend = [];
+  const planMonat = start.getMonth() + 1;
+  const listen = { frueh: [], mittagAlle: [], abend: [], snack: [] };
   daten.rezepte.forEach(r => {
     if (r.archiviert) return;
-    const kosten = rezeptKosten(r, personen);
-    if (kosten == null) return;
-    const eintrag = { r, kosten, kostenPP: kosten / personen, zufall: zufall(r.id), quote: 0, treffer: 0, ersparnisPP: 0, angebotWert: 0, effektivPP: 0, mhdTreffer: 0, saisonTreffer: 0, eisenPP: 0, eiweissPP: 0, nahrungsBonus: 0, score: 0, schlecht: false };
-    if (r.kategorie === 'Frühstück') frueh.push(eintrag);
-    else if (['Hauptgericht','Suppe','Salat'].includes(r.kategorie)){
-      mittagAlle.push(eintrag);
-      if (r.kategorie === 'Hauptgericht') abend.push(eintrag);
+    const ad = rezeptAngebotsDaten(r, personen, tage);
+    if (!ad) return;
+    let mhdTreffer = 0;
+    r.zutaten.forEach(zz => {
+      if (!(lagerBestand(zz.name) > 0)) return;
+      const st = ablaufStatus(zz.name, 5);
+      if (st && st.status !== 'ok') mhdTreffer++;
+    });
+    const nb = nahrungsBonusFuer(r, personen);
+    const w = nahrungsWerteProPortion(r, personen);
+    const x = { r, kosten: ad.kosten, kostenPP: ad.kostenPP, zufall: zufall(r.id),
+      treffer: ad.treffer, ersparnisPP: ad.ersparnisPP, angebotWert: ad.angebotWert, quote: ad.quote,
+      effektivPP: ad.effektivPP, mhdTreffer, saisonTreffer: saisonTreffer(r, planMonat),
+      eisenPP: nb.eisen, eiweissPP: nb.eiweiss, vitCPP: w ? w.vitC : 0, nahrungsBonus: nb.bonus,
+      schlecht: schlechtBewertet(r.id), wertung: naehrstoffWertung(w), score: 0 };
+    x.score = x.wertung
+      + Math.min(x.ersparnisPP, 2) * 0.03
+      + Math.min(mhdTreffer, 2) * 0.02
+      + Math.min(x.saisonTreffer, 2) * 0.005
+      + favoritenBonus(r.id) * 0.02
+      + kalorienBonusFuer(x, personen) * 0.05
+      - x.effektivPP * 0.01
+      - (x.schlecht ? 0.05 : 0);
+    if (r.kategorie === 'Frühstück') listen.frueh.push(x);
+    else if (['Hauptgericht', 'Suppe', 'Salat'].includes(r.kategorie)){
+      listen.mittagAlle.push(x);
+      if (r.kategorie === 'Hauptgericht') listen.abend.push(x);
     }
+    else if (r.kategorie === 'Snack') listen.snack.push(x);
   });
   /* Ernährungs-Vorgabe aus den Einstellungen (Punkt 5): nur passende
      Rezepte einplanen. Fällt eine Liste dadurch leer, bleibt die
@@ -2294,165 +2375,320 @@ function autoPlanGenerieren(tage, budget, personen){
   const ernaehrung = (daten.einstellungen && daten.einstellungen.ernaehrung) || 'alle';
   let dietFallback = false;
   if (ernaehrung !== 'alle'){
-    const ff = frueh.filter(x => rezeptDiaetOk(x.r, ernaehrung));
-    const fm = mittagAlle.filter(x => rezeptDiaetOk(x.r, ernaehrung));
-    const fa = abend.filter(x => rezeptDiaetOk(x.r, ernaehrung));
-    if (ff.length && fm.length && fa.length){ frueh = ff; mittagAlle = fm; abend = fa; }
+    const ff = listen.frueh.filter(x => rezeptDiaetOk(x.r, ernaehrung));
+    const fm = listen.mittagAlle.filter(x => rezeptDiaetOk(x.r, ernaehrung));
+    const fa = listen.abend.filter(x => rezeptDiaetOk(x.r, ernaehrung));
+    if (ff.length && fm.length && fa.length){
+      listen.frueh = ff; listen.mittagAlle = fm; listen.abend = fa;
+      listen.snack = listen.snack.filter(x => rezeptDiaetOk(x.r, ernaehrung));
+    }
     else dietFallback = true;
   }
-  if (!frueh.length || !mittagAlle.length || !abend.length)
-    return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true, dietFallback };
-
-  /* Angebots-Bewertung je Rezept (pro Portion, personenunabhängig):
-     Richtwert gegen bestes aktives Angebot je Zutat.
-     treffer     = Anzahl der Zutaten mit gültigem, günstigerem Angebot
-     ersparnisPP = absolute Ersparnis pro Portion in €
-     effektivPP  = Verbrauchswert pro Portion MIT Angeboten – die
-                   Preisgröße, die der Planer minimiert. */
-  const aktiveAngebote = angeboteAktiv(tage);
-  frueh.concat(mittagAlle).forEach(x => {
-    let richtwert = 0, effektiv = 0, treffer = 0;
-    x.r.zutaten.forEach(zz => {
-      if (zz.menge == null) return;
-      const posten = { menge: zz.menge / x.r.portionen, einheit: zz.einheit, name: zz.name };
-      const rk = kostenZutat(posten);
-      if (rk == null) return;
-      richtwert += rk;
-      let best = null;
-      aktiveAngebote.forEach(a => {
-        if (!angebotPasst(zz.name, a)) return;
-        const k = angebotKosten(posten, a);
-        if (k != null && (best === null || k < best)) best = k;
-      });
-      if (best != null && best < rk){ treffer++; effektiv += best; }
-      else effektiv += rk;
-    });
-    x.treffer = treffer;
-    x.ersparnisPP = Math.max(0, richtwert - effektiv);
-    x.angebotWert = treffer + x.ersparnisPP;
-    x.quote = richtwert > 0 ? Math.max(0, (richtwert - effektiv) / richtwert) : 0;
-    x.effektivPP = Math.max(0, x.kostenPP - x.ersparnisPP);
+  return { listen, dietFallback };
+}
+/* Die beiden Rotations-Menüs berechnen: Menü A = beste Wertung je
+   Slot; Menü B = beste Wertung unter Ausschluss der Gerichte von
+   Menü A (Hauptgerichte müssen wechseln; Frühstück und Snack
+   wechseln mit, wenn es eine Alternative gibt). Ein Snack kommt nur
+   ins Menü, wenn seine Nährstoff-Wertung mindestens 0,2 erreicht. */
+function berechneMenues(tage, personen){
+  const { listen, dietFallback } = planKandidaten(tage, personen);
+  if (!listen.frueh.length || !listen.mittagAlle.length || !listen.abend.length)
+    return { unvollstaendig: true, dietFallback, a: null, b: null };
+  const bester = liste => liste.slice().sort((a, b) =>
+    (b.score - a.score) || (b.wertung - a.wertung) || (a.effektivPP - b.effektivPP) || (b.zufall - a.zufall))[0];
+  const snackAus = (liste, ausgeschlossen) => {
+    const pool = ausgeschlossen ? liste.filter(x => !ausgeschlossen.has(x.r.id)) : liste;
+    if (!pool.length) return null;
+    const s = bester(pool);
+    return (s && s.wertung >= 0.2) ? s : null;
+  };
+  const a = { fruehstueck: bester(listen.frueh), mittag: bester(listen.mittagAlle),
+    abend: bester(listen.abend), snack: snackAus(listen.snack, null) };
+  const ausgeschlossenB = new Set([a.fruehstueck.r.id, a.mittag.r.id, a.abend.r.id]);
+  if (a.snack) ausgeschlossenB.add(a.snack.r.id);
+  const ohneA = liste => liste.filter(x => !ausgeschlossenB.has(x.r.id));
+  const bFrueh = ohneA(listen.frueh), bMittag = ohneA(listen.mittagAlle), bAbend = ohneA(listen.abend);
+  const b = {
+    fruehstueck: bFrueh.length ? bester(bFrueh) : a.fruehstueck,
+    mittag: bMittag.length ? bester(bMittag) : a.mittag,
+    abend: bAbend.length ? bester(bAbend) : a.abend,
+    snack: snackAus(listen.snack, ausgeschlossenB)
+  };
+  return { unvollstaendig: false, dietFallback, a, b };
+}
+function menueIds(menue){
+  if (!menue) return null;
+  return { fruehstueck: menue.fruehstueck.r.id, mittag: menue.mittag.r.id,
+    abend: menue.abend.r.id, snack: menue.snack ? menue.snack.r.id : null };
+}
+function menueEintraegeAusIds(ids, tage, personen){
+  const eintraege = [];
+  (tage || []).forEach(tag => {
+    eintraege.push({ datum: tag.datum, slotId: 'fruehstueck', rezeptId: ids.fruehstueck, portionen: personen });
+    eintraege.push({ datum: tag.datum, slotId: 'mittag', rezeptId: ids.mittag, portionen: personen });
+    eintraege.push({ datum: tag.datum, slotId: 'abend', rezeptId: ids.abend, portionen: personen });
+    if (ids.snack) eintraege.push({ datum: tag.datum, slotId: 'snack', rezeptId: ids.snack, portionen: personen });
   });
-
-  /* Wertungen: MHD (bald ablaufende Lager-Zutaten verwerten), Saison,
-     Eisen/Eiweiß (Plasmaspende-Fokus), Kalorien-Ziel, Favoriten.
-     Daraus der Score: effektivPP minus gedeckelte Abzüge. */
-  const planMonat = start.getMonth() + 1;
-  frueh.concat(mittagAlle).forEach(x => {
-    let mhdTreffer = 0;
-    x.r.zutaten.forEach(zz => {
-      if (!(lagerBestand(zz.name) > 0)) return;
-      const st = ablaufStatus(zz.name, 5);
-      if (st && st.status !== 'ok') mhdTreffer++;
-    });
-    x.mhdTreffer = mhdTreffer;
-    x.saisonTreffer = saisonTreffer(x.r, planMonat);
-    const nb = nahrungsBonusFuer(x.r, personen);
-    x.nahrungsBonus = nb.bonus; x.eisenPP = nb.eisen; x.eiweissPP = nb.eiweiss;
-    x.schlecht = schlechtBewertet(x.r.id);
-    let abzug = nb.bonus
-      + Math.min(mhdTreffer, 2) * 0.08
-      + kalorienBonusFuer(x, personen) * 0.4
-      + Math.min(x.saisonTreffer, 2) * 0.02
-      + favoritenBonus(x.r.id) * 0.04;
-    if (x.schlecht) abzug -= 0.05;
-    x.score = x.effektivPP - Math.min(abzug, PLANER_BONUS_MAX);
+  return eintraege;
+}
+function menueKosten(ids, personen, tage){
+  let summe = 0;
+  ['fruehstueck', 'mittag', 'abend', 'snack'].forEach(slot => {
+    const id = ids[slot]; if (!id) return;
+    const r = rezept(id); if (!r) return;
+    const ad = rezeptAngebotsDaten(r, personen, tage);
+    if (ad) summe += ad.effektivPP * personen * 7;
   });
-
-  /* Rechnerisch günstigste Woche: pro Platz das Gericht mit dem
-     kleinsten Verbrauchswert (mit Angeboten), ohne jede Wertung und
-     ohne Wiederholungs-Deckel. Grundlage für mindestKosten und für
-     den ehrlichen Rückfall bei zu knappem Budget. */
-  function guenstigsteVariante(){
-    const minAus = liste => liste.slice().sort((a, b) =>
-      (a.effektivPP - b.effektivPP) || (b.zufall - a.zufall))[0];
-    const f = minAus(frueh), m = minAus(mittagAlle), a = minAus(abend);
-    const eintraege = [];
-    let kosten = 0;
-    tage.forEach(tag => {
-      eintraege.push({ datum: tag.datum, slotId: 'fruehstueck', rezeptId: f.r.id, portionen: personen });
-      kosten += f.effektivPP * personen;
-      eintraege.push({ datum: tag.datum, slotId: 'mittag', rezeptId: m.r.id, portionen: personen });
-      kosten += m.effektivPP * personen;
-      eintraege.push({ datum: tag.datum, slotId: 'abend', rezeptId: a.r.id, portionen: personen });
-      kosten += a.effektivPP * personen;
-    });
-    return { eintraege, kosten };
-  }
-  const guenstigste = guenstigsteVariante();
-  if (budget < guenstigste.kosten - 1e-9){
-    const nwG = planNaehrwerteProTag(guenstigste.eintraege);
-    return { eintraege: guenstigste.eintraege, kosten: guenstigste.kosten,
-      ueberBudget: true, mindestKosten: guenstigste.kosten, unvollstaendig: false, dietFallback,
-      kalorienProTag: nwG ? nwG.kcal : null,
-      eiweissProTag: nwG ? nwG.eiweiss : null, eisenProTag: nwG ? nwG.eisen : null };
-  }
-
-  /* Auswahl: pro Platz das Gericht mit dem kleinsten Score
-     (günstigster Verbrauchswert, Wertungen als Abzug). Wiederholungen
-     sind ausdrücklich erlaubt – kein Deckel, kein Tages-Verbot. */
-  function waehleBilligste(liste){
-    return liste.slice().sort((a, b) =>
-      (a.score - b.score) || (a.effektivPP - b.effektivPP) || (b.zufall - a.zufall))[0];
-  }
-  const auswahl = [];
-  tage.forEach(tag => {
-    auswahl.push({ datum: tag.datum, slotId: 'fruehstueck', x: waehleBilligste(frueh) });
-    auswahl.push({ datum: tag.datum, slotId: 'mittag', x: waehleBilligste(mittagAlle) });
-    auswahl.push({ datum: tag.datum, slotId: 'abend', x: waehleBilligste(abend) });
+  return Math.round(summe * 100) / 100;
+}
+/* Anzeigewerte eines Menüs: Gerichtsnamen je Slot, Wochenkosten und
+   Ø Nährwerte pro Tag (Eisen, Eiweiß, Vitamin C, Kalorien). */
+function menueWerte(ids, personen, tage){
+  const eintraege = menueEintraegeAusIds(ids, tage, personen);
+  const nw = planNaehrwerteProTag(eintraege);
+  const namen = {};
+  ['fruehstueck', 'mittag', 'abend', 'snack'].forEach(slot => {
+    const r = ids[slot] ? rezept(ids[slot]) : null;
+    namen[slot] = r ? r.name : null;
   });
-  let kosten = auswahl.reduce((summe, p) => summe + p.x.effektivPP * personen, 0);
-
-  /* Budget ist die harte Obergrenze: Sprengt die Score-Auswahl das
-     Budget (nur über die Wertungs-Spielräume möglich), wird schritt-
-     weise der Eintrag mit der größten Ersparnis auf das günstigste
-     Gericht seines Platzes getauscht, bis das Budget passt. Die
-     günstigste Woche liegt an dieser Stelle garantiert im Budget. */
-  for (let schritt = 0; schritt < 40 && kosten > budget + 1e-9; schritt++){
-    let besterTausch = null;
-    auswahl.forEach(p => {
-      const liste = p.slotId === 'fruehstueck' ? frueh : p.slotId === 'abend' ? abend : mittagAlle;
-      const minK = liste.reduce((m, y) => (y.effektivPP < m.effektivPP ? y : m), liste[0]);
-      if (!minK || minK.r.id === p.x.r.id) return;
-      const ersparnis = (p.x.effektivPP - minK.effektivPP) * personen;
-      if (ersparnis <= 0) return;
-      if (!besterTausch || ersparnis > besterTausch.ersparnis)
-        besterTausch = { p, y: minK, ersparnis };
-    });
-    if (!besterTausch) break;
-    kosten -= besterTausch.ersparnis;
-    besterTausch.p.x = besterTausch.y;
-  }
-  if (kosten > budget + 1e-9){
-    /* Sicherheitsnetz (rechnerisch nicht erreichbar): ehrlich die
-       günstigste Woche zurückgeben statt still über Budget zu planen. */
-    const nwG = planNaehrwerteProTag(guenstigste.eintraege);
-    return { eintraege: guenstigste.eintraege, kosten: guenstigste.kosten,
-      ueberBudget: false, mindestKosten: guenstigste.kosten, unvollstaendig: false, dietFallback,
-      kalorienProTag: nwG ? nwG.kcal : null,
-      eiweissProTag: nwG ? nwG.eiweiss : null, eisenProTag: nwG ? nwG.eisen : null };
-  }
-  const eintraegeFertig = auswahl.map(p => ({ datum: p.datum, slotId: p.slotId, rezeptId: p.x.r.id, portionen: personen }));
-  const nwP = planNaehrwerteProTag(eintraegeFertig);
-  const kpt = nwP ? nwP.kcal : planKalorienProTag(eintraegeFertig);
+  return { namen, kosten: menueKosten(ids, personen, tage),
+    kalorienProTag: nw ? nw.kcal : null, eiweissProTag: nw ? nw.eiweiss : null,
+    eisenProTag: nw ? nw.eisen : null, vitCProTag: nw ? nw.vitC : null };
+}
+function isoDatumText(d){
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+/* Stellt sicher, dass eine gültige Rotation gespeichert ist
+   (daten.rotation): Menüs A und B als Rezept-IDs, dazu der Start-
+   Montag der Rotations-Woche 1. Neu berechnet wird nur, wenn es noch
+   keine Rotation gibt, die Personenzahl/Ernährung gewechselt hat oder
+   ein Menü-Gericht nicht mehr existiert. Der Start-Montag bleibt bei
+   Neuberechnungen erhalten, damit das A–B-Muster stabil bleibt. */
+function stelleRotationSicher(tage, personen){
+  const ernaehrung = (daten.einstellungen && daten.einstellungen.ernaehrung) || 'alle';
+  const rot = daten.rotation;
+  const gueltig = !!(rot && rot.menues && rot.menues.a && rot.menues.b &&
+    rot.personen === personen && rot.ernaehrung === ernaehrung &&
+    ['a', 'b'].every(k => ['fruehstueck', 'mittag', 'abend'].every(s => !!rezept(rot.menues[k][s]))));
+  if (gueltig) return { unvollstaendig: false, dietFallback: !!rot.dietFallback, rotation: rot };
+  /* Neuberechnung immer mit den Tagen der ROTATIONS-STARTWOCHE –
+     sonst würden die Menüs bei einem Personen-/Ernährungswechsel
+     mit den Angeboten der gerade angezeigten Woche neu gewürfelt
+     und das A–B-Muster kippte. So sind die Menüs eine stabile
+     Funktion aus Rezeptbasis, Ernährung und Startwoche. */
+  const startDatum = (rot && rot.startIso) ? datumVonText(rot.startIso)
+    : montagVon(tage && tage.length ? tage[0].datum : new Date());
+  const startTage = [];
+  for (let i = 0; i < 7; i++){ const d = new Date(startDatum); d.setDate(d.getDate() + i); startTage.push({ datum: d, name: '' }); }
+  const erg = berechneMenues(startTage, personen);
+  if (erg.unvollstaendig) return { unvollstaendig: true, dietFallback: erg.dietFallback, rotation: null };
+  const startIso = (rot && rot.startIso) || isoDatumText(startDatum);
+  daten.rotation = { startIso, personen, ernaehrung, dietFallback: erg.dietFallback,
+    menues: { a: menueIds(erg.a), b: menueIds(erg.b) } };
+  speichern();
+  return { unvollstaendig: false, dietFallback: erg.dietFallback, rotation: daten.rotation };
+}
+/* 0 = Menü A, 1 = Menü B für die Woche der übergebenen Tage – aus dem
+   gespeicherten Rotations-Start (Montag der Woche 1 = A). Negative
+   Differenzen (Wochen vor dem Start) laufen im selben Muster. */
+function rotationsIndexFuer(tage){
+  const rot = daten.rotation;
+  if (!rot || !rot.startIso) return 0;
+  const start = datumVonText(rot.startIso);
+  const m = montagVon(tage && tage.length ? tage[0].datum : new Date());
+  const diff = Math.round((m - start) / 604800000);
+  return ((diff % 2) + 2) % 2;
+}
+function autoPlanGenerieren(tage, budget, personen){
+  const rot = stelleRotationSicher(tage, personen);
+  if (rot.unvollstaendig || !rot.rotation)
+    return { eintraege: [], kosten: 0, ueberBudget: false, mindestKosten: 0, unvollstaendig: true, dietFallback: rot.dietFallback };
+  const menueKey = rotationsIndexFuer(tage) === 0 ? 'a' : 'b';
+  const ids = rot.rotation.menues[menueKey];
+  const eintraege = menueEintraegeAusIds(ids, tage, personen);
+  const werte = menueWerte(ids, personen, tage);
+  const werteA = menueWerte(rot.rotation.menues.a, personen, tage);
+  const werteB = menueWerte(rot.rotation.menues.b, personen, tage);
+  /* Rechnerisch günstigste Woche – nur noch ehrliche Info-Größe
+     (mindestKosten); das Budget ist keine Auswahl-Sperre mehr. */
+  const { listen } = planKandidaten(tage, personen);
+  const minAus = liste => liste.slice().sort((a, b) => (a.effektivPP - b.effektivPP) || (b.zufall - a.zufall))[0];
+  const mindestKosten = Math.round((minAus(listen.frueh).effektivPP + minAus(listen.mittagAlle).effektivPP +
+    minAus(listen.abend).effektivPP) * personen * 7 * 100) / 100;
+  const nwP = planNaehrwerteProTag(eintraege);
   const zielAktiv = kalorienZiel();
+  /* Wertungs-Statistik für die Erfolgsmeldung: gezählt werden die
+     geplanten Einträge (Menü-Plätze × 7 Tage) mit der jeweiligen
+     Wertung. */
+  const alleKand = listen.frueh.concat(listen.mittagAlle, listen.snack);
+  const menueKand = ['fruehstueck', 'mittag', 'abend', 'snack']
+    .map(s => ids[s] ? alleKand.find(x => x.r.id === ids[s]) : null).filter(Boolean);
   return {
-    eintraege: eintraegeFertig,
-    kosten, ueberBudget: false, mindestKosten: guenstigste.kosten, unvollstaendig: false, dietFallback,
-    /* Aufschlüsselung der Wertungen für die Erfolgsmeldung */
+    eintraege, kosten: werte.kosten,
+    ueberBudget: typeof budget === 'number' && werte.kosten > budget + 1e-9,
+    mindestKosten, unvollstaendig: false, dietFallback: rot.dietFallback,
+    menue: menueKey, menues: { a: werteA, b: werteB },
     statistik: {
-      angebot: auswahl.filter(p => p.x.treffer > 0).length,
-      mhd: auswahl.filter(p => (p.x.mhdTreffer || 0) > 0).length,
-      saison: auswahl.filter(p => (p.x.saisonTreffer || 0) > 0).length,
-      favoriten: auswahl.filter(p => favoritenBonus(p.x.r.id) > 0).length,
-      eisen: auswahl.filter(p => (p.x.nahrungsBonus || 0) >= 0.25).length
+      angebot: menueKand.filter(x => x.treffer > 0).length * 7,
+      mhd: menueKand.filter(x => (x.mhdTreffer || 0) > 0).length * 7,
+      saison: menueKand.filter(x => (x.saisonTreffer || 0) > 0).length * 7,
+      favoriten: menueKand.filter(x => favoritenBonus(x.r.id) > 0).length * 7,
+      eisen: menueKand.filter(x => (x.nahrungsBonus || 0) >= 0.25).length * 7
     },
-    kalorienProTag: kpt,
+    kalorienProTag: nwP ? nwP.kcal : null,
     eiweissProTag: nwP ? nwP.eiweiss : null,
     eisenProTag: nwP ? nwP.eisen : null,
-    kalorienImZiel: (zielAktiv && kpt != null) ? (kpt >= zielAktiv.min && kpt <= zielAktiv.max) : null
+    vitCProTag: nwP ? nwP.vitC : null,
+    kalorienImZiel: (zielAktiv && nwP) ? (nwP.kcal >= zielAktiv.min && nwP.kcal <= zielAktiv.max) : null
   };
 }
+/* Zutaten-Bedarf der beiden Rotations-Menüs für ZWEI Wochen (je Menü
+   7 Tage × Personen), in Basis-Einheiten je Zutat zusammengeführt. */
+function rotationsBedarf2Wochen(){
+  const rot = daten.rotation;
+  if (!rot || !rot.menues) return null;
+  const personen = rot.personen || 1;
+  const bedarf = {};
+  ['a', 'b'].forEach(k => {
+    const ids = rot.menues[k] || {};
+    ['fruehstueck', 'mittag', 'abend', 'snack'].forEach(slot => {
+      const id = ids[slot]; if (!id) return;
+      const r = rezept(id); if (!r) return;
+      const faktor = (7 * personen) / (r.portionen || 1);
+      (r.zutaten || []).forEach(zz => {
+        if (zz.menge == null) return;
+        const b = basisMenge(zz.name, zz.menge * faktor, zz.einheit);
+        if (!b) return;
+        const key = (zz.name || '').toLowerCase();
+        if (!bedarf[key]) bedarf[key] = { name: zz.name, menge: 0, familie: b.familie };
+        if (bedarf[key].familie === b.familie)
+          bedarf[key].menge = Math.round((bedarf[key].menge + b.menge) * 1000) / 1000;
+      });
+    });
+  });
+  return bedarf;
+}
+/* Menge auf ganze Packungen aufrunden (wie die Netto-Rechnung der
+   Einkaufsliste). */
+function mengeAufPackungen(name, menge){
+  const pk = packungFuer(name);
+  if (!pk || !(pk.m > 0)) return Math.round(menge * 100) / 100;
+  return Math.round(Math.ceil(menge / pk.m - 1e-9) * pk.m * 1000) / 1000;
+}
+/* Mindestbestände aller Rotations-Zutaten auf den 2-Wochen-Bedarf
+   setzen (auf Packungen aufgerundet), damit „Grundvorrat ergänzen“
+   genau die Rotations-Zutaten vorschlägt. Bestehende Bestände werden
+   nicht angefasst – nur die Mindestbestände (lagerMeta). Gibt die
+   Anzahl der gesetzten Zutaten zurück. */
+function aktualisiereRotationsMindestbestaende(){
+  const bedarf = rotationsBedarf2Wochen();
+  if (!bedarf) return 0;
+  let n = 0;
+  Object.values(bedarf).forEach(bd => { mindestSetzen(bd.name, mengeAufPackungen(bd.name, bd.menge)); n++; });
+  return n;
+}
+/* Vorratskauf-Vorschläge (mise-v15): Ist eine Rotations-Zutat aktuell
+   im Angebot (echte Preiswirkung: Angebot günstiger als Richtwert),
+   wird vorgeschlagen, wie viel man auf Vorrat kaufen kann: Bedarf pro
+   Woche × Wochen bis zur sinnvollen Lagergrenze – begrenzt durch die
+   Haltbarkeit der Zutat (Trockenwaren/TK/UHT lang, Frischware kurz),
+   höchstens 26 Wochen. Formel und Grenze stehen in der Anzeige;
+   es ist ein Vorschlag, keine Kaufgarantie. */
+function vorratskaufVorschlaege(tage){
+  const bedarf = rotationsBedarf2Wochen();
+  if (!bedarf) return [];
+  const t = (tage && tage.length) ? tage : angezeigteTage();
+  const liste = [];
+  Object.values(bedarf).forEach(bd => {
+    const wochenBedarf = bd.menge / 2;
+    if (!(wochenBedarf > 0)) return;
+    const pk = packungFuer(bd.name);
+    const posten = { name: bd.name, menge: pk.m, einheit: basisFamilie(bd.name) || bd.familie };
+    const rw = kostenZutat(posten);
+    const best = bestesAngebot(posten, t);
+    if (!best || rw == null || !(best.kosten < rw - 1e-9)) return;
+    const haltTage = haltbarkeitTage(bd.name);
+    let wochen = Math.floor(haltTage / 7);
+    wochen = Math.max(1, Math.min(wochen, 26));
+    const packungen = Math.max(1, Math.ceil((wochenBedarf * wochen) / pk.m - 1e-9));
+    liste.push({ name: bd.name, laden: best.angebot.laden, produkt: best.angebot.produkt,
+      preis: best.angebot.preis, angebotMenge: best.angebot.menge, angebotEinheit: best.angebot.einheit || '',
+      gueltigBis: best.angebot.gueltigBis, wochen, haltbarkeitTage: haltTage,
+      bedarfProWoche: wochenBedarf, familie: bd.familie, packungen,
+      packungM: pk.m, packungB: pk.b });
+  });
+  return liste.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+/* Rotations-Box im Planer: welches Menü diese Woche gilt und beide
+   Menüs im Überblick (Gerichte, Ø Nährwerte pro Tag, Wochenkosten). */
+function zeigeRotationsBox(){
+  const box = document.getElementById('rotations-box');
+  if (!box) return;
+  const rot = daten.rotation;
+  if (!rot || !rot.menues){
+    box.innerHTML = '<h4>🔄 2-Wochen-Rotation (Nährstoff-Maximum)</h4><p class="budget-hinweis">Noch keine Menüs berechnet – der Auto-Planer legt Menü A und B beim ersten Planen fest: eine Woche Menü A, die nächste Menü B, dann wieder A. Auswahl nach maximalem Eisen, Eiweiß und Vitamin C.</p>';
+    return;
+  }
+  const tage = angezeigteTage();
+  const idx = rotationsIndexFuer(tage);
+  const personen = rot.personen || 1;
+  const fmtWert = (w, einheit) => w == null ? '–' : String(w).replace('.', ',') + ' ' + einheit;
+  const menueBlock = (titel, w, aktiv) =>
+    '<div class="budget-zeile"><span>' + titel + (aktiv ? ' · <strong>diese Woche</strong>' : '') + '</span><strong>' +
+    esc(w.namen.fruehstueck || '–') + ' · ' + esc(w.namen.mittag || '–') + ' · ' + esc(w.namen.abend || '–') +
+    (w.namen.snack ? ' · Snack: ' + esc(w.namen.snack) : '') + '</strong></div>' +
+    '<div class="budget-zeile"><span>Ø pro Tag: Eisen ' + fmtWert(w.eisenProTag, 'mg') + ' · Eiweiß ' + fmtWert(w.eiweissProTag, 'g') + ' · Vitamin C ' + fmtWert(w.vitCProTag, 'mg') + '</span><strong>ca. ' + euro(w.kosten) + ' / Woche</strong></div>';
+  box.innerHTML = '<h4>🔄 2-Wochen-Rotation (Nährstoff-Maximum)</h4>' +
+    '<p class="budget-hinweis">Jede Woche gibt es ein festes Menü (jeden Tag dasselbe), im Wechsel A–B–A–B. Für die angezeigte Woche gilt <strong>Menü ' + (idx === 0 ? 'A' : 'B') + '</strong>. Auswahl nach maximalem Eisen, Eiweiß und Vitamin C; Kosten sind Richtwerte/Schätzungen. Orientierung (keine medizinische Beratung): Eisen ca. 10 mg/Tag, Vitamin C ca. 110 mg/Tag (DGE, Männer).</p>' +
+    menueBlock('Menü A', menueWerte(rot.menues.a, personen, tage), idx === 0) +
+    menueBlock('Menü B', menueWerte(rot.menues.b, personen, tage), idx === 1);
+}
+/* „2-Wochen-Basis“ im Lager: welche Zutaten die Rotation braucht,
+   Bedarf je 2 Wochen, Mindestbestand und aktueller Bestand. */
+function zeigeZweiWochenBasis(){
+  const box = document.getElementById('zwei-wochen-basis');
+  if (!box) return;
+  const bedarf = rotationsBedarf2Wochen();
+  if (!bedarf || !Object.keys(bedarf).length){
+    box.innerHTML = '<h4>🔄 2-Wochen-Basis (Rotation)</h4><p class="budget-hinweis">Noch keine Rotation berechnet – sobald der Auto-Planer Menü A und B festgelegt hat, stehen hier die Zutaten für zwei Wochen.</p>';
+    return;
+  }
+  const fmt = (m, fam) => { const z = anzeigeMenge(m, fam); return zahl(z.menge) + (z.einheit ? ' ' + z.einheit : ''); };
+  const zeilen = Object.values(bedarf).sort((a, b) => a.name.localeCompare(b.name, 'de')).map(bd =>
+    '<div class="budget-zeile"><span>' + esc(bd.name) + '</span><strong>Bedarf ' + fmt(bd.menge, bd.familie) +
+    ' · Mindestbestand ' + fmt(mindestFuer(bd.name), bd.familie) + ' · im Lager ' + fmt(lagerBestand(bd.name), bd.familie) + '</strong></div>').join('');
+  box.innerHTML = '<h4>🔄 2-Wochen-Basis (Rotation)</h4>' +
+    '<p class="budget-hinweis">Diese Zutaten brauchen Menü A und Menü B zusammen für zwei Wochen. Die Mindestbestände sind auf diesen 2-Wochen-Bedarf gesetzt (auf ganze Packungen aufgerundet) – „Grundvorrat ergänzen“ schlägt sie vor, wenn dein Bestand darunter fällt.</p>' +
+    zeilen +
+    '<button type="button" class="knopf sekundaer klein" data-aktion="rotation-mindest">Mindestbestände aus Rotation aktualisieren</button>';
+  const knopf = box.querySelector('[data-aktion="rotation-mindest"]');
+  if (knopf) knopf.addEventListener('click', () => {
+    const n = aktualisiereRotationsMindestbestaende();
+    zeigeLager();
+    alert('Mindestbestände für ' + n + ' Rotations-Zutaten auf den 2-Wochen-Bedarf gesetzt.');
+  });
+}
+/* Vorratskauf-Box in der Einkaufsliste (siehe vorratskaufVorschlaege). */
+function zeigeVorratskauf(){
+  const box = document.getElementById('vorratskauf-box');
+  if (!box) return;
+  if (!daten.rotation || !daten.rotation.menues){ box.innerHTML = ''; return; }
+  const vorschlaege = vorratskaufVorschlaege(angezeigteTage());
+  if (!vorschlaege.length){
+    box.innerHTML = '<p class="angebote-summary">🛒 Vorratskauf: Aktuell ist keine Rotations-Zutat günstiger im Angebot – kein Vorratskauf-Vorschlag.</p>';
+    return;
+  }
+  const fmt = (m, fam) => { const z = anzeigeMenge(m, fam); return zahl(z.menge) + (z.einheit ? ' ' + z.einheit : ''); };
+  box.innerHTML = '<div class="vorratskauf-box"><h4>🛒 Vorratskauf-Vorschläge (Rotations-Zutaten im Angebot)</h4>' +
+    vorschlaege.map(v => '<p class="vorratskauf-zeile"><strong>' + esc(v.name) + '</strong> bei ' + esc(v.laden) +
+      ' im Angebot (' + esc(v.produkt) + ', ' + euro(v.preis) + (v.angebotMenge ? ' je ' + zahl(v.angebotMenge) + ' ' + esc(v.angebotEinheit) : '') + '). ' +
+      'Bedarf ca. ' + fmt(v.bedarfProWoche, v.familie) + ' pro Woche · hält ca. ' + v.haltbarkeitTage + ' Tage → Vorrat für ' + v.wochen +
+      (v.wochen === 1 ? ' Woche' : ' Wochen') + ' sinnvoll: <strong>' + v.packungen + '× ' + esc(v.packungB) + ' à ' + fmt(v.packungM, v.familie) + '</strong>. ' +
+      '<span class="angebote-stand">Vorschlag auf Basis von Bedarf und Haltbarkeit – keine Kaufgarantie. Preise sind Angebots-/Richtwerte.</span></p>').join('') +
+    '</div>';
+}
+
 /* ---------- Zustand ---------- */
 /* Der Plan wird pro Kalenderwoche gespeichert: daten.wochen['2026-W52'] =
    { plan:{}, erledigt:{}, manuell:[] }. So bleiben alte Wochen einsehbar und
@@ -2515,6 +2751,27 @@ function normalisieren(d){
     d.einstellungen.personen = 1;
     d.einstellungen.personenStandard1 = true;
   }
+  /* mise-v15: Haferflocken-Presets deaktivieren (bei jedem Laden,
+     idempotent) und angepasste Presets einmalig ersetzen. Bestehende
+     Wochenpläne und Lager-Bestände werden dabei NICHT angefasst. */
+  if (!Array.isArray(d.entferntePresets)){
+    const vorhandeneIds = new Set(d.rezepte.map(r => r.id));
+    d.entferntePresets = ALT_PRESET_IDS.filter(id => !vorhandeneIds.has(id));
+  }
+  DEAKTIVIERTE_PRESETS.forEach(id => {
+    if (!d.entferntePresets.includes(id)) d.entferntePresets.push(id);
+  });
+  d.rezepte = d.rezepte.filter(r => !DEAKTIVIERTE_PRESETS.includes(r.id));
+  MIGRATION_V15_IDS.forEach(id => {
+    const idx = d.rezepte.findIndex(r => r.id === id);
+    if (idx < 0) return;
+    const alt = d.rezepte[idx];
+    const hatAlt = (alt.zutaten || []).some(zz => ['haferflocken', 'knuspermüsli'].includes((zz.name || '').toLowerCase()));
+    if (!hatAlt) return;
+    const neu = BEISPIEL_REZEPTE.find(p => p.id === id);
+    if (neu) d.rezepte[idx] = JSON.parse(JSON.stringify(neu));
+  });
+  if (!d.rotation || typeof d.rotation !== 'object' || Array.isArray(d.rotation)) d.rotation = null;
   if (d.seedVersion !== SEED_VERSION){
     const vorhanden = new Set(d.rezepte.map(r => r.id));
     if (!Array.isArray(d.entferntePresets)){
@@ -2685,7 +2942,8 @@ function zeigeBudgetUebersicht(){
   const nahrZeile = b.kalorien
     ? '<div class="budget-zeile"><span>Eiweiß (Plasmaspende-Fokus)</span><strong>Ø ca. ' + b.eiweissProTag.toLocaleString('de-DE') + ' g pro Tag</strong></div>' +
       '<div class="budget-zeile"><span>Eisen (Plasmaspende-Fokus)</span><strong>Ø ca. ' + String(b.eisenProTag).replace('.', ',') + ' mg pro Tag</strong></div>' +
-      '<p class="budget-hinweis">Orientierung (keine medizinische Beratung): Eisen-Richtwert für Männer ca. 10 mg/Tag (DGE), Eiweiß ca. 0,8–1,2 g je kg Körpergewicht und Tag. Alle Nährwerte sind Richtwerte/Schätzungen.</p>'
+      '<div class="budget-zeile"><span>Vitamin C (Plasmaspende-Fokus)</span><strong>Ø ca. ' + b.vitCProTag.toLocaleString('de-DE') + ' mg pro Tag</strong></div>' +
+      '<p class="budget-hinweis">Orientierung (keine medizinische Beratung): Eisen-Richtwert für Männer ca. 10 mg/Tag und Vitamin C ca. 110 mg/Tag (DGE), Eiweiß ca. 0,8–1,2 g je kg Körpergewicht und Tag. Alle Nährwerte sind Richtwerte/Schätzungen.</p>'
     : '';
   box.innerHTML =
     '<h4>💰 Budget-Übersicht dieser Woche</h4>' +
@@ -2723,6 +2981,7 @@ function zeigePlaner(){
     }
   }
   zeigeBudgetUebersicht();
+  zeigeRotationsBox();
   zeigeVorlagen();
   /* Auto-Planer-Felder mit den gespeicherten Werten synchronisieren */
   const bFeld = document.getElementById('ap-budget'), pFeld = document.getElementById('ap-personen');
@@ -2802,20 +3061,20 @@ document.getElementById('auto-plan').addEventListener('click', () => {
     return;
   }
   erg.eintraege.forEach(e => setzePlanEintrag(e.datum, e.slotId, { rezeptId: e.rezeptId, portionen: e.portionen }));
+  const mindestGesetzt = aktualisiereRotationsMindestbestaende();
   speichern(); zeigePlaner(); zeigeListe(); zeigeBadge();
   const bu = budgetUebersicht();
-  if (erg.ueberBudget){
-    info.textContent = '⚠️ Budget zu knapp: Selbst die günstigste sinnvolle Woche hat einen Verbrauchswert von ca. ' + euro(erg.mindestKosten) +
-      ' (Richtwerte). Eingeplant wurde diese günstigste Variante – für ' + personen + (personen === 1 ? ' Person' : ' Personen') +
-      ' wären als Verbrauchswert also mindestens ca. ' + euro(erg.mindestKosten) + ' nötig statt der eingestellten ' + euro(budget) + '.';
-  } else {
-    info.textContent = '✅ Plan erstellt für ' + personen + (personen === 1 ? ' Person' : ' Personen') +
-      '. Gesamtkosten (Verbrauchswert mit Angeboten): ca. ' + euro(erg.kosten) + ' von ' + euro(budget) + ' Budget (Richtwerte/Schätzung' +
-      (bu.ersparnis > 0.005 ? ', aktuelle Angebote eingerechnet' : '') +
-      '). An der Kasse wären es ca. ' + euro(bu.kassenpreis) + ' (ganze Packungen – der Rest bleibt als Vorrat).' +
-      (erg.eiweissProTag != null ? ' Ø Eiweiß: ca. ' + erg.eiweissProTag + ' g/Tag · Ø Eisen: ca. ' + String(erg.eisenProTag).replace('.', ',') + ' mg/Tag (Richtwerte – Orientierung: Eisen ca. 10 mg/Tag für Männer, DGE).' : '') +
-      ' Der Planer hat die günstigsten Gerichte gewählt – Wiederholungen sind möglich und gewollt.';
-  }
+  const menueName = erg.menue === 'b' ? 'B' : 'A';
+  info.textContent = '✅ Rotations-Menü ' + menueName + ' eingeplant für ' + personen + (personen === 1 ? ' Person' : ' Personen') +
+    ' – diese Woche gilt Menü ' + menueName + ' (jeden Tag dasselbe Menü, im Wechsel A–B–A–B). Auswahl nach Nährstoff-Maximum: Eisen, Eiweiß und Vitamin C.' +
+    (erg.eiweissProTag != null ? ' Ø Eiweiß: ca. ' + erg.eiweissProTag + ' g/Tag · Ø Eisen: ca. ' + String(erg.eisenProTag).replace('.', ',') + ' mg/Tag · Ø Vitamin C: ca. ' + erg.vitCProTag + ' mg/Tag (Richtwerte – Orientierung, keine medizinische Beratung: Eisen ca. 10 mg/Tag, Vitamin C ca. 110 mg/Tag für Männer, DGE).' : '') +
+    ' Wochenkosten (Verbrauchswert mit Angeboten): ca. ' + euro(erg.kosten) + ' (Richtwerte/Schätzung' +
+    (bu.ersparnis > 0.005 ? ', aktuelle Angebote eingerechnet' : '') +
+    '). An der Kasse wären es ca. ' + euro(bu.kassenpreis) + ' (ganze Packungen – der Rest bleibt als Vorrat).' +
+    (erg.ueberBudget
+      ? ' ⚠️ Hinweis: Die Wochenkosten liegen über deinem eingestellten Budget von ' + euro(budget) + ' – das Budget ist nur noch eine Warnung, keine Sperre mehr (du wolltest das Nährstoff-Maximum statt des billigsten Plans).'
+      : ' Dein Budget von ' + euro(budget) + ' wird eingehalten.') +
+    (mindestGesetzt ? ' Die Lager-Mindestbestände wurden auf den 2-Wochen-Bedarf der Rotation gesetzt (' + mindestGesetzt + ' Zutaten).' : '');
   if (erg.statistik){
     const s = erg.statistik, teile = [];
     if (s.eisen) teile.push(s.eisen + '× eisen-/eiweißreich');
@@ -3073,7 +3332,7 @@ function zeigeDetail(){
   const saisonZutaten = r.zutaten.filter(zz => hatSaison(zz.name, new Date().getMonth() + 1)).map(zz => zz.name);
   const nw = naehrwerteRezept(r, detailPortionen);
   const nwZeile = nw
-    ? `<p class="kosten-zeile">🔥 Nährwerte: ca. ${Math.round(nw.kcal / detailPortionen)} kcal pro Portion · Eiweiß ca. ${Math.round(nw.eiweiss / detailPortionen)} g · Eisen ca. ${Math.round((nw.eisen / detailPortionen) * 10) / 10} mg · Fett ca. ${Math.round(nw.fett / detailPortionen)} g · Kohlenhydrate ca. ${Math.round(nw.kh / detailPortionen)} g <span class="kosten-hinweis">(Richtwerte aus Standard-Nährwerttabellen, z. B. Bundeslebensmittelschlüssel – Schätzung, keine Laborwerte. Eisen und Eiweiß zählen wegen deiner Plasmaspenden extra.)</span></p>`
+    ? `<p class="kosten-zeile">🔥 Nährwerte: ca. ${Math.round(nw.kcal / detailPortionen)} kcal pro Portion · Eiweiß ca. ${Math.round(nw.eiweiss / detailPortionen)} g · Eisen ca. ${Math.round((nw.eisen / detailPortionen) * 10) / 10} mg · Vitamin C ca. ${Math.round(nw.vitC / detailPortionen)} mg · Fett ca. ${Math.round(nw.fett / detailPortionen)} g · Kohlenhydrate ca. ${Math.round(nw.kh / detailPortionen)} g <span class="kosten-hinweis">(Richtwerte aus Standard-Nährwerttabellen, z. B. Bundeslebensmittelschlüssel – Schätzung, keine Laborwerte. Eisen, Eiweiß und Vitamin C zählen wegen deiner Plasmaspenden extra. Orientierung, keine medizinische Beratung: Eisen ca. 10 mg/Tag, Vitamin C ca. 110 mg/Tag für Männer, DGE.)</span></p>`
     : '';
   const deckung = lagerAbdeckung(r, detailPortionen);
   const lagerZeile = `<p class="kosten-zeile">🗄️ Lager-Abdeckung (für ${detailPortionen} Portionen): Du hast ${deckung.vorhanden} von ${deckung.gesamt} Zutaten` +
@@ -3386,6 +3645,8 @@ function zeigeListe(){
       infoBox.innerHTML = '<p class="angebote-summary">' + zeile + '<br><span class="angebote-stand">' + standText + ' · Alle Preise sind Richtwerte/Schätzungen – regionale Abweichungen möglich. Ein Angebot zählt für die Woche, wenn es an mindestens 3 Tagen der Woche gilt oder bis mindestens zur Wochenmitte läuft.</span></p>';
     }
   }
+  /* Vorratskauf-Vorschläge (mise-v15): Rotations-Zutaten im Angebot */
+  zeigeVorratskauf();
   /* Preisvergleich (Punkt 15): ehrlich nur über Artikel mit Angeboten */
   const kvBox = document.getElementById('korb-vergleich');
   if (kvBox){
@@ -3621,6 +3882,7 @@ let lagerAnsicht = 'gang';
 function zeigeLager(){
   const box = document.getElementById('lager-inhalt');
   if (!box) return;
+  zeigeZweiWochenBasis();
   zeigeAblaufBox();
   zeigeWegwerfBox();
   const suche = lagerSuche.trim().toLowerCase();
