@@ -753,7 +753,7 @@ function rezeptKosten(r, zielPortionen){
 /* Eingebaute Fallback-Kopie der angebote.json (Stand der Auslieferung).
    Die App lädt zur Laufzeit die aktuelle angebote.json vom Server und
    ersetzt diese Kopie; offline oder bei Ladefehlern gilt die Kopie. */
-const ANGEBOTE_FALLBACK = { stand:'2026-12-19', angebote:[
+const ANGEBOTE_FALLBACK = { stand:'2026-12-21', angebote:[
   { laden:"Aldi Nord", produkt:"Frisches gemischtes Hackfleisch", preis:4.99, menge:1000, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:null, stichwoerter:["hackfleisch","hack"], nicht:["gehackte"] },
   { laden:"Aldi Nord", produkt:"Barilla Pasta (1-kg-Packung)", preis:1.39, menge:1000, einheit:"g", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:3.99, stichwoerter:["nudel"], nicht:["mie","ramen","reisnudel","suppennudel","china"] },
   { laden:"Aldi Nord", produkt:"Weihenstephan Frische Milch (1 l)", preis:0.95, menge:1000, einheit:"ml", gueltigVon:"2026-12-14", gueltigBis:"2026-12-19", normalpreis:1.49, stichwoerter:["milch"], nicht:["kokos","milchreis"] },
