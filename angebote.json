@@ -2,93 +2,67 @@
   "angebote": [
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Aldi Nord",
       "menge": 1000,
-      "nicht": [
-        "gehackte"
-      ],
-      "normalpreis": null,
-      "preis": 4.99,
-      "produkt": "Frisches gemischtes Hackfleisch",
-      "stichwoerter": [
-        "hackfleisch",
-        "hack"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Aldi Nord",
-      "menge": 1000,
-      "nicht": [
-        "mie",
-        "ramen",
-        "reisnudel",
-        "suppennudel",
-        "china"
-      ],
-      "normalpreis": 3.99,
-      "preis": 1.39,
-      "produkt": "Barilla Pasta (1-kg-Packung)",
-      "stichwoerter": [
-        "nudel"
-      ]
-    },
-    {
-      "einheit": "ml",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Aldi Nord",
-      "menge": 1000,
-      "nicht": [
-        "kokos",
-        "milchreis"
-      ],
-      "normalpreis": 1.49,
-      "preis": 0.95,
-      "produkt": "Weihenstephan Frische Milch (1 l)",
-      "stichwoerter": [
-        "milch"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Aldi Nord",
-      "menge": 250,
-      "nicht": [
-        "erdnuss"
-      ],
-      "normalpreis": 3.59,
-      "preis": 1.39,
-      "produkt": "Meggle Feine Butter (250 g)",
-      "stichwoerter": [
-        "butter"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Aldi Nord",
-      "menge": 500,
       "nicht": [],
       "normalpreis": null,
-      "preis": 2.99,
-      "produkt": "Milsani Reibekäse XXL (500 g)",
+      "preis": 1.59,
+      "produkt": "Zucchini (1-kg-Netz)",
       "stichwoerter": [
-        "geriebener käse",
-        "reibekäse"
+        "zucchini"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Aldi Nord",
+      "menge": 500,
+      "nicht": [
+        "gewürz"
+      ],
+      "normalpreis": null,
+      "preis": 1.59,
+      "produkt": "Mini-Gurken (500-g-Netz)",
+      "stichwoerter": [
+        "gurke"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Aldi Nord",
+      "menge": 1000,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 0.99,
+      "produkt": "Rote Zwiebeln (1-kg-Netz)",
+      "stichwoerter": [
+        "zwiebel"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Aldi Nord",
+      "menge": 1000,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.11,
+      "produkt": "Speisemöhren (1-kg-Beutel)",
+      "stichwoerter": [
+        "karotte",
+        "möhre"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Aldi Nord",
       "menge": 1500,
       "nicht": [
@@ -102,60 +76,89 @@
       ]
     },
     {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
+      "einheit": "Stück",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Aldi Nord",
-      "menge": 2000,
+      "menge": 1,
       "nicht": [],
-      "normalpreis": null,
-      "preis": 1.11,
-      "produkt": "Speisemöhren (2 kg)",
+      "normalpreis": 0.25,
+      "preis": 0.22,
+      "produkt": "Kiwi grün (Stück)",
       "stichwoerter": [
-        "karotte",
-        "möhre"
+        "kiwi"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Aldi Nord",
       "menge": 500,
       "nicht": [],
-      "normalpreis": 1.19,
-      "preis": 0.99,
-      "produkt": "Cucina Nobile Lasagneblätter (500 g)",
+      "normalpreis": null,
+      "preis": 1.99,
+      "produkt": "Helle Tafeltrauben kernlos (500-g-Schale)",
       "stichwoerter": [
-        "lasagne"
+        "trauben",
+        "weintrauben"
+      ]
+    },
+    {
+      "einheit": "Stück",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Aldi Nord",
+      "menge": 4,
+      "nicht": [],
+      "normalpreis": 1.79,
+      "preis": 1.39,
+      "produkt": "Limetten (4er-Netz)",
+      "stichwoerter": [
+        "limette"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Aldi Nord",
-      "menge": 300,
+      "menge": 1000,
+      "nicht": [],
+      "normalpreis": 2.99,
+      "preis": 1.99,
+      "produkt": "Mandarinen lose (1 kg)",
+      "stichwoerter": [
+        "mandarine"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Aldi Nord",
+      "menge": 1000,
       "nicht": [
-        "seelachs"
+        "mus"
       ],
       "normalpreis": null,
-      "preis": 4.79,
-      "produkt": "Lachsfiletportionen (300 g)",
+      "preis": 1.49,
+      "produkt": "Braeburn Äpfel (1 kg)",
       "stichwoerter": [
-        "lachs"
+        "apfel",
+        "äpfel"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Aldi Nord",
-      "menge": 600,
+      "menge": 500,
       "nicht": [],
-      "normalpreis": null,
-      "preis": 9.99,
-      "produkt": "Black-Angus-Rindergulasch (600 g)",
+      "normalpreis": 7.79,
+      "preis": 5.99,
+      "produkt": "Rindergulasch frisch (500-g-Packung)",
       "stichwoerter": [
         "rindfleisch",
         "gulasch"
@@ -163,52 +166,51 @@
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Aldi Nord",
-      "menge": 500,
-      "nicht": [],
-      "normalpreis": 1.49,
-      "preis": 0.99,
-      "produkt": "Zitronen (500-g-Netz)",
-      "stichwoerter": [
-        "zitrone"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Aldi Nord",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Lidl",
       "menge": 200,
       "nicht": [],
-      "normalpreis": 1.99,
-      "preis": 0.88,
-      "produkt": "Arla Buko Frischkäse (200 g)",
+      "normalpreis": null,
+      "preis": 1.99,
+      "produkt": "Milbona Selection Raclette Käse (200 g)",
       "stichwoerter": [
-        "frischkäse"
+        "käse"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Lidl",
-      "menge": 700,
-      "nicht": [
-        "seelachs"
-      ],
+      "menge": 200,
+      "nicht": [],
       "normalpreis": null,
-      "preis": 7.99,
-      "produkt": "Deluxe Wildlachsfilet (700 g)",
+      "preis": 2.99,
+      "produkt": "Emmi Raclette Classic (200 g)",
       "stichwoerter": [
-        "lachs"
+        "käse"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Lidl",
+      "menge": 200,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.99,
+      "produkt": "Dulano Delikatess Bacon XXL (200 g)",
+      "stichwoerter": [
+        "speck",
+        "bacon"
       ]
     },
     {
       "einheit": "ml",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Lidl",
       "menge": 1000,
       "nicht": [
@@ -216,103 +218,590 @@
         "milchreis"
       ],
       "normalpreis": null,
-      "preis": 0.79,
-      "produkt": "Bärenmarke Haltbare Milch (1 l)",
+      "preis": 1.15,
+      "produkt": "Bioland haltbare Milch 1,5 % (1 l)",
       "stichwoerter": [
         "milch"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Lidl",
-      "menge": 1500,
-      "nicht": [
-        "gehackte"
-      ],
+      "menge": 200,
+      "nicht": [],
       "normalpreis": null,
-      "preis": 7.49,
-      "produkt": "Frisches gemischtes Hackfleisch (1,5 kg)",
+      "preis": 2.49,
+      "produkt": "Bioland Landkäse oder Gouda (200 g)",
       "stichwoerter": [
-        "hackfleisch",
-        "hack"
+        "käse",
+        "gouda"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Lidl",
-      "menge": 600,
+      "menge": 200,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 2.99,
+      "produkt": "Mini Babybel Original (10er-Netz, 200 g)",
+      "stichwoerter": [
+        "käse"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Lidl",
+      "menge": 379,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.99,
+      "produkt": "Milram Frühlingsquark (379 g)",
+      "stichwoerter": [
+        "quark"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 1000,
       "nicht": [
         "keulen",
         "schenkel"
       ],
-      "normalpreis": null,
-      "preis": 4.99,
-      "produkt": "Frische Hähnchenbrustfilets (600 g)",
+      "normalpreis": 9.99,
+      "preis": 8.19,
+      "produkt": "Hähnchen-Brustfilet XXL (1 kg)",
       "stichwoerter": [
         "hähnchen"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Netto Marken-Discount",
-      "menge": 250,
+      "menge": 100,
+      "nicht": [],
+      "normalpreis": 1.79,
+      "preis": 1.49,
+      "produkt": "Rouladen vom Rind (Preis je 100 g)",
+      "stichwoerter": [
+        "rouladen",
+        "rindfleisch"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 400,
+      "nicht": [],
+      "normalpreis": 3.79,
+      "preis": 3.29,
+      "produkt": "Kasseler-Minutensteak (400 g)",
+      "stichwoerter": [
+        "kassler",
+        "kasseler"
+      ]
+    },
+    {
+      "einheit": "ml",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 1000,
+      "nicht": [
+        "kokos",
+        "milchreis"
+      ],
+      "normalpreis": 1.59,
+      "preis": 1.11,
+      "produkt": "Bärenmarke Frische Milch (1 l)",
+      "stichwoerter": [
+        "milch"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 400,
       "nicht": [
         "erdnuss"
       ],
-      "normalpreis": null,
-      "preis": 0.88,
-      "produkt": "Sachsenmilch Unsere Butter (250 g)",
+      "normalpreis": 3.99,
+      "preis": 1.99,
+      "produkt": "Meggle Streichzart XXL (400 g)",
       "stichwoerter": [
         "butter"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Netto Marken-Discount",
-      "menge": 800,
-      "nicht": [
-        "gehackte"
-      ],
-      "normalpreis": 6.49,
-      "preis": 5.29,
-      "produkt": "GUT PONHOLZ Hackfleisch gemischt (800 g)",
+      "menge": 400,
+      "nicht": [],
+      "normalpreis": 1.99,
+      "preis": 1.69,
+      "produkt": "Champignons weiß (400-g-Schale)",
       "stichwoerter": [
-        "hackfleisch",
-        "hack"
+        "champignon"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Netto Marken-Discount",
+      "menge": 1000,
+      "nicht": [
+        "süß"
+      ],
+      "normalpreis": 2.29,
+      "preis": 1.99,
+      "produkt": "Speisekartoffeln Baby Potatoes (1-kg-Schale)",
+      "stichwoerter": [
+        "kartoffel"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 400,
+      "nicht": [
+        "keulen",
+        "schenkel"
+      ],
+      "normalpreis": 4.99,
+      "preis": 3.79,
+      "produkt": "Hähnchen-Raclette Ministeaks (400 g)",
+      "stichwoerter": [
+        "hähnchen"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 400,
+      "nicht": [
+        "keulen",
+        "schenkel"
+      ],
+      "normalpreis": 4.99,
+      "preis": 3.79,
+      "produkt": "Hähnchen-Geschnetzeltes natur (400 g)",
+      "stichwoerter": [
+        "hähnchen"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 400,
+      "nicht": [],
+      "normalpreis": 2.89,
+      "preis": 2.49,
+      "produkt": "Hofmaier Wiener Würstchen (2×200 g)",
+      "stichwoerter": [
+        "wiener"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 540,
+      "nicht": [],
+      "normalpreis": 3.79,
+      "preis": 2.99,
+      "produkt": "Bardeau Bratwurst (540 g)",
+      "stichwoerter": [
+        "bratwurst"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 300,
+      "nicht": [
+        "passierte",
+        "gehackte"
+      ],
+      "normalpreis": 2.79,
+      "preis": 1.49,
+      "produkt": "Mini Pflaumen Rispentomaten (300-g-Schale)",
+      "stichwoerter": [
+        "tomaten"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 1000,
+      "nicht": [],
+      "normalpreis": 1.29,
+      "preis": 1.0,
+      "produkt": "Bananen (1 kg)",
+      "stichwoerter": [
+        "banane"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 1000,
+      "nicht": [],
+      "normalpreis": 1.69,
+      "preis": 1.39,
+      "produkt": "Birnen (1-kg-Schale)",
+      "stichwoerter": [
+        "birne"
+      ]
+    },
+    {
+      "einheit": "Stück",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 1,
+      "nicht": [],
+      "normalpreis": 0.85,
+      "preis": 0.59,
+      "produkt": "Kohlrabi (Stück)",
+      "stichwoerter": [
+        "kohlrabi"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 400,
+      "nicht": [],
+      "normalpreis": 1.69,
+      "preis": 1.49,
+      "produkt": "Mondo Italiano Frische Tortelloni (400 g)",
+      "stichwoerter": [
+        "tortelloni"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 200,
+      "nicht": [],
+      "normalpreis": 1.49,
+      "preis": 1.29,
+      "produkt": "Hofmaier Kochhinterschinken (200 g)",
+      "stichwoerter": [
+        "kochschinken"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto Marken-Discount",
+      "menge": 175,
+      "nicht": [],
+      "normalpreis": 3.39,
+      "preis": 1.79,
+      "produkt": "Bergader Almzeit Weichkäse (175 g)",
+      "stichwoerter": [
+        "käse"
+      ]
+    },
+    {
+      "einheit": "Stück",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Kaufland",
+      "menge": 1,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.49,
+      "produkt": "Avocado Hass (Stück)",
+      "stichwoerter": [
+        "avocado"
+      ]
+    },
+    {
+      "einheit": "Stück",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Kaufland",
+      "menge": 1,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 0.99,
+      "produkt": "Granatapfel (Stück)",
+      "stichwoerter": [
+        "granatapfel"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Kaufland",
       "menge": 500,
       "nicht": [],
-      "normalpreis": 5.79,
-      "preis": 4.49,
-      "produkt": "GUT PONHOLZ Rinder-Hackfleisch (500 g)",
+      "normalpreis": null,
+      "preis": 2.22,
+      "produkt": "Rote Tafeltrauben (500-g-Pack)",
+      "stichwoerter": [
+        "trauben",
+        "weintrauben"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Kaufland",
+      "menge": 300,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.99,
+      "produkt": "Rote Kiwis (300-g-Pack)",
+      "stichwoerter": [
+        "kiwi"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Kaufland",
+      "menge": 300,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 3.99,
+      "produkt": "Kulturheidelbeeren (300-g-Packung)",
+      "stichwoerter": [
+        "beeren",
+        "heidelbeeren"
+      ]
+    },
+    {
+      "einheit": "Stück",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Kaufland",
+      "menge": 1,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 2.99,
+      "produkt": "Ananas XXL (Stück)",
+      "stichwoerter": [
+        "ananas"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Edeka",
+      "menge": 100,
+      "nicht": [],
+      "normalpreis": 1.49,
+      "preis": 1.29,
+      "produkt": "Gutfleisch Rinder-Hackfleisch (je 100 g)",
       "stichwoerter": [
         "rinderhack"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Netto Marken-Discount",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Edeka",
+      "menge": 500,
+      "nicht": [
+        "mie",
+        "ramen",
+        "reisnudel",
+        "suppennudel",
+        "china"
+      ],
+      "normalpreis": 1.89,
+      "preis": 0.88,
+      "produkt": "Delverde Pasta (500 g)",
+      "stichwoerter": [
+        "nudel"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Edeka",
+      "menge": 140,
+      "nicht": [],
+      "normalpreis": 2.69,
+      "preis": 1.49,
+      "produkt": "Grünländer Deutscher Schnittkäse (140 g)",
+      "stichwoerter": [
+        "käse"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Edeka",
+      "menge": 140,
+      "nicht": [],
+      "normalpreis": 2.49,
+      "preis": 1.79,
+      "produkt": "Castello Käseaufschnitt (140 g)",
+      "stichwoerter": [
+        "käse"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Edeka",
       "menge": 2000,
       "nicht": [],
+      "normalpreis": 4.99,
+      "preis": 3.99,
+      "produkt": "EDEKA Herzstücke Riesenorangen (2 kg)",
+      "stichwoerter": [
+        "orange"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2026-12-31",
+      "gueltigVon": "2026-12-27",
+      "laden": "Edeka",
+      "menge": 500,
+      "nicht": [],
       "normalpreis": null,
-      "preis": 1.19,
-      "produkt": "Möhren (2 kg)",
+      "preis": 1.11,
+      "produkt": "EDEKA Bio Zitronen (500-g-Netz)",
+      "stichwoerter": [
+        "zitrone"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
+      "menge": 1000,
+      "nicht": [
+        "mus"
+      ],
+      "normalpreis": null,
+      "preis": 1.49,
+      "produkt": "Deutsche rote Äpfel (1-kg-Schale)",
+      "stichwoerter": [
+        "apfel",
+        "äpfel"
+      ]
+    },
+    {
+      "einheit": "Stück",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
+      "menge": 1,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.49,
+      "produkt": "Essreife Avocado (Stück)",
+      "stichwoerter": [
+        "avocado"
+      ]
+    },
+    {
+      "einheit": "Stück",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
+      "menge": 1,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 0.89,
+      "produkt": "Mango (Stück)",
+      "stichwoerter": [
+        "mango"
+      ]
+    },
+    {
+      "einheit": "ml",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
+      "menge": 1000,
+      "nicht": [
+        "kokos",
+        "milchreis"
+      ],
+      "normalpreis": null,
+      "preis": 1.39,
+      "produkt": "MILPRIMA Faire H-Milch 3,5 % (1 l)",
+      "stichwoerter": [
+        "milch"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
+      "menge": 250,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 0.45,
+      "produkt": "MILPRIMA Fettarmer Joghurt (250 g)",
+      "stichwoerter": [
+        "joghurt"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
+      "menge": 1000,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 0.99,
+      "produkt": "Deutsche Möhren (1-kg-Beutel)",
       "stichwoerter": [
         "karotte",
         "möhre"
@@ -320,12 +809,12 @@
     },
     {
       "einheit": "Stück",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Netto Marken-Discount",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
       "menge": 1,
       "nicht": [],
-      "normalpreis": 1.19,
+      "normalpreis": null,
       "preis": 0.88,
       "produkt": "Eisbergsalat (Stück)",
       "stichwoerter": [
@@ -334,26 +823,42 @@
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Netto Marken-Discount",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
+      "menge": 1500,
+      "nicht": [
+        "süß"
+      ],
+      "normalpreis": null,
+      "preis": 1.59,
+      "produkt": "Raclette-Kartoffeln (1,5-kg-Netz)",
+      "stichwoerter": [
+        "kartoffel"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
       "menge": 500,
       "nicht": [
         "passierte",
         "gehackte"
       ],
-      "normalpreis": 2.49,
-      "preis": 1.79,
-      "produkt": "Minipflaumentomaten (500 g)",
+      "normalpreis": null,
+      "preis": 2.49,
+      "produkt": "Mini-Cherry-Rispen-Tomaten (500-g-Schale)",
       "stichwoerter": [
         "tomaten"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Kaufland",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
       "menge": 500,
       "nicht": [
         "mie",
@@ -362,888 +867,212 @@
         "suppennudel",
         "china"
       ],
-      "normalpreis": null,
+      "normalpreis": 2.19,
       "preis": 0.79,
-      "produkt": "Barilla Classic Pasta (500 g)",
+      "produkt": "Barilla Pasta (500 g)",
       "stichwoerter": [
         "nudel"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Kaufland",
-      "menge": 250,
-      "nicht": [
-        "erdnuss"
-      ],
-      "normalpreis": null,
-      "preis": 0.99,
-      "produkt": "Meggle Butter oder Streichzart (250 g)",
-      "stichwoerter": [
-        "butter"
-      ]
-    },
-    {
-      "einheit": "ml",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Kaufland",
-      "menge": 1000,
-      "nicht": [
-        "kokos",
-        "milchreis"
-      ],
-      "normalpreis": null,
-      "preis": 0.99,
-      "produkt": "Landliebe Haltbare Landmilch (1 l)",
-      "stichwoerter": [
-        "milch"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Kaufland",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Penny",
       "menge": 500,
       "nicht": [],
-      "normalpreis": null,
-      "preis": 4.49,
-      "produkt": "K-PURLAND Rinderhackfleisch (500 g)",
-      "stichwoerter": [
-        "rinderhack"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Kaufland",
-      "menge": 500,
-      "nicht": [],
-      "normalpreis": 7.69,
-      "preis": 6.49,
-      "produkt": "K-PURLAND Rindergulasch (500 g)",
-      "stichwoerter": [
-        "rindfleisch",
-        "gulasch"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Kaufland",
-      "menge": 7500,
-      "nicht": [
-        "süß"
-      ],
-      "normalpreis": null,
-      "preis": 5.99,
-      "produkt": "Deutsche Speisekartoffeln XXL (7,5 kg)",
-      "stichwoerter": [
-        "kartoffel"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Kaufland",
-      "menge": 400,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 2.49,
-      "produkt": "K-CLASSIC Wiener Würstchen (400 g)",
-      "stichwoerter": [
-        "wiener"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Edeka",
-      "menge": 195,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 0.99,
-      "produkt": "Philadelphia Frischkäse (195 g)",
-      "stichwoerter": [
-        "frischkäse"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "Edeka",
-      "menge": 500,
-      "nicht": [
-        "mie",
-        "ramen",
-        "reisnudel",
-        "suppennudel",
-        "china"
-      ],
-      "normalpreis": null,
-      "preis": 0.79,
-      "produkt": "Barilla Klassische Teigwaren (500 g)",
-      "stichwoerter": [
-        "nudel"
-      ]
-    },
-    {
-      "einheit": "Stück",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 1,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 0.79,
-      "produkt": "Avocado (Stück)",
-      "stichwoerter": [
-        "avocado"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 2000,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 1.11,
-      "produkt": "Deutsche Möhren (2-kg-Beutel)",
-      "stichwoerter": [
-        "karotte",
-        "möhre"
-      ]
-    },
-    {
-      "einheit": "Stück",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 2,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 0.79,
-      "produkt": "Romana Salatherzen (2-Stück-Packung)",
-      "stichwoerter": [
-        "römersalat",
-        "romana"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 1000,
-      "nicht": [
-        "süß"
-      ],
-      "normalpreis": null,
-      "preis": 1.29,
-      "produkt": "Rotschalige Kartoffeln (1-kg-Beutel)",
-      "stichwoerter": [
-        "kartoffel"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 1000,
-      "nicht": [],
-      "normalpreis": 2.99,
-      "preis": 2.22,
-      "produkt": "Rosé-Orangen (1-kg-Netz)",
-      "stichwoerter": [
-        "orange"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 2000,
-      "nicht": [
-        "mus"
-      ],
-      "normalpreis": null,
-      "preis": 2.22,
-      "produkt": "Deutsche rote Äpfel (2-kg-Netz)",
-      "stichwoerter": [
-        "apfel",
-        "äpfel"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 400,
-      "nicht": [],
-      "normalpreis": 3.99,
-      "preis": 3.29,
-      "produkt": "MÜHLENHOF Kasseler-Minutensteaks (400 g)",
-      "stichwoerter": [
-        "kassler"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 800,
-      "nicht": [
-        "keulen",
-        "schenkel"
-      ],
       "normalpreis": 8.99,
-      "preis": 6.99,
-      "produkt": "MÜHLENHOF Hähnchen-Innenbrustfilets (800 g)",
-      "stichwoerter": [
-        "hähnchen"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 2000,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 6.99,
-      "produkt": "MÜHLENHOF Hähnchen-Schenkel (2-kg-Packung)",
-      "stichwoerter": [
-        "hähnchenschenkel",
-        "hähnchenkeulen"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 700,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 3.99,
-      "produkt": "WOLF Thüringer Bratwurst (700 g)",
-      "stichwoerter": [
-        "bratwurst"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 500,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 3.99,
-      "produkt": "TILLMAN'S Schweinefilet (500 g)",
-      "stichwoerter": [
-        "schweinefilet"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 400,
-      "nicht": [
-        "keulen",
-        "schenkel"
-      ],
-      "normalpreis": 4.99,
-      "preis": 3.99,
-      "produkt": "Frische Hähnchen-Minutenschnitzel (400 g)",
-      "stichwoerter": [
-        "hähnchen"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 180,
-      "nicht": [],
-      "normalpreis": 3.99,
-      "preis": 1.99,
-      "produkt": "SALAKIS Schafskäse (180 g)",
-      "stichwoerter": [
-        "feta",
-        "schafskäse"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 190,
-      "nicht": [],
-      "normalpreis": 2.69,
-      "preis": 1.99,
-      "produkt": "MILKANA Schmelzkäse (190 g)",
-      "stichwoerter": [
-        "schmelzkäse"
-      ]
-    },
-    {
-      "einheit": "ml",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 1000,
-      "nicht": [
-        "kokos",
-        "milchreis"
-      ],
-      "normalpreis": 1.59,
-      "preis": 0.99,
-      "produkt": "BÄRENMARKE Frischmilch (1 l)",
-      "stichwoerter": [
-        "milch"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 500,
-      "nicht": [],
-      "normalpreis": 3.29,
-      "preis": 1.99,
-      "produkt": "BÄRENMARKE Frische Schlagsahne (500 g)",
-      "stichwoerter": [
-        "sahne"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 220,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 4.29,
-      "produkt": "BERIDA XXL Räucherlachs (220 g)",
-      "stichwoerter": [
-        "räucherlachs"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 500,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 4.88,
-      "produkt": "Dallmayr Classic Kaffee (500 g)",
+      "preis": 5.99,
+      "produkt": "Jacobs Auslese Kaffee gemahlen (500 g)",
       "stichwoerter": [
         "kaffee"
       ]
     },
     {
-      "einheit": "ml",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Penny",
-      "menge": 1300,
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Norma",
+      "menge": 735,
       "nicht": [],
       "normalpreis": null,
-      "preis": 1.49,
-      "produkt": "Langnese Cremissimo Bourbon Vanille (1300 ml)",
+      "preis": 5.49,
+      "produkt": "Schlesische Wurst (8 Stück, 735 g)",
       "stichwoerter": [
-        "vanilleeis"
+        "wurst",
+        "bratwurst"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-27",
-      "gueltigVon": "2026-12-21",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Norma",
-      "menge": 250,
+      "menge": 800,
       "nicht": [
-        "seelachs"
+        "rind"
       ],
       "normalpreis": null,
       "preis": 4.99,
-      "produkt": "Fjordkrone Norwegische Lachsfilets (2×125 g)",
+      "produkt": "Gut Bartenhof Schweine-Gulasch (800 g)",
       "stichwoerter": [
-        "lachsfilet"
+        "gulasch"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-27",
-      "gueltigVon": "2026-12-21",
-      "laden": "Norma",
-      "menge": 250,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 1.79,
-      "produkt": "Leckerrom Gratinkäse (250 g)",
-      "stichwoerter": [
-        "geriebener käse",
-        "reibekäse",
-        "gratinkäse"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-27",
-      "gueltigVon": "2026-12-21",
-      "laden": "Norma",
-      "menge": 280,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 0.99,
-      "produkt": "Erntekrone Champignons, Dose (280 g)",
-      "stichwoerter": [
-        "champignon"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-27",
-      "gueltigVon": "2026-12-21",
-      "laden": "Norma",
-      "menge": 450,
-      "nicht": [],
-      "normalpreis": 5.49,
-      "preis": 4.49,
-      "produkt": "Muses Griechischer Honig (450 g)",
-      "stichwoerter": [
-        "honig"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-27",
-      "gueltigVon": "2026-12-21",
-      "laden": "Norma",
-      "menge": 300,
-      "nicht": [],
-      "normalpreis": 1.99,
-      "preis": 1.79,
-      "produkt": "Gut Bartenhof Koch-Hinterschinken (300 g)",
-      "stichwoerter": [
-        "kochschinken"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-27",
-      "gueltigVon": "2026-12-21",
-      "laden": "Norma",
-      "menge": 165,
-      "nicht": [],
-      "normalpreis": 2.99,
-      "preis": 2.59,
-      "produkt": "Stockmeyer Genießer-Salami XXL (165 g)",
-      "stichwoerter": [
-        "salami"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-27",
-      "gueltigVon": "2026-12-21",
-      "laden": "Norma",
-      "menge": 750,
-      "nicht": [],
-      "normalpreis": 5.99,
-      "preis": 4.99,
-      "produkt": "Sprehe Chicken Haxen (750 g)",
-      "stichwoerter": [
-        "hähnchenkeulen",
-        "hähnchenschenkel"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Netto (Scottie)",
-      "menge": 1000,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 1.49,
-      "produkt": "Bio Möhren (1-kg-Beutel)",
-      "stichwoerter": [
-        "karotte",
-        "möhre"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Netto (Scottie)",
-      "menge": 500,
+      "menge": 2500,
       "nicht": [
-        "pulver"
+        "süß"
       ],
       "normalpreis": null,
-      "preis": 2.22,
-      "produkt": "Rote Paprika (500-g-Packung)",
+      "preis": 1.99,
+      "produkt": "GO Regio Deutsche Speisekartoffeln (2,5 kg)",
       "stichwoerter": [
-        "paprika"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Netto (Scottie)",
-      "menge": 750,
-      "nicht": [
-        "gewürz"
-      ],
-      "normalpreis": null,
-      "preis": 2.22,
-      "produkt": "Minigurken (750-g-Netz)",
-      "stichwoerter": [
-        "gurke"
+        "kartoffel"
       ]
     },
     {
       "einheit": "Stück",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Netto (Scottie)",
-      "menge": 2,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 0.99,
-      "produkt": "Mini-Romana-Salat (2 Stück)",
-      "stichwoerter": [
-        "römersalat",
-        "romana"
-      ]
-    },
-    {
-      "einheit": "Stück",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Netto (Scottie)",
       "menge": 1,
       "nicht": [],
       "normalpreis": null,
-      "preis": 2.29,
-      "produkt": "Blumenkohl (Stück)",
+      "preis": 1.39,
+      "produkt": "Deutscher Blumenkohl (Stück)",
       "stichwoerter": [
         "blumenkohl"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto (Scottie)",
+      "menge": 500,
+      "nicht": [
+        "gehackte"
+      ],
+      "normalpreis": 4.49,
+      "preis": 3.49,
+      "produkt": "Meine Fleischerei Frisches Hackfleisch gemischt (500 g)",
+      "stichwoerter": [
+        "hackfleisch",
+        "hack"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Netto (Scottie)",
       "menge": 500,
       "nicht": [],
-      "normalpreis": null,
-      "preis": 1.29,
-      "produkt": "Brokkoli (500 g)",
-      "stichwoerter": [
-        "brokkoli"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Netto (Scottie)",
-      "menge": 250,
-      "nicht": [],
-      "normalpreis": null,
+      "normalpreis": 5.99,
       "preis": 4.99,
-      "produkt": "Lavazza Qualità Rossa Kaffee gemahlen (250 g)",
+      "produkt": "Meine Fleischerei Frischer Gulasch gemischt (500 g)",
       "stichwoerter": [
-        "kaffee"
+        "gulasch"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
-      "laden": "Netto (Scottie)",
-      "menge": 1000,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 14.99,
-      "produkt": "Lavazza Qualità Rossa Kaffeebohnen (1 kg)",
-      "stichwoerter": [
-        "kaffee"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-24",
-      "gueltigVon": "2026-12-21",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
       "laden": "Netto (Scottie)",
       "menge": 400,
       "nicht": [
         "keulen",
         "schenkel"
       ],
-      "normalpreis": 4.99,
+      "normalpreis": 5.29,
       "preis": 3.99,
-      "produkt": "Meine Fleischerei Frische Hähncheninnenfilets (400 g)",
+      "produkt": "Meine Fleischerei Frisches Hähnchen-Minutenschnitzel natur (400 g)",
       "stichwoerter": [
         "hähnchen"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-26",
-      "gueltigVon": "2026-12-21",
-      "laden": "REWE",
-      "menge": 25,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 0.69,
-      "produkt": "Frische Kräuter Schnittlauch (25 g)",
-      "stichwoerter": [
-        "schnittlauch"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "nah & gut",
-      "menge": 400,
-      "nicht": [],
-      "normalpreis": 1.99,
-      "preis": 1.59,
-      "produkt": "GUT&GÜNSTIG Champignons (400 g)",
-      "stichwoerter": [
-        "champignon"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "nah & gut",
-      "menge": 500,
-      "nicht": [
-        "pulver"
-      ],
-      "normalpreis": 1.99,
-      "preis": 1.49,
-      "produkt": "Spitzpaprika rot (500 g)",
-      "stichwoerter": [
-        "paprika"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "nah & gut",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto (Scottie)",
       "menge": 1000,
       "nicht": [],
-      "normalpreis": 1.29,
-      "preis": 0.99,
-      "produkt": "EDEKA Regional Zucchini grün (1 kg)",
+      "normalpreis": null,
+      "preis": 1.69,
+      "produkt": "Deutsche Birnen grün (1 kg)",
       "stichwoerter": [
-        "zucchini"
+        "birne"
+      ]
+    },
+    {
+      "einheit": "Stück",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto (Scottie)",
+      "menge": 1,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 0.44,
+      "produkt": "Zespri Kiwi grün (Stück)",
+      "stichwoerter": [
+        "kiwi"
       ]
     },
     {
       "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "nah & gut",
-      "menge": 250,
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto (Scottie)",
+      "menge": 125,
+      "nicht": [],
+      "normalpreis": null,
+      "preis": 1.79,
+      "produkt": "Himbeeren (125 g)",
+      "stichwoerter": [
+        "beeren",
+        "himbeeren"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto (Scottie)",
+      "menge": 2300,
+      "nicht": [],
+      "normalpreis": 4.99,
+      "preis": 3.99,
+      "produkt": "Clementinen Arrufatina (2,3 kg)",
+      "stichwoerter": [
+        "clementine",
+        "mandarine"
+      ]
+    },
+    {
+      "einheit": "g",
+      "gueltigBis": "2027-01-02",
+      "gueltigVon": "2026-12-28",
+      "laden": "Netto (Scottie)",
+      "menge": 400,
       "nicht": [
         "erdnuss"
       ],
-      "normalpreis": 2.79,
-      "preis": 1.29,
-      "produkt": "Weihenstephan Butter (250 g)",
+      "normalpreis": 2.49,
+      "preis": 1.99,
+      "produkt": "Rama mit Butter XXL (400 g)",
       "stichwoerter": [
         "butter"
-      ]
-    },
-    {
-      "einheit": "ml",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "nah & gut",
-      "menge": 1000,
-      "nicht": [
-        "kokos",
-        "milchreis"
-      ],
-      "normalpreis": 1.49,
-      "preis": 0.88,
-      "produkt": "Bärenmarke Die haltbare Milch (1 l)",
-      "stichwoerter": [
-        "milch"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "NP Discount",
-      "menge": 400,
-      "nicht": [],
-      "normalpreis": 1.99,
-      "preis": 1.59,
-      "produkt": "GUT&GÜNSTIG Champignons (400 g)",
-      "stichwoerter": [
-        "champignon"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "NP Discount",
-      "menge": 500,
-      "nicht": [
-        "pulver"
-      ],
-      "normalpreis": 1.99,
-      "preis": 1.49,
-      "produkt": "Spitzpaprika rot (500 g)",
-      "stichwoerter": [
-        "paprika"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "NP Discount",
-      "menge": 1000,
-      "nicht": [],
-      "normalpreis": 1.29,
-      "preis": 0.99,
-      "produkt": "EDEKA Regional Zucchini grün (1 kg)",
-      "stichwoerter": [
-        "zucchini"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "NP Discount",
-      "menge": 250,
-      "nicht": [
-        "erdnuss"
-      ],
-      "normalpreis": 2.79,
-      "preis": 1.29,
-      "produkt": "Weihenstephan Butter (250 g)",
-      "stichwoerter": [
-        "butter"
-      ]
-    },
-    {
-      "einheit": "ml",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "NP Discount",
-      "menge": 1000,
-      "nicht": [
-        "kokos",
-        "milchreis"
-      ],
-      "normalpreis": 1.49,
-      "preis": 0.88,
-      "produkt": "Bärenmarke Die haltbare Milch (1 l)",
-      "stichwoerter": [
-        "milch"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "nahkauf",
-      "menge": 130,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 1.59,
-      "produkt": "Kerrygold Cheddar Käse Scheiben (130 g)",
-      "stichwoerter": [
-        "cheddar"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "nahkauf",
-      "menge": 150,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 1.59,
-      "produkt": "Kerrygold Cheddar gerieben (150 g)",
-      "stichwoerter": [
-        "cheddar",
-        "geriebener käse"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "nahkauf",
-      "menge": 500,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 1.0,
-      "produkt": "Zitronen (500-g-Netz)",
-      "stichwoerter": [
-        "zitrone"
-      ]
-    },
-    {
-      "einheit": "g",
-      "gueltigBis": "2026-12-19",
-      "gueltigVon": "2026-12-14",
-      "laden": "nahkauf",
-      "menge": 200,
-      "nicht": [],
-      "normalpreis": null,
-      "preis": 1.59,
-      "produkt": "Barilla Pesto Rosso (200-g-Glas)",
-      "stichwoerter": [
-        "pesto"
       ]
     }
   ],
-  "hinweis": "Angebote aus den öffentlichen Prospekten der Händler (KW 51: 14.–19.12.2026, KW 52: 21.–24./27.12.2026, Stand 21.12.2026 gegen die aktuellen Prospekte geprüft). Ketten: Aldi Nord, Lidl, Edeka, Netto Marken-Discount, Netto (Scottie), Kaufland, Penny, Norma, REWE. Regionale Abweichungen möglich.",
+  "hinweis": "Angebote aus den öffentlichen Prospekten der Händler (KW 53: 28.12.2026–02.01.2027, EDEKA Bio Zitronen 27.–31.12.2026, Stand 28.12.2026 gegen kaufDA, prospektland, prospektewoche, norma-online.de und mydealz geprüft). Ketten: Aldi Nord, Lidl, Edeka, Netto Marken-Discount, Netto (Scottie), Kaufland, Penny, Norma. REWE war in diesem Lauf nicht verifizierbar und ist nicht enthalten. Regionale Abweichungen möglich.",
   "region": "Fürstenberg/Havel (PLZ 16798)",
-  "stand": "2026-12-21"
+  "stand": "2026-12-28"
 }
